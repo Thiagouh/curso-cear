@@ -1,4 +1,4 @@
-"""Gera os notebooks dos labs do dia 1 (versão do aluno + gabarito).
+"""Gera os notebooks dos labs (dia 1: labs 00 a 02 · dia 2: lab 03), versão do aluno + gabarito.
 Em células de código, ⟦solução⟧ vira ___ na versão do aluno e a solução no gabarito.
 Células nota(...) trazem o que o aluno deveria perceber em cada saída e só aparecem no gabarito."""
 import json, re, sys, os
@@ -948,6 +948,391 @@ nota('''
 '''),
 ]
 
+# ================================================================== LAB 03 (dia 2)
+CONSUMO = r'''def gerar_dados(n=300, seed=42):
+    rng = np.random.default_rng(seed)
+    perfis = {  # média e desvio de: consumo_kwh, pct_noite, aumento_verao, pct_fim_semana
+        'residencial básico':      ([170, 48, 18, 33], [45, 6, 6, 4]),
+        'residencial climatizado': ([520, 62, 55, 34], [90, 7, 10, 4]),
+        'comércio diurno':         ([640, 18, 30, 12], [120, 6, 8, 4]),
+        'residencial com solar':   ([120, 84, 6, 26], [35, 5, 4, 4]),
+    }
+    tamanhos = rng.multinomial(n, [.32, .24, .24, .20])
+    blocos = []
+    for (nome, (media, desvio)), k in zip(perfis.items(), tamanhos):
+        b = pd.DataFrame(rng.normal(media, desvio, (k, 4)),
+                         columns=['consumo_kwh', 'pct_noite', 'aumento_verao', 'pct_fim_semana'])
+        b['perfil_real'] = nome
+        blocos.append(b)
+    df = pd.concat(blocos, ignore_index=True)
+    df['consumo_kwh'] = df['consumo_kwh'].clip(40).round(0)
+    for c in ['pct_noite', 'aumento_verao', 'pct_fim_semana']:
+        df[c] = df[c].clip(0, 100).round(1)
+    return df.sample(frac=1, random_state=seed).reset_index(drop=True)'''
+
+lab03 = [
+md('''
+# Lab 03 · Encontre perfis de consumo
+**Machine Learning na Prática · Dia 2 · Módulo 04: K-Means & Clustering**
+
+Uma distribuidora de energia tem a medição de **300 unidades consumidoras** e quer criar tarifas e campanhas por perfil.
+O problema: **ninguém disse quais perfis existem**. Não há coluna-alvo, não há rótulo. É aprendizado **não supervisionado**:
+o algoritmo procura grupos de clientes parecidos entre si, e a interpretação fica com a gente.
+
+| Etapa | O que fazer |
+|---|---|
+| 1. Explorar | as 4 medidas de consumo e o quanto cada uma varia |
+| 2. Padronizar e agrupar | `StandardScaler` + `KMeans` |
+| 3. Escolher o K | inércia (cotovelo) e silhouette, lado a lado numa tabela |
+| 4. Interpretar | centroides na unidade original, perfis com `groupby` e o teste **sem** padronização |
+
+Procure as células marcadas com **`# TODO`** e substitua os `___`.
+Neste lab as saídas são **tabelas**: o objetivo é aprender a ler os números que o K-Means devolve.
+'''),
+md('''
+### Os conceitos de hoje, em uma tela
+| Conceito | Em uma frase |
+|---|---|
+| **Cluster** | um grupo de pontos mais parecidos entre si do que com os de fora. “Parecido” = **perto**, numa distância. |
+| **Centroide** | o “cliente médio” de um grupo: a média de cada coluna dentro dele. |
+| **K-Means** | (1) escolha K e sorteie K centroides; (2) cada ponto vai para o centroide mais próximo; (3) cada centroide vira a média do seu grupo; (4) repita 2 e 3 até nada mudar. |
+| **Inércia** | soma das distâncias² de cada ponto ao seu centroide. Quanto menor, mais compactos os grupos. **Sempre cai** quando K aumenta. |
+| **Silhouette** | para cada ponto, compara a distância ao próprio grupo (*a*) com a distância ao grupo vizinho (*b*): $s = (b - a) / \\max(a, b)$. Vai de −1 a 1; perto de 1 = bem encaixado. |
+| **Padronizar** | o K-Means mede distâncias, então uma coluna em centenas (kWh) “grita” mais alto que uma em dezenas (%). O `StandardScaler` coloca todas com média 0 e desvio 1. |
+
+### Cola rápida
+| Para… | use |
+|---|---|
+| padronizar | `StandardScaler().fit_transform(df)` |
+| criar o modelo | `KMeans(n_clusters=4, n_init=10, random_state=42)` |
+| treinar e já receber o grupo de cada linha | `km.fit_predict(X)` |
+| centroides (na escala padronizada) | `km.cluster_centers_` |
+| inércia do modelo treinado | `km.inertia_` |
+| grupo de cada linha depois do `fit` | `km.labels_` |
+| silhouette média | `silhouette_score(X, km.labels_)` |
+| voltar à unidade original | `scaler.inverse_transform(...)` |
+| média de cada coluna por grupo | `df.groupby('grupo').mean()` |
+| cruzar dois agrupamentos | `pd.crosstab(a, b)` |
+'''),
+*INSTALAR,
+md('## 0 · Preparação (célula pronta)'),
+code('''
+import numpy as np
+import pandas as pd
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans, DBSCAN
+from sklearn.metrics import silhouette_score
+from sklearn.decomposition import PCA
+
+pd.set_option('display.width', 120)
+print('Tudo pronto!')
+'''),
+md('''
+### O dataset: consumo de energia
+Dados **sintéticos**, gerados aqui mesmo. Cada linha é uma unidade consumidora, com 4 medidas de um ano de faturas:
+
+| coluna | significado | unidade |
+|---|---|---|
+| `consumo_kwh` | consumo médio por mês | kWh |
+| `pct_noite` | parte do consumo entre 18h e 6h | % |
+| `aumento_verao` | quanto o consumo sobe no verão em relação ao inverno | % |
+| `pct_fim_semana` | parte do consumo no sábado e no domingo | % |
+
+O gerador sabe de que perfil cada cliente veio, mas guarda essa informação em outro arquivo (`perfis_reais.csv`),
+que **só abrimos no final**, para conferir. No mundo real esse arquivo não existe.
+'''),
+code(CONSUMO + '''
+
+dados = gerar_dados()
+dados.drop(columns='perfil_real').to_csv('consumo.csv', index=False)
+dados[['perfil_real']].to_csv('perfis_reais.csv', index=False)
+print('consumo.csv criado!')'''),
+md('## 1 · Explorar'),
+code('''
+# TODO: leia o arquivo 'consumo.csv'
+df = pd.read_csv(⟦'consumo.csv'⟧)
+df.head()
+'''),
+nota('''
+- 4 colunas numéricas e **nenhuma coluna-alvo**: não há o que prever, só o que descobrir.
+- Repare na ordem de grandeza: `consumo_kwh` está nas **centenas**; as outras três, nas **dezenas**.
+'''),
+code('''
+# TODO: estatísticas de cada coluna. Compare as linhas mean e std (desvio-padrão)
+df.⟦describe⟧().round(1)
+'''),
+nota('''
+- Desvio-padrão: `consumo_kwh` **237**, `pct_noite` 24,2, `aumento_verao` 17,7, `pct_fim_semana` 9,7.
+- O consumo varia **≈ 24 vezes mais** que `pct_fim_semana` em números absolutos. Numa distância sem padronizar, uma diferença de 100 kWh pesa como 100 pontos percentuais de fim de semana, que nem existem.
+- A mediana do consumo (223,5) fica bem abaixo da média (351,5): há um grupo de clientes que consome muito e puxa a média para cima. É a primeira pista de que há perfis diferentes.
+'''),
+md('''
+**Por que a escala importa?** O K-Means decide quem está perto de quem pela distância em linha reta:
+$d = \\sqrt{(\\Delta\\,\\text{consumo})^2 + (\\Delta\\,\\text{noite})^2 + \\dots}$.
+Se uma coluna tem números 10 vezes maiores, ela domina a soma e as outras quase não contam.
+'''),
+quadro('''
+**Três clientes, só duas colunas:**
+
+| cliente | consumo_kwh | pct_noite |
+|---|---|---|
+| A | 200 | 50 |
+| B | 300 | 50 |
+| C | 200 | 80 |
+
+**Sem padronizar:** d(A, B) = √(100² + 0²) = **100** · d(A, C) = √(0² + 30²) = **30** → “C é mais parecido com A”.
+
+**Padronizando** (dividindo cada diferença pelo desvio da coluna: 237 kWh e 24 %):
+d(A, B) = 100 / 237 = **0,42** · d(A, C) = 30 / 24 = **1,25** → agora **B** é o mais parecido com A.
+
+Para comentar:
+- 100 kWh a mais é menos de meio desvio; 30 pontos de consumo noturno é mais de um desvio inteiro: **C tem um hábito bem diferente**.
+- A conclusão inverteu só porque mudamos a régua. É isso que a etapa 4 vai mostrar com o K-Means.
+'''),
+md('''
+## 2 · Padronizar e agrupar
+### 2.1 Padronizar
+O `StandardScaler` calcula a média e o desvio de cada coluna e transforma cada valor em $z = (x - \\text{média}) / \\text{desvio}$:
+“quantos desvios acima (ou abaixo) da média este cliente está”.
+
+Repare que **não há `train_test_split`**: sem alvo, não existe “acertar no teste”. Aqui o objetivo é **descrever** estes 300 clientes.
+'''),
+code('''
+scaler = StandardScaler()
+# TODO: aprenda a média e o desvio de cada coluna E transforme os dados, num só comando
+X = scaler.⟦fit_transform⟧(df)
+
+pd.DataFrame(X, columns=df.columns).describe().loc[['mean', 'std']].round(2)
+'''),
+nota('''
+- Depois de padronizar, **todas** as colunas têm média 0 e desvio 1: a mesma régua para todas. (O `-0.0` é só um número minúsculo, como −0,0000001, arredondado.)
+- `X` agora é um array do NumPy (sem nomes de colunas). Por isso o `pd.DataFrame(X, columns=df.columns)` para enxergar.
+- `scaler.mean_` e `scaler.scale_` guardam as médias e os desvios: vamos usá-los na etapa 4 para voltar à unidade original.
+'''),
+md('''
+### 2.2 K-Means com K = 4
+Três parâmetros que você vai usar sempre:
+- **`n_clusters`**: o K, quantos grupos procurar (o algoritmo **não** descobre isso sozinho);
+- **`n_init=10`**: roda o algoritmo 10 vezes, com sorteios iniciais diferentes, e fica com a melhor (menor inércia). Protege contra um sorteio azarado;
+- **`random_state=42`**: fixa os sorteios para todo mundo obter o mesmo resultado.
+'''),
+code('''
+# TODO: crie o K-Means com 4 grupos
+km = KMeans(n_clusters=⟦4⟧, n_init=10, random_state=42)
+
+# TODO: treine e receba, numa só chamada, o número do grupo de cada cliente
+grupos = km.⟦fit_predict⟧(X)
+
+print(grupos[:10])
+pd.Series(grupos).value_counts().sort_index()
+'''),
+nota('''
+- `grupos` é um array com um número (0, 1, 2 ou 3) para cada um dos 300 clientes.
+- Tamanhos: **103 · 61 · 77 · 59**. Os grupos não precisam ter o mesmo tamanho.
+- Os números são **só etiquetas**: o grupo 0 não é “melhor” nem “primeiro” que o 3. Com outro `random_state`, os mesmos grupos poderiam receber outros números.
+'''),
+code('''
+print(f'Inércia: {km.⟦inertia_⟧:.1f}')
+
+# TODO: os centroides (um por grupo), ainda na escala padronizada
+pd.DataFrame(km.⟦cluster_centers_⟧, columns=df.columns).round(2)
+'''),
+nota('''
+- **Inércia = 149,9**: a soma das distâncias² de cada cliente ao centroide do seu grupo, em unidades padronizadas. Sozinho, o número não diz muito; ele serve para **comparar** valores de K (etapa 3).
+- Cada linha é um centroide, lido em **desvios em relação à média**:
+  - grupo 0: consumo **−0,74** e `pct_fim_semana` +0,66 → consome pouco, distribuído pela semana toda;
+  - grupo 1: `pct_noite` **+1,42** e consumo **−1,00** → consome pouco e quase só à noite;
+  - grupo 2: consumo **+1,23**, `pct_noite` **−1,37** e `pct_fim_semana` **−1,47** → consome muito, de dia e em dias úteis;
+  - grupo 3: `aumento_verao` **+1,64** e consumo +0,72 → consome bastante e dispara no verão.
+- Dá para interpretar, mas “+1,64 desvio” não é natural para quem decide. Na etapa 4 voltamos para kWh e %.
+'''),
+md('''
+## 3 · Quantos grupos?
+Escolhemos K = 4 “no chute”. Agora vamos testar K de 2 a 8 e comparar duas medidas:
+
+- **Inércia**: sempre cai quando K aumenta (com K = 300, cada cliente é o próprio centroide e a inércia é zero).
+  Por isso não buscamos o menor valor, e sim o **cotovelo**: o ponto a partir do qual aumentar K quase não ajuda mais.
+  A coluna `queda_%` mostra quanto a inércia caiu em relação ao K anterior.
+- **Silhouette**: média de $s = (b - a)/\\max(a, b)$ sobre todos os clientes. Ela **não** melhora sozinha com K: o maior valor é um bom candidato.
+'''),
+quadro('''
+**Silhouette de um cliente só.** Distância média dele aos colegas do próprio grupo: **a = 0,5**. Distância média aos clientes do grupo vizinho mais próximo: **b = 2,0**.
+
+s = (2,0 − 0,5) / max(0,5 ; 2,0) = 1,5 / 2,0 = **0,75** → bem encaixado.
+
+| a | b | s | leitura |
+|---|---|---|---|
+| 0,5 | 2,0 | **0,75** | perto dos colegas, longe dos vizinhos |
+| 1,0 | 1,0 | **0** | na fronteira entre dois grupos |
+| 2,0 | 0,5 | **−0,75** | estaria melhor no grupo vizinho |
+
+A silhouette do modelo é a **média** de s sobre todos os pontos.
+'''),
+code('''
+linhas = []
+for k in range(2, 9):
+    # TODO: K-Means com k grupos (mesmos n_init e random_state de antes)
+    modelo = KMeans(n_clusters=⟦k⟧, n_init=10, random_state=42).fit(X)
+    # TODO: silhouette média: precisa dos dados e do grupo de cada ponto
+    sil = silhouette_score(⟦X⟧, ⟦modelo.labels_⟧)
+    linhas.append({'K': k, 'inercia': modelo.inertia_, 'silhouette': sil})
+
+tabela = pd.DataFrame(linhas).set_index('K')
+tabela['queda_%'] = (-tabela['inercia'].pct_change() * 100)
+tabela.round(3)
+'''),
+nota('''
+| K | inércia | silhouette | queda |
+|---|---|---|---|
+| 2 | 620,6 | 0,508 | — |
+| 3 | 274,2 | 0,600 | **56 %** |
+| 4 | **149,9** | **0,616** | **45 %** |
+| 5 | 135,9 | 0,506 | 9 % |
+| 6 | 124,0 | 0,439 | 9 % |
+
+- **Cotovelo em K = 4**: até 4, cada grupo a mais derruba a inércia pela metade; depois, só 9 % por grupo. O 5º grupo não encontra estrutura nova, só corta um grupo existente.
+- **Silhouette máxima em K = 4** (0,616). As duas medidas concordam, o que nem sempre acontece.
+- Silhouette entre 0,5 e 0,7 indica grupos razoavelmente separados.
+'''),
+md('''
+**Para pensar:** se a inércia sempre cai, por que não escolher K = 8? E se o cotovelo apontasse 3 e a silhouette apontasse 4, quem decide?
+'''),
+nota('''
+**Resposta esperada:** com K grande demais, os grupos ficam tão pequenos que deixam de ser “perfis”: viram quase clientes individuais, e ninguém cria 8 tarifas diferentes.
+Quando as métricas discordam, decide o **uso**: quantos grupos a equipe consegue tratar de forma diferente, e se os grupos fazem sentido quando a gente os interpreta (etapa 4).
+'''),
+md('''
+## 4 · Interpretar os grupos
+### 4.1 Centroides na unidade original
+`scaler.inverse_transform` desfaz a padronização: $x = z \\times \\text{desvio} + \\text{média}$.
+Assim os centroides voltam a ser kWh e %.
+'''),
+code('''
+# TODO: volte os centroides para kWh e %
+centroides = pd.DataFrame(scaler.⟦inverse_transform⟧(km.cluster_centers_), columns=df.columns)
+centroides.round(1)
+'''),
+nota('''
+| grupo | consumo (kWh) | noite (%) | verão (%) | fim de semana (%) |
+|---|---|---|---|---|
+| 0 | 177 | 49 | 19 | 33 |
+| 1 | 114 | 85 | 6 | 26 |
+| 2 | 642 | 17 | 29 | 12 |
+| 3 | 523 | 62 | 55 | 34 |
+
+- Agora os números falam a língua de quem decide: o grupo 2 consome **642 kWh** por mês e só **17 %** à noite.
+- Um centroide é uma média: nenhum cliente precisa ser exatamente assim.
+'''),
+md('''
+### 4.2 Perfil de cada grupo
+Outra forma de chegar ao mesmo resultado, sem o `scaler`: colocar o grupo como coluna na tabela original e tirar a média por grupo.
+'''),
+code('''
+df['grupo'] = grupos
+
+# TODO: média de cada coluna por grupo
+perfil = df.⟦groupby⟧('grupo').mean().round(1)
+perfil['clientes'] = df['grupo'].value_counts()
+perfil
+'''),
+nota('''
+- Os valores **batem** com os centroides da 4.1: no K-Means, o centroide final é exatamente a média dos pontos do grupo.
+- Nomes possíveis (a interpretação é nossa, não do algoritmo):
+  - **0 · residencial básico** (103): consumo baixo e bem distribuído;
+  - **1 · residencial com solar** (61): pouquíssima energia da rede, e quase toda à noite. De dia, os painéis abastecem a casa;
+  - **2 · comércio diurno** (77): consumo alto, de dia e em dias úteis;
+  - **3 · residencial climatizado** (59): consumo alto que **dispara no verão** (+55 %): ar-condicionado.
+'''),
+md('''
+**Para pensar:** dê um nome a cada grupo. Que ação a distribuidora poderia tomar para cada um? (ex.: tarifa por horário, campanha de eficiência no verão…)
+'''),
+md('''
+### 4.3 E se não padronizássemos?
+Mesmo K = 4, mesmo `random_state`, mas com os dados **crus** (`df` sem a coluna `grupo`).
+`pd.crosstab` cruza os dois agrupamentos: cada célula conta quantos clientes caíram no grupo da linha (padronizado) **e** no da coluna (cru).
+'''),
+code('''
+cru = df.drop(columns='grupo')
+# TODO: o mesmo K-Means, agora nos dados SEM padronizar
+km_cru = KMeans(n_clusters=4, n_init=10, random_state=42).fit(⟦cru⟧)
+
+print(pd.crosstab(df['grupo'], km_cru.labels_, rownames=['padronizado'], colnames=['cru']))
+cru.groupby(km_cru.labels_).mean().round(1)
+'''),
+nota('''
+- Sem padronização, **básico e solar (grupos 0 e 1) caem juntos** num único grupo cru: eles diferem em `pct_noite` (49 % × 84 %), mas têm consumo parecido, e só o consumo “grita”.
+- Em troca, o **comércio é cortado em 3 grupos** (37 · 22 · 18) que só diferem no tamanho da conta, e a maior parte dos climatizados se mistura com um pedaço do comércio.
+- Na média por grupo cru, cada grupo é uma **faixa de consumo** (152, 484, 639 e 803 kWh): o K-Means virou uma régua de kWh e ignorou os hábitos.
+- Moral: o algoritmo é o mesmo; o que mudou foi a **régua**. Com distâncias (KNN ontem, K-Means hoje), padronizar não é detalhe.
+'''),
+md('''
+## 5 · Desafios extras (se sobrar tempo)
+### 5.1 Espiar a resposta
+Só porque os dados são sintéticos, sabemos o perfil verdadeiro de cada cliente. O K-Means acertou?
+'''),
+code('''
+reais = pd.read_csv('perfis_reais.csv')['perfil_real']
+# TODO: cruze o perfil real com o grupo encontrado
+pd.crosstab(reais, ⟦df['grupo']⟧)
+'''),
+nota('''
+- Com padronização, **298 de 300** clientes caíram no grupo do seu perfil verdadeiro. Os 2 “erros” são residências climatizadas com verão fraco, que foram parar no básico.
+- O algoritmo nunca viu esses nomes: ele reencontrou os perfis só pelas distâncias.
+'''),
+md('''
+### 5.2 PCA: resumir 4 colunas em 2
+A PCA procura as direções de **maior variação** nos dados padronizados. Cada componente é uma **mistura** das colunas originais.
+'''),
+code('''
+pca = PCA(n_components=2)
+X2 = pca.fit_transform(X)
+# TODO: quanto da variação total cada componente guarda?
+print(pca.⟦explained_variance_ratio_⟧.round(3))
+pd.DataFrame(pca.components_, columns=df.columns[:4], index=['PC1', 'PC2']).round(2)
+'''),
+nota('''
+- PC1 guarda **57 %** da variação e PC2 **29 %**: com 2 números por cliente, ficamos com 87 % da informação das 4 colunas.
+- PC1 opõe `consumo_kwh` (+0,61) e `aumento_verao` (+0,36) a `pct_noite` (−0,54) e `pct_fim_semana` (−0,46): valores altos = consumo grande, de dia e em dias úteis. É o eixo “comércio × residência”.
+- PC2 é quase só `aumento_verao` (+0,76) e `pct_fim_semana` (+0,58): separa quem dispara no verão.
+- É assim que se desenha num gráfico 2D um dataset de muitas colunas (como os 13 do Wine, no desafio final).
+'''),
+md('''
+### 5.3 DBSCAN: grupos por densidade
+O DBSCAN não pede K: junta pontos que têm pelo menos `min_samples` vizinhos dentro de um raio `eps`. Quem fica isolado vira **ruído** (rótulo −1).
+'''),
+code('''
+for eps in [0.3, 0.5, 0.8]:
+    # TODO: rode o DBSCAN com raio eps e pelo menos 5 vizinhos
+    rot = DBSCAN(eps=⟦eps⟧, min_samples=5).fit_predict(X)
+    print(f'eps = {eps}: {len(set(rot) - {-1})} grupos, {(rot == -1).sum()} pontos de ruído')
+'''),
+nota('''
+| eps | grupos | ruído |
+|---|---|---|
+| 0,3 | 5 | **180** |
+| 0,5 | 4 | 48 |
+| 0,8 | 4 | 1 |
+
+- Com raio pequeno, 180 dos 300 clientes viram ruído: quase ninguém tem 5 vizinhos tão perto.
+- Com `eps = 0,8`, o DBSCAN encontra os **mesmos 4 grupos**, sem que ninguém tenha dito K = 4. Um raio grande demais acabaria fundindo grupos vizinhos.
+- Ele troca a escolha do K pela escolha do `eps`, e funciona bem em formatos que o K-Means corta errado (luas, anéis).
+'''),
+md('''
+## Para discutir
+1. O cluster é útil para uma decisão real, ou só visualmente convincente?
+2. O K-Means **sempre** devolve K grupos, mesmo em dados sem estrutura nenhuma. Como saber se os grupos são reais?
+3. Por que o KNN de ontem e o K-Means de hoje precisam dos dados padronizados?
+'''),
+nota('''
+**Pontos para a discussão:**
+1. Um agrupamento é útil quando cada grupo leva a uma **ação diferente** (tarifa, campanha, manutenção). Quatro grupos bem separados que recebem o mesmo tratamento não servem para nada.
+2. Olhando a silhouette (perto de 0 = sem estrutura), testando a estabilidade (outros `random_state`, outra amostra) e, principalmente, interpretando: os perfis fazem sentido para quem conhece o negócio?
+3. Os dois decidem por **distância**. Sem padronizar, a coluna com números maiores manda e as outras quase não contam (etapa 4.3).
+'''),
+]
+
 save('00_dados_e_datasets', lab00)
 save('01_regressao_linear', lab01)
 save('02_classificacao', lab02)
+save('03_clustering', lab03)

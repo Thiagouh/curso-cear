@@ -78,7 +78,61 @@ MÓDULO 04 · K-MEANS & CLUSTERING
      permitem um gráfico 2D. Como o K-Means, a PCA é não supervisionada e precisa de dados
      padronizados.
 
-[10] Lab 03 · Encontre perfis de consumo
+[10] Os dados do Lab 03 e a régua comum  [no notebook]
+     Comandos:
+       1. from sklearn.cluster import KMeans — a célula de preparação
+       2. pd.read_csv() · head() — 4 medidas, nenhum alvo
+       3. df.describe() — quanto cada coluna varia
+       4. StandardScaler().fit_transform() — todos na mesma régua
+     Fala: Comece pelo que falta: sem rótulo, não há train_test_split nem acurácia. head: 4
+     hábitos de consumo, nenhum alvo. describe: aponte a linha std (consumo 237 kWh × fim de
+     semana 9,7 pontos) e pergunte qual coluna mandaria numa distância. StandardScaler:
+     alterne antes, depois e média e desvio; o cliente 1 (85 % à noite) vira +1,44. Use →
+     para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro
+     destacado no código. A tecla D abre a descrição escrita do comando.
+
+[11] K-Means em quatro comandos  [no notebook]
+     Comandos:
+       1. KMeans(n_clusters=…) — você escolhe o K
+       2. km.fit_predict(X) — um número por cliente
+       3. km.cluster_centers_ — o cliente médio de cada grupo
+       4. km.inertia_ · n_init — por que rodar 10 vezes
+     Fala: n_clusters: mova o K de 2 a 8 e leia os tamanhos; o K-Means sempre devolve K
+     grupos, mesmo sem estrutura. fit_predict: os números são etiquetas, não ordem.
+     cluster_centers_: leia só o que foge de 0 (grupo 2: consumo +1,23, noite −1,37, fim de
+     semana −1,47). inertia_ e n_init: com uma tentativa só e random_state=0, o algoritmo
+     trava em 260,7 (mínimo local); com n_init=10 fica a melhor, 149,9. Use → para passar de
+     comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no
+     código. A tecla D abre a descrição escrita do comando.
+
+[12] Quantos grupos existem?  [no notebook]
+     Comandos:
+       1. for k in range(2, 9) — inércia e silhouette lado a lado
+       2. silhouette_score(X, labels) — coesão × separação
+       3. DBSCAN(eps=…, min_samples=5) — sem K: grupos por densidade
+     Fala: A tabela é o cotovelo e a silhouette em números, os mesmos do slide de cotovelo,
+     agora com os dados do lab. Mova o destaque: até K = 4 a inércia cai pela metade a cada
+     grupo; depois, 9 %. Silhouette máxima em 4 (0,616). Na calculadora de silhouette, faça
+     a = b para mostrar a fronteira (s = 0). DBSCAN (extra): eps 0,3 deixa 180 clientes como
+     ruído; 0,8 acha os 4 grupos sem ninguém dizer K; 1,0 funde tudo em 2. Use → para passar
+     de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no
+     código. A tecla D abre a descrição escrita do comando.
+
+[13] Dar nome aos grupos  [no notebook]
+     Comandos:
+       1. scaler.inverse_transform() — de volta a kWh e %
+       2. df.groupby('grupo').mean() — o perfil de cada grupo
+       3. pd.crosstab(a, b) — cruzar dois agrupamentos
+       4. PCA(n_components=2) — 4 colunas em 2
+     Fala: inverse_transform: alterne padronizado e kWh e %; ninguém decide tarifa com
+     desvios. groupby: os mesmos números (o centroide é a média do grupo); ligue com nome e
+     peça à turma uma ação para cada perfil. crosstab: padronizado × cru mostra básico e
+     solar fundidos e o comércio cortado em três; perfil real × grupo mostra 298 de 300. PCA
+     (extra): 57 % + 29 % da variação em 2 números. Use → para passar de comando em comando
+     (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D
+     abre a descrição escrita do comando.
+
+[14] Lab 03 · Encontre perfis de consumo
      Notebook: 03_clustering.ipynb
      Passos:
        1. Explorar os dados sintéticos de consumo e sua variação
@@ -88,7 +142,7 @@ MÓDULO 04 · K-MEANS & CLUSTERING
      Para discutir: O cluster é útil para uma decisão real, ou só visualmente convincente?
      Fala: Abra 03_clustering.ipynb.
 
-[11] Pausa
+[15] Pausa
      Na tela: A seguir: visão computacional
      Fala: Clique em Iniciar.
 
@@ -96,7 +150,7 @@ MÓDULO 04 · K-MEANS & CLUSTERING
 MÓDULO 05 · VISÃO COMPUTACIONAL
 --------------------------------------------------------------------------------------------
 
-[12] Capa do módulo 05 · Visão Computacional
+[16] Capa do módulo 05 · Visão Computacional
      Tópicos:
        1. Do neurônio à rede
        2. Imagem = tabela de números
@@ -108,27 +162,27 @@ MÓDULO 05 · VISÃO COMPUTACIONAL
      Fala: Para enxergar, precisamos de redes neurais. Começamos pelo neurônio (a nossa reta
      de ontem com uma ativação) e chegamos às redes convolucionais e ao transfer learning.
 
-[13] Da primeira reta a uma rede inteira
+[17] Da primeira reta a uma rede inteira
      Fala: Base para visão e linguagem. Avance: a reta vira um neurônio (várias entradas,
      soma ponderada, ativação). Depois troque a ativação no gráfico da direita: é a MESMA
      rede de 12 neurônios com pesos fixos. Com ativação linear, ela inteira vira uma reta;
      com ReLU ou sigmoide, curvas. É a não linearidade que dá poder às camadas. Evite dizer
      que redes são “apenas regressões agrupadas”.
 
-[14] A rede aprende com o mesmo princípio
+[18] A rede aprende com o mesmo princípio
      Fala: Propagação direta: a rede calcula a previsão. A perda mede o erro.
      Retropropagação: calcula os gradientes de todos os pesos (regra da cadeia). O
      otimizador atualiza os parâmetros — a mesma descida do gradiente do módulo de
      regressão, com milhões ou bilhões de parâmetros.
 
-[15] Para a máquina, uma imagem é uma tabela de números
+[19] Para a máquina, uma imagem é uma tabela de números
      Fala: Desenhe no grid arrastando o mouse (Shift + arrastar apaga). Cada quadradinho é
      um pixel: um número de 0 (preto) a 255 (branco). Uma imagem 14×14 em tons de cinza é
      uma tabela com 196 números; colorida, são 3 canais (R, G, B). Avance para “achatar” a
      imagem em uma linha: é exatamente uma linha de dataset do módulo 01, com 196 features.
      O desenho feito aqui é usado nos dois próximos slides.
 
-[16] Um filtro que desliza pela imagem
+[20] Um filtro que desliza pela imagem
      Fala: A imagem do slide anterior (o que vocês desenharam!) passa por um filtro 3×3. Em
      cada posição: multiplica cada pixel pelo peso correspondente e soma. Troque o filtro:
      borda vertical, horizontal, desfoque, realce. Clique em Deslizar para ver a janela
@@ -136,35 +190,35 @@ MÓDULO 05 · VISÃO COMPUTACIONAL
      chave: numa CNN ninguém escolhe esses pesos — eles são aprendidos com descida do
      gradiente, como o w da regressão.
 
-[17] De bordas a objetos: camadas que enxergam
+[21] De bordas a objetos: camadas que enxergam
      Fala: Uma rede convolucional empilha camadas de convolução (filtros aprendidos), ReLU e
      pooling (reduz o tamanho guardando o valor mais forte). Avance: as primeiras camadas
      respondem a bordas e traços; as do meio, a curvas e formas; no fim, uma camada densa
      combina tudo e gera probabilidades por classe. Os mapas mostrados são calculados a
      partir do dígito desenhado; as probabilidades são ilustrativas.
 
-[18] Mais exemplos sem novos rótulos
+[22] Mais exemplos sem novos rótulos
      Fala: Rótulos custam caro; variações custam quase nada. A partir do dígito desenhado
      (slide de pixels), geramos versões deslocadas, giradas, com zoom, ruído e contraste
      diferentes — todas continuam sendo um 7. Assim a rede aprende a ignorar o que não
      importa (posição, iluminação). Clique em “Novas variações”. Cuidado com transformações
      que mudam o rótulo: um 7 espelhado não é um 7; já um gato espelhado continua gato.
 
-[19] Transfer learning: aproveitar quem já aprendeu
+[23] Transfer learning: aproveitar quem já aprendeu
      Fala: Treinar uma CNN do zero exige muitas imagens rotuladas. Avance: uma rede pré-
      treinada (ex.: no ImageNet, ~1,2 milhão de imagens e 1.000 classes) já aprendeu bordas,
      texturas e partes. Congelamos essas camadas e trocamos só a “cabeça” final pelas nossas
      classes — poucas centenas de imagens podem bastar. É o mesmo padrão dos LLMs: pré-
      treino caro uma vez, ajuste fino barato muitas vezes.
 
-[20] O que dá para fazer quando a máquina enxerga?
+[24] O que dá para fazer quando a máquina enxerga?
      Fala: Quatro tarefas clássicas: classificar (o que há na imagem), detectar (onde está
      cada objeto, com caixas), segmentar (a que objeto pertence cada pixel) e ler texto
      (OCR). Avance para conectar com o que já vimos: KNN em pixels crus funciona em dígitos
      simples, mas quebra com deslocamento, iluminação e fundo; K-Means agrupa cores para uma
      segmentação simples sem rótulos; e as CNNs aprendem as próprias features.
 
-[21] Pausa
+[25] Pausa
      Na tela: A seguir: modelos de linguagem
      Fala: Clique em Iniciar.
 
@@ -172,7 +226,7 @@ MÓDULO 05 · VISÃO COMPUTACIONAL
 MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
 --------------------------------------------------------------------------------------------
 
-[22] Capa do módulo 06 · Modelos de Linguagem (LLMs)
+[26] Capa do módulo 06 · Modelos de Linguagem (LLMs)
      Tópicos:
        1. Próximo token e tokens
        2. Embeddings e atenção
@@ -185,19 +239,19 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
      Fala: Chegamos aos LLMs. Vamos ver que eles reaproveitam tudo o que vimos: dados, perda
      e gradiente, vizinhos, grupos e até a visão computacional.
 
-[23] Complete a frase
+[27] Complete a frase
      Fala: Projete “O céu hoje está ___” e peça palpites ANTES de avançar. Probabilidades
      ilustrativas. No pré-treinamento, LLMs autorregressivos aprendem a prever o próximo
      token em grandes quantidades de texto — aprendizado autossupervisionado. O pós-
      treinamento (instruções, preferências) é outro estágio.
 
-[24] Texto não entra como texto
+[28] Texto não entra como texto
      Fala: Digite qualquer frase no campo. Texto vira tokens, cada token vira um ID, cada ID
      é mapeado para um vetor (embedding), e a posição também entra. O “tokenizador” aqui é
      ilustrativo (corta palavras longas em pedaços); modelos reais usam BPE ou similares e
      cada um tokeniza de um jeito.
 
-[25] Palavras vizinhas: o KNN de volta
+[29] Palavras vizinhas: o KNN de volta
      Fala: Cada token vira um vetor: o embedding. Palavras usadas em contextos parecidos
      ficam próximas. Clique numa palavra: os 3 vizinhos mais próximos são exatamente o KNN
      do módulo 03 — é a base da busca semântica e do RAG. Clique em “Agrupar com K-Means”
@@ -206,25 +260,25 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
      próximo slide, que usa o contexto para decidir. Mapa 2D ilustrativo: embeddings reais
      têm centenas ou milhares de dimensões.
 
-[26] A palavra “ele” aponta para quem?
+[30] A palavra “ele” aponta para quem?
      Fala: Clique em qualquer palavra para ver para onde ela “olha”. Self-attention mistura
      informação do contexto. Q = consultas, K = chaves, V = valores. Em modelos
      autorregressivos, a máscara causal impede olhar tokens futuros (apagados). Pesos
      ilustrativos, não de um LLM real.
 
-[27] O Transformer transforma contexto em previsão
+[31] O Transformer transforma contexto em previsão
      Fala: Clique em “Gerar próximo token” várias vezes. Fluxo: tokens e posições →
      embeddings → N blocos Transformer → logits → softmax → escolha. O token escolhido volta
      ao contexto e o ciclo se repete (laço autorregressivo). Cada bloco tem atenção, MLP,
      conexões residuais e normalização. Probabilidades ilustrativas.
 
-[28] Uma pergunta. Muitas respostas possíveis
+[32] Uma pergunta. Muitas respostas possíveis
      Fala: Arraste a temperatura: ela divide os logits antes do softmax e muda a
      concentração da distribuição, sem retreinar. Baixa: previsível. Alta: probabilidade
      espalhada. Amostre algumas vezes em cada temperatura. Mais variedade NÃO é mais
      precisão factual: relacione a alucinações e verificação externa.
 
-[29] Como um LLM é treinado: três estágios
+[33] Como um LLM é treinado: três estágios
      Fala: Avance estágio por estágio. 1) Pré-treino: prever o próximo token em quantidades
      enormes de texto (autossupervisionado) — gera um modelo base, que só continua textos.
      2) Ajuste por instruções: exemplos de pergunta → boa resposta, aprendizado
@@ -232,35 +286,35 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
      comparam respostas e o modelo é ajustado para preferir as melhores — aprendizado por
      reforço, o terceiro tipo do slide de abertura. Exemplo ilustrativo embaixo.
 
-[30] Plausível não é verdadeiro
+[34] Plausível não é verdadeiro
      Fala: O LLM é treinado para produzir texto plausível, não para checar fatos. Quando
      falta informação, ele completa com o que “soa certo”: datas, citações e referências
      inventadas. Avance para as causas e as mitigações. Temperatura baixa deixa a resposta
      mais previsível, mas não a torna verdadeira. Mitigações: RAG (dar fontes), pedir
      citações verificáveis, ferramentas (busca, código) e revisão humana.
 
-[31] RAG: o LLM consulta antes de responder
+[35] RAG: o LLM consulta antes de responder
      Fala: Retrieval-Augmented Generation: em vez de confiar só na memória do modelo,
      buscamos trechos relevantes numa base de documentos e os colocamos no prompt. Avance:
      (1) os documentos são quebrados em trechos e viram embeddings; (2) a pergunta também
      vira embedding; (3) buscamos os vizinhos mais próximos — o KNN do dia 1; (4) o LLM
      responde usando os trechos e cita a fonte. Documentos e resposta fictícios.
 
-[32] Imagem também vira token
+[36] Imagem também vira token
      Fala: Aqui os módulos 05 e 06 se encontram. Avance: a imagem é cortada em pedaços
      (patches); cada pedaço vira um vetor, como se fosse um token (ideia do Vision
      Transformer). Esses “tokens de imagem” entram na mesma sequência dos tokens de texto e
      o Transformer aplica atenção sobre tudo junto. A resposta sai pelo mesmo laço
      autorregressivo. Fluxo simplificado: cada modelo implementa de um jeito.
 
-[33] O que um LLM herdou de cada módulo
+[37] O que um LLM herdou de cada módulo
      Fala: Feche o arco: cada módulo do dia aparece dentro de um LLM. Dados: o pré-treino
      usa quantidades enormes de texto, e qualidade, viés e vazamento continuam importando.
      Regressão: perda + descida do gradiente, agora com bilhões de parâmetros. KNN: vizinhos
      em embeddings (busca semântica, RAG). K-Means: agrupar embeddings. Visão: imagens viram
      tokens. A escala muda; a lógica não.
 
-[34] Lab 05 · Brinque com o próximo token
+[38] Lab 05 · Brinque com o próximo token
      Notebook: 05_llms.ipynb
      Passos:
        1. Logits → softmax → probabilidades
@@ -275,7 +329,7 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
 MÓDULO 07 · DESAFIO FINAL
 --------------------------------------------------------------------------------------------
 
-[35] Capa do módulo 07 · Desafio Final
+[39] Capa do módulo 07 · Desafio Final
      Tópicos:
        1. Explorar o Wine Dataset
        2. Pipelines sem vazamento
@@ -287,7 +341,7 @@ MÓDULO 07 · DESAFIO FINAL
      Fala: Hora de juntar tudo dos dois dias: dados, pipeline, comparação de modelos,
      avaliação honesta no teste — e explicar a escolha para a turma.
 
-[36] Desafio 04 · Sua missão: construir um modelo
+[40] Desafio 04 · Sua missão: construir um modelo
      Notebook: 04_desafio_final.ipynb
      Passos:
        1. Explorar features, target e classes (Wine Dataset)
@@ -300,13 +354,13 @@ MÓDULO 07 · DESAFIO FINAL
      pontuais: “O pré-processamento está dentro do pipeline?”, “O teste foi usado para
      escolher hiperparâmetros?”. Se houver atraso, não sacrifique este desafio.
 
-[37] Apresentação
+[41] Apresentação
      Na tela: modelo escolhido · métrica no teste · um erro interessante · próximo passo
      Fala: Cada grupo tem 2 minutos: qual modelo escolheu, a métrica no teste, um erro
      interessante do modelo e o que faria com mais tempo. Reinicie o cronômetro para cada
      grupo.
 
-[38] Não é magia. É aprendizagem medida
+[42] Não é magia. É aprendizagem medida
      Fala: Discuta: (1) Que padrão seu modelo aprendeu? (2) Onde errou e por quê? (3) O que
      essa lógica tem em comum com os LLMs? Reforce: dados → previsão → erro → ajuste →
      avaliação → generalização. Convide a turma a continuar experimentando os notebooks.

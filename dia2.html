@@ -105,6 +105,26 @@
   </div>
 </section>
 
+<!-- CMD KDADOS -->
+<section class="s" data-b="5" data-cmd="kdados" data-notes="NO NOTEBOOK · DADOS E ESCALA (4 min). Comece pelo que falta: sem rótulo, não há train_test_split nem acurácia. head: 4 hábitos de consumo, nenhum alvo. describe: aponte a linha std (consumo 237 kWh × fim de semana 9,7 pontos) e pergunte qual coluna mandaria numa distância. StandardScaler: alterne antes, depois e média e desvio; o cliente 1 (85 % à noite) vira +1,44. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
+  <h2>Os dados do Lab 03 e a régua comum</h2>
+</section>
+
+<!-- CMD KFIT -->
+<section class="s" data-b="5" data-cmd="kfit" data-notes="NO NOTEBOOK · K-MEANS (5 min). n_clusters: mova o K de 2 a 8 e leia os tamanhos; o K-Means sempre devolve K grupos, mesmo sem estrutura. fit_predict: os números são etiquetas, não ordem. cluster_centers_: leia só o que foge de 0 (grupo 2: consumo +1,23, noite −1,37, fim de semana −1,47). inertia_ e n_init: com uma tentativa só e random_state=0, o algoritmo trava em 260,7 (mínimo local); com n_init=10 fica a melhor, 149,9. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
+  <h2>K-Means em quatro comandos</h2>
+</section>
+
+<!-- CMD KESC -->
+<section class="s" data-b="5" data-cmd="kesc" data-notes="NO NOTEBOOK · QUANTOS GRUPOS? (5 min). A tabela é o cotovelo e a silhouette em números, os mesmos do slide de cotovelo, agora com os dados do lab. Mova o destaque: até K = 4 a inércia cai pela metade a cada grupo; depois, 9 %. Silhouette máxima em 4 (0,616). Na calculadora de silhouette, faça a = b para mostrar a fronteira (s = 0). DBSCAN (extra): eps 0,3 deixa 180 clientes como ruído; 0,8 acha os 4 grupos sem ninguém dizer K; 1,0 funde tudo em 2. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
+  <h2>Quantos grupos existem?</h2>
+</section>
+
+<!-- CMD KPERF -->
+<section class="s" data-b="5" data-cmd="kperf" data-notes="NO NOTEBOOK · INTERPRETAR (5 min). inverse_transform: alterne padronizado e kWh e %; ninguém decide tarifa com desvios. groupby: os mesmos números (o centroide é a média do grupo); ligue com nome e peça à turma uma ação para cada perfil. crosstab: padronizado × cru mostra básico e solar fundidos e o comércio cortado em três; perfil real × grupo mostra 298 de 300. PCA (extra): 57 % + 29 % da variação em 2 números. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
+  <h2>Dar nome aos grupos</h2>
+</section>
+
 <!-- 22 LAB03 -->
 <section class="s lab" data-b="5" data-lab="03|Encontre perfis de consumo|03_clustering.ipynb|20|gr" data-steps="00–05|Explorar os dados sintéticos de consumo e sua variação;05–10|Padronizar e aplicar o K-Means;10–15|Comparar K pelo cotovelo e pela silhouette;15–20|Testar sem padronização e interpretar centroides e perfis" data-q="O cluster é útil para uma decisão real, ou só visualmente convincente?" data-notes="SLIDE 22 — LAB 03 (20 min). Abra 03_clustering.ipynb."></section>
 
@@ -387,6 +407,7 @@
 <div id="help">← → navegar · M mapa · N notas · F tela cheia</div>
 <div id="nav"><a id="bHome" href="index.html" aria-label="Início">⌂</a><button id="bPrev" aria-label="Anterior">←</button><button id="bMap">Mapa</button><button id="bNotes">Notas</button><button id="bFull">Tela cheia</button><button id="bNext" aria-label="Próximo">→</button></div>
 <script>window.DECK={day:2}</script>
+<script src="assets/comandos.js"></script>
 <script src="assets/deck.js"></script>
 </body>
 </html>
