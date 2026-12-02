@@ -979,17 +979,29 @@ Uma distribuidora de energia tem a medição de **300 unidades consumidoras** e 
 O problema: **ninguém disse quais perfis existem**. Não há coluna-alvo, não há rótulo. É aprendizado **não supervisionado**:
 o algoritmo procura grupos de clientes parecidos entre si, e a interpretação fica com a gente.
 
-| Etapa | O que fazer |
-|---|---|
-| 1. Explorar | as 4 medidas de consumo e o quanto cada uma varia |
-| 2. Padronizar e agrupar | `StandardScaler` + `KMeans` |
-| 3. Escolher o K | inércia (cotovelo) e silhouette, lado a lado numa tabela |
-| 4. Interpretar | centroides na unidade original, perfis com `groupby` e o teste **sem** padronização |
+| Etapa | Pergunta que ela responde | Ferramenta |
+|---|---|---|
+| 1. Explorar | que medidas descrevem cada cliente, e quanto cada uma varia? | `describe`, gráfico de dispersão |
+| 2. Padronizar e agrupar | as medidas estão na mesma régua? como o K-Means forma os grupos? | `StandardScaler`, `KMeans` |
+| 3. Escolher o K | quantos grupos os dados sustentam? | inércia (cotovelo) e silhouette |
+| 4. Interpretar | o que cada grupo significa, e a escala mudou o resultado? | centroides, `groupby`, `crosstab` |
 
-Procure as células marcadas com **`# TODO`** e substitua os `___`.
-Neste lab as saídas são **tabelas**: o objetivo é aprender a ler os números que o K-Means devolve.
+Procure as células marcadas com **`# TODO`** e substitua os `___`. Rode as células em ordem (`Shift + Enter`).
 '''),
 md('''
+### Como cada etapa está organizada
+Todas as etapas seguem o mesmo roteiro, para você saber sempre **por que** está rodando cada célula:
+
+| | |
+|---|---|
+| 🎯 **Objetivo** | o que queremos descobrir nesta etapa |
+| 🧠 **Ideia** | o conceito por trás, em poucas linhas |
+| 🔮 **Antes de rodar** | um palpite seu: o que você espera ver? |
+| 👀 **Como ler** | o que significa cada parte da saída ou do gráfico |
+| 💬 **Para pensar** | uma pergunta para conferir se a ideia ficou |
+
+Fazer o palpite **antes** de rodar é o que transforma a saída em aprendizado: quando o resultado contraria o palpite, é ali que está a lição.
+
 ### Os conceitos de hoje, em uma tela
 | Conceito | Em uma frase |
 |---|---|
@@ -1019,6 +1031,7 @@ md('## 0 · Preparação (célula pronta)'),
 code('''
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans, DBSCAN
@@ -1026,6 +1039,7 @@ from sklearn.metrics import silhouette_score
 from sklearn.decomposition import PCA
 
 pd.set_option('display.width', 120)
+plt.rcParams['figure.figsize'] = (7, 4)
 print('Tudo pronto!')
 '''),
 md('''
@@ -1048,7 +1062,13 @@ dados = gerar_dados()
 dados.drop(columns='perfil_real').to_csv('consumo.csv', index=False)
 dados[['perfil_real']].to_csv('perfis_reais.csv', index=False)
 print('consumo.csv criado!')'''),
-md('## 1 · Explorar'),
+md('''
+## 1 · Explorar
+🎯 **Objetivo:** conhecer as medidas antes de agrupar. Todo agrupamento depende de **quais colunas** entram e de **como elas variam**.
+
+🧠 **Ideia:** no dia 1, olhávamos os dados para escolher features e achar sujeira. Aqui há um motivo a mais: o K-Means vai **medir distâncias** entre clientes,
+e a distância é feita com os números destas colunas, do jeito que estiverem.
+'''),
 code('''
 # TODO: leia o arquivo 'consumo.csv'
 df = pd.read_csv(⟦'consumo.csv'⟧)
@@ -1058,6 +1078,10 @@ nota('''
 - 4 colunas numéricas e **nenhuma coluna-alvo**: não há o que prever, só o que descobrir.
 - Repare na ordem de grandeza: `consumo_kwh` está nas **centenas**; as outras três, nas **dezenas**.
 '''),
+md('''
+👀 **Como ler o `describe`:** a linha **`std`** (desvio-padrão) é o “tamanho típico” de uma diferença entre dois clientes naquela coluna.
+Compare os `std` entre si: é isso que vai pesar na distância.
+'''),
 code('''
 # TODO: estatísticas de cada coluna. Compare as linhas mean e std (desvio-padrão)
 df.⟦describe⟧().round(1)
@@ -1066,6 +1090,27 @@ nota('''
 - Desvio-padrão: `consumo_kwh` **237**, `pct_noite` 24,2, `aumento_verao` 17,7, `pct_fim_semana` 9,7.
 - O consumo varia **≈ 24 vezes mais** que `pct_fim_semana` em números absolutos. Numa distância sem padronizar, uma diferença de 100 kWh pesa como 100 pontos percentuais de fim de semana, que nem existem.
 - A mediana do consumo (223,5) fica bem abaixo da média (351,5): há um grupo de clientes que consome muito e puxa a média para cima. É a primeira pista de que há perfis diferentes.
+'''),
+md('''
+### 1.1 Olhar com os olhos primeiro
+Com só duas colunas, dá para desenhar cada cliente como um ponto. É o que o K-Means “vê”, só que ele enxerga as 4 colunas ao mesmo tempo.
+
+🔮 **Antes de rodar:** quantos grupos você acha que vai enxergar?
+
+👀 **Como ler:** cada ponto é um cliente. Pontos próximos = clientes com hábitos parecidos **nestas duas medidas**. Uma “nuvem” separada das outras é um candidato a grupo.
+'''),
+code('''
+plt.scatter(df['consumo_kwh'], df['pct_noite'], s=15, alpha=0.6)
+plt.xlabel('consumo médio (kWh/mês)'); plt.ylabel('consumo à noite (%)')
+plt.title('Cada ponto é uma unidade consumidora'); plt.show()
+'''),
+nota('''
+- Dá para ver **4 nuvens**: consumo baixo com noite média (≈ 170 kWh, 50 %), consumo baixo com noite alta (≈ 120 kWh, 85 %), consumo alto com noite baixa (≈ 640 kWh, 17 %) e consumo alto com noite média-alta (≈ 520 kWh, 62 %).
+- Repare nos eixos: o eixo x vai de 0 a 1 000; o y, de 0 a 100. **O gráfico estica cada eixo para caber**, então os olhos já estão “padronizando”. O K-Means, não: para ele, 100 kWh de distância valem 100 pontos de noite.
+- Com 4 colunas não dá mais para desenhar. É por isso que precisamos de um algoritmo.
+'''),
+md('''
+💬 **Para pensar:** a figura sugere grupos. O que garante que não estamos vendo padrões onde não há? (Guarde a pergunta: a silhouette, na etapa 3, ajuda a responder.)
 '''),
 md('''
 **Por que a escala importa?** O K-Means decide quem está perto de quem pela distância em linha reta:
@@ -1093,10 +1138,14 @@ Para comentar:
 md('''
 ## 2 · Padronizar e agrupar
 ### 2.1 Padronizar
-O `StandardScaler` calcula a média e o desvio de cada coluna e transforma cada valor em $z = (x - \\text{média}) / \\text{desvio}$:
-“quantos desvios acima (ou abaixo) da média este cliente está”.
+🎯 **Objetivo:** colocar as 4 colunas na mesma régua, para que todas contem na distância.
+
+🧠 **Ideia:** o `StandardScaler` calcula a média e o desvio de cada coluna e transforma cada valor em $z = (x - \\text{média}) / \\text{desvio}$:
+“quantos desvios acima (ou abaixo) da média este cliente está”. Um cliente com z = +2 em `pct_noite` consome à noite bem mais que o típico; z = 0 é exatamente a média.
 
 Repare que **não há `train_test_split`**: sem alvo, não existe “acertar no teste”. Aqui o objetivo é **descrever** estes 300 clientes.
+
+👀 **Como ler:** depois de padronizar, a linha `mean` deve dar 0 e a linha `std` deve dar 1 em **todas** as colunas.
 '''),
 code('''
 scaler = StandardScaler()
@@ -1111,11 +1160,63 @@ nota('''
 - `scaler.mean_` e `scaler.scale_` guardam as médias e os desvios: vamos usá-los na etapa 4 para voltar à unidade original.
 '''),
 md('''
-### 2.2 K-Means com K = 4
-Três parâmetros que você vai usar sempre:
+### 2.2 O K-Means por dentro, rodada a rodada
+🎯 **Objetivo:** ver o algoritmo trabalhando antes de usar a versão pronta do Scikit-learn.
+
+🧠 **Ideia:** a função abaixo é o K-Means escrito à mão, usando só `consumo_kwh` e `pct_noite` (padronizados) para dar para desenhar.
+Em cada rodada ela faz os dois passos do slide:
+1. **Atribuir:** calcula a distância² de cada cliente a cada centroide e manda o cliente para o **mais próximo** (`argmin` = “posição do menor valor”);
+2. **Atualizar:** move cada centroide para a **média** dos clientes que ficaram com ele.
+
+👀 **Como ler:** cada painel é uma rodada. As cores são os grupos **daquela rodada**; o ✕ preto é o centroide. O título mostra a **inércia**, que nunca pode subir.
+'''),
+code('''
+def kmeans_passo_a_passo(P, k=4, rodadas=4, semente=1):
+    """K-Means à mão, em 2 dimensões, desenhando cada rodada."""
+    rng = np.random.default_rng(semente)
+    C = P[rng.choice(len(P), k, replace=False)]          # 1. sorteia k clientes como centroides iniciais
+    fig, eixos = plt.subplots(1, rodadas, figsize=(4 * rodadas, 3.6), sharex=True, sharey=True)
+    for t, ax in enumerate(eixos):
+        d2 = ((P[:, None, :] - C[None, :, :]) ** 2).sum(axis=2)   # distância² de cada ponto a cada centroide
+        # TODO: cada ponto vai para o centroide mais próximo (a POSIÇÃO do menor valor de cada linha)
+        grupo = d2.⟦argmin⟧(axis=1)
+        inercia = d2.min(axis=1).sum()
+        ax.scatter(P[:, 0], P[:, 1], c=grupo, cmap='tab10', vmin=0, vmax=9, s=12, alpha=0.7)
+        ax.scatter(C[:, 0], C[:, 1], c='black', marker='X', s=180)
+        ax.set_title(f'rodada {t} · inércia {inercia:.0f}')
+        ax.set_xlabel('consumo (z)')
+        # TODO: cada centroide vira a MÉDIA dos pontos do seu grupo
+        C = np.array([P[grupo == j].⟦mean⟧(axis=0) for j in range(k)])
+    eixos[0].set_ylabel('noite (z)')
+    plt.tight_layout(); plt.show()
+
+kmeans_passo_a_passo(X[:, :2])
+'''),
+nota('''
+- Inércia por rodada: **314 → 128 → 58 → 51**. Na rodada 0, os centroides sorteados caíram mal e as cores cortam as nuvens; a cada rodada eles “escorregam” para o meio de uma nuvem.
+- A inércia **só desce**: atribuir ao mais próximo nunca aumenta a distância de ninguém, e a média é o ponto que minimiza a soma das distâncias² do grupo.
+- Depois de 4 ou 5 rodadas nada mais muda: o algoritmo **convergiu** (inércia final 50,9 nestas duas colunas).
+'''),
+md('''
+🔮 **Antes de rodar:** e se o sorteio inicial fosse outro? Troque a semente para **7** e rode mais rodadas.
+'''),
+code('''
+# TODO: rode com semente=7 e 6 rodadas. Compare a inércia final com a de antes (51)
+kmeans_passo_a_passo(X[:, :2], rodadas=⟦6⟧, semente=⟦7⟧)
+'''),
+nota('''
+- Com a semente 7, a inércia para em **≈ 144**, quase 3 vezes pior que 51, e **não melhora mais**: dois centroides dividem a mesma nuvem e outras duas nuvens ficam com um centroide só.
+- Isso é um **mínimo local**: nenhum dos dois passos consegue sair dali sozinho.
+- É exatamente por isso que o `KMeans` do Scikit-learn tem `n_init`: ele repete o algoritmo com vários sorteios e fica com a menor inércia.
+'''),
+md('''
+### 2.3 K-Means de verdade, com as 4 colunas
+Agora a versão do Scikit-learn, usando as **4** colunas padronizadas. Três parâmetros que você vai usar sempre:
 - **`n_clusters`**: o K, quantos grupos procurar (o algoritmo **não** descobre isso sozinho);
-- **`n_init=10`**: roda o algoritmo 10 vezes, com sorteios iniciais diferentes, e fica com a melhor (menor inércia). Protege contra um sorteio azarado;
+- **`n_init=10`**: roda o algoritmo 10 vezes, com sorteios iniciais diferentes, e fica com a melhor (menor inércia). É a proteção contra o que você acabou de ver com a semente 7;
 - **`random_state=42`**: fixa os sorteios para todo mundo obter o mesmo resultado.
+
+👀 **Como ler:** `grupos` traz um número por cliente; o `value_counts` diz quantos clientes caíram em cada grupo.
 '''),
 code('''
 # TODO: crie o K-Means com 4 grupos
@@ -1131,6 +1232,10 @@ nota('''
 - `grupos` é um array com um número (0, 1, 2 ou 3) para cada um dos 300 clientes.
 - Tamanhos: **103 · 61 · 77 · 59**. Os grupos não precisam ter o mesmo tamanho.
 - Os números são **só etiquetas**: o grupo 0 não é “melhor” nem “primeiro” que o 3. Com outro `random_state`, os mesmos grupos poderiam receber outros números.
+'''),
+md('''
+👀 **Como ler os centroides padronizados:** cada linha é o “cliente médio” de um grupo, em **desvios em relação à média geral**.
+Valores perto de 0 = típico; acima de +1 ou abaixo de −1 = o que **caracteriza** aquele grupo. Leia cada linha procurando os números grandes.
 '''),
 code('''
 print(f'Inércia: {km.⟦inertia_⟧:.1f}')
@@ -1149,12 +1254,16 @@ nota('''
 '''),
 md('''
 ## 3 · Quantos grupos?
-Escolhemos K = 4 “no chute”. Agora vamos testar K de 2 a 8 e comparar duas medidas:
+🎯 **Objetivo:** escolher o K com critério, e não no chute.
 
-- **Inércia**: sempre cai quando K aumenta (com K = 300, cada cliente é o próprio centroide e a inércia é zero).
+🧠 **Ideia:** testamos K de 2 a 8 e comparamos duas medidas que olham para coisas diferentes:
+
+- **Inércia** (compactação): sempre cai quando K aumenta (com K = 300, cada cliente é o próprio centroide e a inércia é zero).
   Por isso não buscamos o menor valor, e sim o **cotovelo**: o ponto a partir do qual aumentar K quase não ajuda mais.
   A coluna `queda_%` mostra quanto a inércia caiu em relação ao K anterior.
-- **Silhouette**: média de $s = (b - a)/\\max(a, b)$ sobre todos os clientes. Ela **não** melhora sozinha com K: o maior valor é um bom candidato.
+- **Silhouette** (separação): média de $s = (b - a)/\\max(a, b)$ sobre todos os clientes. Ela **não** melhora sozinha com K: o maior valor é um bom candidato.
+
+🔮 **Antes de rodar:** pelo gráfico da etapa 1, em que K você aposta?
 '''),
 quadro('''
 **Silhouette de um cliente só.** Distância média dele aos colegas do próprio grupo: **a = 0,5**. Distância média aos clientes do grupo vizinho mais próximo: **b = 2,0**.
@@ -1182,6 +1291,19 @@ tabela = pd.DataFrame(linhas).set_index('K')
 tabela['queda_%'] = (-tabela['inercia'].pct_change() * 100)
 tabela.round(3)
 '''),
+md('''
+👀 **Como ler os dois gráficos:**
+- **Esquerda (inércia):** procure onde a curva **dobra**, deixando de despencar e passando a descer devagar. Esse “joelho” é o cotovelo.
+- **Direita (silhouette):** procure o **pico**. Antes dele, grupos diferentes estão juntos; depois dele, grupos verdadeiros estão sendo cortados.
+'''),
+code('''
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 3.5))
+ax1.plot(tabela.index, tabela['inercia'], 'o-')
+ax1.set_xlabel('K'); ax1.set_ylabel('inércia'); ax1.set_title('Cotovelo: onde a queda perde força?')
+ax2.plot(tabela.index, tabela['silhouette'], 'o-', color='tab:green')
+ax2.set_xlabel('K'); ax2.set_ylabel('silhouette'); ax2.set_title('Silhouette: onde fica o pico?')
+plt.tight_layout(); plt.show()
+'''),
 nota('''
 | K | inércia | silhouette | queda |
 |---|---|---|---|
@@ -1196,7 +1318,7 @@ nota('''
 - Silhouette entre 0,5 e 0,7 indica grupos razoavelmente separados.
 '''),
 md('''
-**Para pensar:** se a inércia sempre cai, por que não escolher K = 8? E se o cotovelo apontasse 3 e a silhouette apontasse 4, quem decide?
+💬 **Para pensar:** se a inércia sempre cai, por que não escolher K = 8? E se o cotovelo apontasse 3 e a silhouette apontasse 4, quem decide?
 '''),
 nota('''
 **Resposta esperada:** com K grande demais, os grupos ficam tão pequenos que deixam de ser “perfis”: viram quase clientes individuais, e ninguém cria 8 tarifas diferentes.
@@ -1204,9 +1326,12 @@ Quando as métricas discordam, decide o **uso**: quantos grupos a equipe consegu
 '''),
 md('''
 ## 4 · Interpretar os grupos
+🎯 **Objetivo:** transformar “grupo 0, 1, 2, 3” em perfis com nome, e conferir se a escala mudou o resultado.
+
+🧠 **Ideia:** o algoritmo entrega **números**; o significado vem de olhar o que cada grupo tem de diferente. Para isso, os números precisam voltar à unidade de quem decide (kWh e %).
+
 ### 4.1 Centroides na unidade original
 `scaler.inverse_transform` desfaz a padronização: $x = z \\times \\text{desvio} + \\text{média}$.
-Assim os centroides voltam a ser kWh e %.
 '''),
 code('''
 # TODO: volte os centroides para kWh e %
@@ -1216,7 +1341,7 @@ centroides.round(1)
 nota('''
 | grupo | consumo (kWh) | noite (%) | verão (%) | fim de semana (%) |
 |---|---|---|---|---|
-| 0 | 177 | 49 | 19 | 33 |
+| 0 | 177 | 48 | 18 | 33 |
 | 1 | 114 | 85 | 6 | 26 |
 | 2 | 642 | 17 | 29 | 12 |
 | 3 | 523 | 62 | 55 | 34 |
@@ -1245,12 +1370,30 @@ nota('''
   - **3 · residencial climatizado** (59): consumo alto que **dispara no verão** (+55 %): ar-condicionado.
 '''),
 md('''
-**Para pensar:** dê um nome a cada grupo. Que ação a distribuidora poderia tomar para cada um? (ex.: tarifa por horário, campanha de eficiência no verão…)
+👀 **Como ler:** o mesmo gráfico da etapa 1, agora pintado pelo grupo. O ✕ é o centroide de cada grupo, já em kWh e %.
+O gráfico só mostra 2 das 4 colunas: se dois grupos parecerem encostados aqui, eles podem estar separados em `aumento_verao` ou `pct_fim_semana`.
+'''),
+code('''
+plt.scatter(df['consumo_kwh'], df['pct_noite'], c=df['grupo'], cmap='tab10', vmin=0, vmax=9, s=15, alpha=0.6)
+plt.scatter(centroides['consumo_kwh'], centroides['pct_noite'], c='black', marker='X', s=200)
+for g, linha in centroides.iterrows():
+    plt.annotate(f'grupo {g}', (linha['consumo_kwh'], linha['pct_noite']), xytext=(8, 8), textcoords='offset points')
+plt.xlabel('consumo médio (kWh/mês)'); plt.ylabel('consumo à noite (%)'); plt.show()
+'''),
+nota('''
+- Cada nuvem da etapa 1 ganhou uma cor só: o K-Means encontrou as mesmas 4 nuvens que os olhos viram, mas usando também as outras duas colunas.
+- Os ✕ ficam no meio de cada nuvem, porque são a média dela.
+'''),
+md('''
+💬 **Para pensar:** dê um nome a cada grupo. Que ação a distribuidora poderia tomar para cada um? (ex.: tarifa por horário, campanha de eficiência no verão…)
 '''),
 md('''
 ### 4.3 E se não padronizássemos?
+🔮 **Antes de rodar:** lembre do cálculo do quadro (A, B e C). O que você espera que aconteça com os grupos?
+
 Mesmo K = 4, mesmo `random_state`, mas com os dados **crus** (`df` sem a coluna `grupo`).
 `pd.crosstab` cruza os dois agrupamentos: cada célula conta quantos clientes caíram no grupo da linha (padronizado) **e** no da coluna (cru).
+Se os dois agrupamentos concordassem, cada linha teria **um** número grande e zeros no resto.
 '''),
 code('''
 cru = df.drop(columns='grupo')
@@ -1261,9 +1404,26 @@ print(pd.crosstab(df['grupo'], km_cru.labels_, rownames=['padronizado'], colname
 cru.groupby(km_cru.labels_).mean().round(1)
 '''),
 nota('''
-- Sem padronização, **básico e solar (grupos 0 e 1) caem juntos** num único grupo cru: eles diferem em `pct_noite` (49 % × 84 %), mas têm consumo parecido, e só o consumo “grita”.
+- Sem padronização, **básico e solar (grupos 0 e 1) caem juntos** num único grupo cru: eles diferem em `pct_noite` (48 % × 85 %), mas têm consumo parecido, e só o consumo “grita”.
 - Em troca, o **comércio é cortado em 3 grupos** (37 · 22 · 18) que só diferem no tamanho da conta, e a maior parte dos climatizados se mistura com um pedaço do comércio.
 - Na média por grupo cru, cada grupo é uma **faixa de consumo** (152, 484, 639 e 803 kWh): o K-Means virou uma régua de kWh e ignorou os hábitos.
+'''),
+md('''
+👀 **Como ler:** os mesmos clientes, nas mesmas posições, pintados por dois agrupamentos. À esquerda, com padronização; à direita, sem.
+Procure as **fronteiras**: elas seguem as nuvens ou cortam o gráfico em faixas?
+(As cores de um painel não correspondem às do outro, porque os números dos grupos são etiquetas. Compare **quem ficou junto**, não a cor.)
+'''),
+code('''
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+ax1.scatter(cru['consumo_kwh'], cru['pct_noite'], c=df['grupo'], cmap='tab10', vmin=0, vmax=9, s=12)
+ax1.set_title('com padronização'); ax1.set_xlabel('consumo (kWh)'); ax1.set_ylabel('noite (%)')
+ax2.scatter(cru['consumo_kwh'], cru['pct_noite'], c=km_cru.labels_, cmap='tab10', vmin=0, vmax=9, s=12)
+ax2.set_title('sem padronização'); ax2.set_xlabel('consumo (kWh)')
+plt.tight_layout(); plt.show()
+'''),
+nota('''
+- À direita, as fronteiras são **linhas verticais**: o K-Means cru só olha o consumo. A nuvem de cima à esquerda (solar) e a do meio à esquerda (básico) ficaram com a mesma cor.
+- À esquerda, cada nuvem tem a sua cor, inclusive as duas de consumo baixo, que só se separam pela noite.
 - Moral: o algoritmo é o mesmo; o que mudou foi a **régua**. Com distâncias (KNN ontem, K-Means hoje), padronizar não é detalhe.
 '''),
 md('''
@@ -1281,8 +1441,9 @@ nota('''
 - O algoritmo nunca viu esses nomes: ele reencontrou os perfis só pelas distâncias.
 '''),
 md('''
-### 5.2 PCA: resumir 4 colunas em 2
-A PCA procura as direções de **maior variação** nos dados padronizados. Cada componente é uma **mistura** das colunas originais.
+### 5.2 PCA: as 4 colunas num gráfico só
+🧠 **Ideia:** os gráficos acima mostram só 2 das 4 colunas. A PCA procura as direções de **maior variação** nos dados padronizados
+e resume cada cliente em 2 números (PC1 e PC2), cada um uma **mistura** das 4 colunas. Assim dá para desenhar tudo de uma vez.
 '''),
 code('''
 pca = PCA(n_components=2)
@@ -1295,7 +1456,16 @@ nota('''
 - PC1 guarda **57 %** da variação e PC2 **29 %**: com 2 números por cliente, ficamos com 87 % da informação das 4 colunas.
 - PC1 opõe `consumo_kwh` (+0,61) e `aumento_verao` (+0,36) a `pct_noite` (−0,54) e `pct_fim_semana` (−0,46): valores altos = consumo grande, de dia e em dias úteis. É o eixo “comércio × residência”.
 - PC2 é quase só `aumento_verao` (+0,76) e `pct_fim_semana` (+0,58): separa quem dispara no verão.
-- É assim que se desenha num gráfico 2D um dataset de muitas colunas (como os 13 do Wine, no desafio final).
+'''),
+code('''
+plt.scatter(X2[:, 0], X2[:, 1], c=df['grupo'], cmap='tab10', vmin=0, vmax=9, s=15, alpha=0.7)
+plt.xlabel('PC1 (57 % da variação)'); plt.ylabel('PC2 (29 %)')
+plt.title('As 4 colunas resumidas em 2'); plt.show()
+'''),
+nota('''
+- Os 4 grupos aparecem como 4 nuvens bem separadas, mesmo com só 2 números por cliente.
+- O comércio (verde) fica isolado à direita: PC1 alto = consumo grande, de dia. O climatizado (vermelho) sobe sozinho em PC2, o eixo do verão. Básico (azul) e solar (laranja) ficam à esquerda, lado a lado.
+- Repare que nenhuma das 4 colunas originais, sozinha, separaria os 4 grupos tão bem: a PCA encontrou as **misturas** que separam.
 '''),
 md('''
 ### 5.3 DBSCAN: grupos por densidade
@@ -1319,6 +1489,15 @@ nota('''
 - Ele troca a escolha do K pela escolha do `eps`, e funciona bem em formatos que o K-Means corta errado (luas, anéis).
 '''),
 md('''
+## Resumo do método
+| Passo | O que fizemos | O que pode dar errado |
+|---|---|---|
+| 1. Escolher as medidas | 4 hábitos de consumo | medidas irrelevantes viram ruído na distância |
+| 2. Pôr na mesma régua | `StandardScaler` | sem isso, a coluna de números grandes decide sozinha (4.3) |
+| 3. Agrupar | `KMeans` com `n_init=10` | um sorteio ruim trava num mínimo local (semente 7) |
+| 4. Escolher o K | cotovelo + silhouette | K grande demais corta grupos verdadeiros |
+| 5. Interpretar | centroides em kWh e %, `groupby` | grupos sem ação prática não servem para nada |
+
 ## Para discutir
 1. O cluster é útil para uma decisão real, ou só visualmente convincente?
 2. O K-Means **sempre** devolve K grupos, mesmo em dados sem estrutura nenhuma. Como saber se os grupos são reais?

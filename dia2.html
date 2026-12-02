@@ -56,7 +56,7 @@
       <div class="card col" style="gap:12px">
         <div class="row" style="gap:10px;flex-wrap:wrap"><button class="b" id="kmInit">Sortear centroides</button><button class="b" id="kmStep">Passo ▸</button><button class="b" id="kmRun">▶ Rodar</button></div>
         <div class="row" style="gap:10px;align-items:center;font-size:19px">K = <button class="b" data-k="2">2</button><button class="b on" data-k="3">3</button><button class="b" data-k="4">4</button><button class="b" data-k="5">5</button></div></div>
-      <div class="card"><div class="lbl mu" style="font-size:14px">Agora</div><div id="kmPhase" style="font-size:28px;font-weight:700;margin-top:8px;min-height:80px"></div><div class="mono mu" id="kmIt" style="font-size:19px"></div></div>
+      <div class="card"><div class="lbl mu" style="font-size:14px">Agora</div><div id="kmPhase" style="font-size:28px;font-weight:700;margin-top:8px;min-height:80px"></div><div class="mono mu" id="kmIt" style="font-size:19px"></div><div id="kmWhy" style="font-size:18px;line-height:1.45;margin-top:12px;color:var(--tx)"></div></div>
       <div class="col" style="gap:6px;font-size:21px"><div><b class="gr">1</b> escolher K e sortear centroides</div><div><b class="gr">2</b> cada ponto vai ao centroide mais próximo</div><div><b class="gr">3</b> centroide vira a média do grupo</div><div><b class="gr">4</b> repetir até estabilizar</div></div>
       <div class="note">O significado de cada grupo é interpretação humana</div>
     </div>
@@ -67,8 +67,8 @@
 <section class="s" data-b="5" data-id="elbow" data-notes="SLIDE 21 (5 min). Calculado ao vivo nos mesmos dados do slide anterior. A inércia sempre cai quando K cresce (com K = n ela é zero), então o cotovelo é uma heurística, não uma prova. Silhouette (−1 a 1) compara coesão e separação. Escala, formato e densidade dos grupos influenciam os dois.">
   <h2>Quantos grupos realmente existem?</h2>
   <div class="row" style="gap:32px">
-    <div class="card" style="flex:1"><div class="lbl gr">Inércia × K</div><svg id="elbowSvg" viewBox="0 0 620 420" style="width:100%;height:420px;margin-top:10px"></svg><div class="note" style="font-size:19px">Cotovelo: heurística, não prova</div></div>
-    <div class="card f" data-f="1" style="flex:1"><div class="lbl cy">Silhouette × K</div><svg id="silSvg" viewBox="0 0 620 420" style="width:100%;height:420px;margin-top:10px"></svg><div class="note" style="font-size:19px">Mais alto = grupos coesos e separados</div></div>
+    <div class="card" style="flex:1"><div class="lbl gr">Inércia × K</div><svg id="elbowSvg" viewBox="0 0 620 420" style="width:100%;height:340px;margin-top:10px"></svg><div id="elbowTxt" style="font-size:18px;line-height:1.45;margin-top:12px;color:var(--tx)"></div></div>
+    <div class="card f" data-f="1" style="flex:1"><div class="lbl cy">Silhouette × K</div><svg id="silSvg" viewBox="0 0 620 420" style="width:100%;height:340px;margin-top:10px"></svg><div id="silTxt" style="font-size:18px;line-height:1.45;margin-top:12px;color:var(--tx)"></div></div>
   </div>
 </section>
 
@@ -77,9 +77,10 @@
   <h2>Quando o K-Means falha</h2>
   <div class="row" id="kfSet" style="gap:10px;margin-bottom:18px"><button class="b on" data-d="blobs">Bolhas</button><button class="b" data-d="moons">Luas</button><button class="b" data-d="rings">Anéis</button><button class="b" data-d="dens">Densidades diferentes</button></div>
   <div class="row" style="gap:28px">
-    <div class="card" style="flex:1;padding:18px 22px"><div class="lbl gr" style="font-size:14px">K-Means · K = <span id="kfK"></span></div><svg id="kfKm" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
-    <div class="card" style="flex:1;padding:18px 22px"><div class="lbl cy" style="font-size:14px">DBSCAN · por densidade</div><svg id="kfDb" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
+    <div class="card" style="flex:1;padding:18px 22px"><div class="lbl gr" style="font-size:14px">K-Means · K = <span id="kfK"></span></div><svg id="kfKm" viewBox="0 0 640 440" style="width:100%;height:360px"></svg></div>
+    <div class="card" style="flex:1;padding:18px 22px"><div class="lbl cy" style="font-size:14px">DBSCAN · por densidade</div><svg id="kfDb" viewBox="0 0 640 440" style="width:100%;height:360px"></svg></div>
   </div>
+  <div class="card" id="kfWhy" style="margin-top:18px;padding:16px 24px;font-size:19px;line-height:1.45"></div>
 </section>
 
 <!-- DENDRO -->
@@ -88,7 +89,7 @@
   <div class="row" style="gap:36px">
     <svg id="dgPts" viewBox="0 0 540 520" style="width:540px;height:520px"></svg>
     <div class="col" style="flex:1;gap:14px"><svg id="dgTree" viewBox="0 0 830 440" style="width:100%;height:440px"></svg>
-      <div class="row" style="gap:16px;align-items:center"><span class="lbl mu" style="font-size:14px">Altura do corte</span><input id="dgCut" type="range" min="0.02" max="1" step="0.01" value="0.45" style="width:360px"><span class="big gr" id="dgK" style="font-size:34px"></span></div></div>
+      <div class="row" style="gap:16px;align-items:center"><span class="lbl mu" style="font-size:14px">Altura do corte</span><input id="dgCut" type="range" min="0.02" max="1" step="0.01" value="0.45" style="width:360px"><span class="big gr" id="dgK" style="font-size:34px"></span></div><div id="dgWhy" style="font-size:18px;line-height:1.45;margin-top:12px;color:var(--tx)"></div></div>
   </div>
 </section>
 
@@ -100,6 +101,7 @@
     <div class="col" style="flex:1;gap:18px">
       <div class="card"><div class="lbl mu" style="font-size:14px">Ângulo do eixo</div><div class="row" style="align-items:center;gap:16px;margin-top:10px"><input id="pcaA" type="range" min="0" max="179" step="1" value="120" style="width:300px"><span class="mono big" id="pcaAv" style="font-size:30px"></span></div><button class="b" id="pcaGo" style="margin-top:14px">Encontrar PC1</button></div>
       <div class="card"><div class="lbl mu" style="font-size:14px">Variância preservada</div><div class="big gr" id="pcaV" style="font-size:72px;margin-top:6px"></div><div style="height:18px;border-radius:9px;background:var(--ln);margin-top:12px"><div id="pcaBar" style="height:100%;border-radius:9px;background:var(--gr);width:0"></div></div></div>
+      <div class="card" id="pcaWhy" style="font-size:18px;line-height:1.45;padding:18px 22px"></div>
       <div class="col" style="gap:8px;font-size:21px"><div><b class="gr">PC1</b> <span class="mu">direção de maior variância</span></div><div><b class="gr">PC2</b> <span class="mu">a próxima, perpendicular à PC1</span></div><div><b class="gr">Uso</b> <span class="mu">visualizar, comprimir, acelerar modelos</span></div></div>
     </div>
   </div>
@@ -111,17 +113,17 @@
 </section>
 
 <!-- CMD KFIT -->
-<section class="s" data-b="5" data-cmd="kfit" data-notes="NO NOTEBOOK · K-MEANS (5 min). n_clusters: mova o K de 2 a 8 e leia os tamanhos; o K-Means sempre devolve K grupos, mesmo sem estrutura. fit_predict: os números são etiquetas, não ordem. cluster_centers_: leia só o que foge de 0 (grupo 2: consumo +1,23, noite −1,37, fim de semana −1,47). inertia_ e n_init: com uma tentativa só e random_state=0, o algoritmo trava em 260,7 (mínimo local); com n_init=10 fica a melhor, 149,9. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
-  <h2>K-Means em quatro comandos</h2>
+<section class="s" data-b="5" data-cmd="kfit" data-notes="NO NOTEBOOK · K-MEANS (7 min). kmeans_passo_a_passo: com a semente 1, avance as rodadas e leia a inércia caindo (314 → 128 → 58 → 51); depois troque para a semente 7 e mostre o mínimo local (144). n_clusters: mova o K de 2 a 8 e leia os tamanhos; o K-Means sempre devolve K grupos, mesmo sem estrutura. fit_predict: os números são etiquetas, não ordem. cluster_centers_: leia só o que foge de 0 (grupo 2: consumo +1,23, noite −1,37, fim de semana −1,47). inertia_ e n_init: com uma tentativa só e random_state=0, o algoritmo trava em 260,7 (mínimo local); com n_init=10 fica a melhor, 149,9. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
+  <h2>K-Means por dentro e por fora</h2>
 </section>
 
 <!-- CMD KESC -->
-<section class="s" data-b="5" data-cmd="kesc" data-notes="NO NOTEBOOK · QUANTOS GRUPOS? (5 min). A tabela é o cotovelo e a silhouette em números, os mesmos do slide de cotovelo, agora com os dados do lab. Mova o destaque: até K = 4 a inércia cai pela metade a cada grupo; depois, 9 %. Silhouette máxima em 4 (0,616). Na calculadora de silhouette, faça a = b para mostrar a fronteira (s = 0). DBSCAN (extra): eps 0,3 deixa 180 clientes como ruído; 0,8 acha os 4 grupos sem ninguém dizer K; 1,0 funde tudo em 2. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
+<section class="s" data-b="5" data-cmd="kesc" data-notes="NO NOTEBOOK · QUANTOS GRUPOS? (6 min). A tabela é o cotovelo e a silhouette em números, os mesmos do slide de cotovelo, agora com os dados do lab; plt.subplots desenha a mesma tabela: peça à turma para apontar a dobra e o pico antes de você. Mova o destaque: até K = 4 a inércia cai pela metade a cada grupo; depois, 9 %. Silhouette máxima em 4 (0,616). Na calculadora de silhouette, faça a = b para mostrar a fronteira (s = 0). DBSCAN (extra): eps 0,3 deixa 180 clientes como ruído; 0,8 acha os 4 grupos sem ninguém dizer K; 1,0 funde tudo em 2. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
   <h2>Quantos grupos existem?</h2>
 </section>
 
 <!-- CMD KPERF -->
-<section class="s" data-b="5" data-cmd="kperf" data-notes="NO NOTEBOOK · INTERPRETAR (5 min). inverse_transform: alterne padronizado e kWh e %; ninguém decide tarifa com desvios. groupby: os mesmos números (o centroide é a média do grupo); ligue com nome e peça à turma uma ação para cada perfil. crosstab: padronizado × cru mostra básico e solar fundidos e o comércio cortado em três; perfil real × grupo mostra 298 de 300. PCA (extra): 57 % + 29 % da variação em 2 números. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
+<section class="s" data-b="5" data-cmd="kperf" data-notes="NO NOTEBOOK · INTERPRETAR (6 min). inverse_transform: alterne padronizado e kWh e %; ninguém decide tarifa com desvios. groupby: os mesmos números (o centroide é a média do grupo); ligue com nome e peça à turma uma ação para cada perfil. plt.scatter: os grupos sobre as nuvens que a turma viu na etapa 1; em padronizado × cru, aponte as faixas verticais do lado cru. crosstab: padronizado × cru mostra básico e solar fundidos e o comércio cortado em três; perfil real × grupo mostra 298 de 300. PCA (extra): 57 % + 29 % da variação em 2 números. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
   <h2>Dar nome aos grupos</h2>
 </section>
 

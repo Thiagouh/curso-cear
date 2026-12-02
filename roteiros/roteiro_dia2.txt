@@ -91,14 +91,17 @@ MÓDULO 04 · K-MEANS & CLUSTERING
      para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro
      destacado no código. A tecla D abre a descrição escrita do comando.
 
-[11] K-Means em quatro comandos  [no notebook]
+[11] K-Means por dentro e por fora  [no notebook]
      Comandos:
-       1. KMeans(n_clusters=…) — você escolhe o K
-       2. km.fit_predict(X) — um número por cliente
-       3. km.cluster_centers_ — o cliente médio de cada grupo
-       4. km.inertia_ · n_init — por que rodar 10 vezes
-     Fala: n_clusters: mova o K de 2 a 8 e leia os tamanhos; o K-Means sempre devolve K
-     grupos, mesmo sem estrutura. fit_predict: os números são etiquetas, não ordem.
+       1. kmeans_passo_a_passo() — o algoritmo, rodada a rodada
+       2. KMeans(n_clusters=…) — você escolhe o K
+       3. km.fit_predict(X) — um número por cliente
+       4. km.cluster_centers_ — o cliente médio de cada grupo
+       5. km.inertia_ · n_init — por que rodar 10 vezes
+     Fala: kmeans_passo_a_passo: com a semente 1, avance as rodadas e leia a inércia caindo
+     (314 → 128 → 58 → 51); depois troque para a semente 7 e mostre o mínimo local (144).
+     n_clusters: mova o K de 2 a 8 e leia os tamanhos; o K-Means sempre devolve K grupos,
+     mesmo sem estrutura. fit_predict: os números são etiquetas, não ordem.
      cluster_centers_: leia só o que foge de 0 (grupo 2: consumo +1,23, noite −1,37, fim de
      semana −1,47). inertia_ e n_init: com uma tentativa só e random_state=0, o algoritmo
      trava em 260,7 (mínimo local); com n_init=10 fica a melhor, 149,9. Use → para passar de
@@ -108,29 +111,33 @@ MÓDULO 04 · K-MEANS & CLUSTERING
 [12] Quantos grupos existem?  [no notebook]
      Comandos:
        1. for k in range(2, 9) — inércia e silhouette lado a lado
-       2. silhouette_score(X, labels) — coesão × separação
-       3. DBSCAN(eps=…, min_samples=5) — sem K: grupos por densidade
+       2. plt.subplots(1, 2) — a tabela vira dois gráficos
+       3. silhouette_score(X, labels) — coesão × separação
+       4. DBSCAN(eps=…, min_samples=5) — sem K: grupos por densidade
      Fala: A tabela é o cotovelo e a silhouette em números, os mesmos do slide de cotovelo,
-     agora com os dados do lab. Mova o destaque: até K = 4 a inércia cai pela metade a cada
-     grupo; depois, 9 %. Silhouette máxima em 4 (0,616). Na calculadora de silhouette, faça
-     a = b para mostrar a fronteira (s = 0). DBSCAN (extra): eps 0,3 deixa 180 clientes como
-     ruído; 0,8 acha os 4 grupos sem ninguém dizer K; 1,0 funde tudo em 2. Use → para passar
-     de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no
-     código. A tecla D abre a descrição escrita do comando.
+     agora com os dados do lab; plt.subplots desenha a mesma tabela: peça à turma para
+     apontar a dobra e o pico antes de você. Mova o destaque: até K = 4 a inércia cai pela
+     metade a cada grupo; depois, 9 %. Silhouette máxima em 4 (0,616). Na calculadora de
+     silhouette, faça a = b para mostrar a fronteira (s = 0). DBSCAN (extra): eps 0,3 deixa
+     180 clientes como ruído; 0,8 acha os 4 grupos sem ninguém dizer K; 1,0 funde tudo em 2.
+     Use → para passar de comando em comando (ou clique na lista); os controles mudam o
+     parâmetro destacado no código. A tecla D abre a descrição escrita do comando.
 
 [13] Dar nome aos grupos  [no notebook]
      Comandos:
        1. scaler.inverse_transform() — de volta a kWh e %
        2. df.groupby('grupo').mean() — o perfil de cada grupo
-       3. pd.crosstab(a, b) — cruzar dois agrupamentos
-       4. PCA(n_components=2) — 4 colunas em 2
+       3. plt.scatter(…, c=df['grupo']) — ver os grupos
+       4. pd.crosstab(a, b) — cruzar dois agrupamentos
+       5. PCA(n_components=2) — 4 colunas em 2
      Fala: inverse_transform: alterne padronizado e kWh e %; ninguém decide tarifa com
      desvios. groupby: os mesmos números (o centroide é a média do grupo); ligue com nome e
-     peça à turma uma ação para cada perfil. crosstab: padronizado × cru mostra básico e
-     solar fundidos e o comércio cortado em três; perfil real × grupo mostra 298 de 300. PCA
-     (extra): 57 % + 29 % da variação em 2 números. Use → para passar de comando em comando
-     (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D
-     abre a descrição escrita do comando.
+     peça à turma uma ação para cada perfil. plt.scatter: os grupos sobre as nuvens que a
+     turma viu na etapa 1; em padronizado × cru, aponte as faixas verticais do lado cru.
+     crosstab: padronizado × cru mostra básico e solar fundidos e o comércio cortado em
+     três; perfil real × grupo mostra 298 de 300. PCA (extra): 57 % + 29 % da variação em 2
+     números. Use → para passar de comando em comando (ou clique na lista); os controles
+     mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.
 
 [14] Lab 03 · Encontre perfis de consumo
      Notebook: 03_clustering.ipynb

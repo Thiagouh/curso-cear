@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 NBS = ['00_dados_e_datasets', '01_regressao_linear', '02_classificacao', '03_clustering']
 IGNORAR = {'gerar_dados', 'limpar'}     # corpo das funções de geração de dados
 TRIVIAIS = {'print', 'len'}             # básicos demais para exigir explicação própria
-DO_ALUNO = {'descida_gradiente', 'treino_vs_cv', 'poli'}   # funções escritas no próprio notebook
+DO_ALUNO = {'descida_gradiente', 'treino_vs_cv', 'poli', 'kmeans_passo_a_passo'}   # funções escritas no próprio notebook
 
 
 class Coletor(ast.NodeVisitor):
