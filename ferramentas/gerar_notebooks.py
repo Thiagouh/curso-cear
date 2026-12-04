@@ -1916,8 +1916,8 @@ md('''
 # Desafio 04 · Sua missão: construir um modelo
 **Machine Learning na Prática · Dia 2 · Módulo 07: Desafio Final**
 
-Hora de juntar tudo dos dois dias. Vocês recebem um dataset novo e têm **40 minutos** para entregar um modelo
-e explicar a escolha para a turma, **em 2 minutos**.
+Hora de juntar tudo dos dois dias. Vocês recebem um dataset novo e têm **45 minutos** para construir um modelo,
+avaliá-lo com honestidade e **interpretar** o que ele aprendeu. A entrega é este notebook preenchido, com as respostas escritas da etapa 4.
 
 **O problema:** o **Wine Dataset** traz a análise química de **178 vinhos** da mesma região da Itália, feitos com **3 cultivares** (variedades de uva) diferentes.
 Cada vinho tem **13 medidas** de laboratório (teor alcoólico, flavonoides, intensidade de cor, prolina…).
@@ -1928,7 +1928,7 @@ A missão é descobrir a cultivar de um vinho novo só pela química.
 | 00–08 | 1. Explorar | features, alvo e classes; quanto cada coluna varia |
 | 08–18 | 2. Separar e montar | treino/teste estratificado; **dois pipelines** sem vazamento |
 | 18–30 | 3. Comparar | validação cruzada **só no treino**; ajustar um hiperparâmetro |
-| 30–40 | 4. Avaliar e apresentar | o escolhido no teste, **uma vez**; preparar os 2 minutos |
+| 30–45 | 4. Avaliar e interpretar | o escolhido no teste, **uma vez**; que medidas ele usa, onde erra ou hesita e por quê |
 
 Procure as células marcadas com **`# TODO`** e substitua os `___`. Agora há menos dicas: vocês já viram todos os comandos nos Labs 00 a 03.
 '''),
@@ -1947,6 +1947,7 @@ md('''
 | separar com a mesma proporção de classes | `train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)` |
 | padronizar + modelo, sem vazamento | `Pipeline([('padronizar', StandardScaler()), ('modelo', ...)])` |
 | validação cruzada no treino | `cross_val_score(pipe, X_tr, y_tr, cv=5)` |
+| quanto cada medida pesa para o modelo | `permutation_importance(pipe, X_te, y_te, n_repeats=10, random_state=42)` |
 | treinar e prever | `pipe.fit(X_tr, y_tr)` · `pipe.predict(X_te)` |
 | certeza de cada previsão | `pipe.predict_proba(X_te)` |
 | matriz de confusão | `ConfusionMatrixDisplay.from_predictions(y_te, pred)` |
@@ -1967,6 +1968,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report, accuracy_score
+from sklearn.inspection import permutation_importance
 
 pd.set_option('display.width', 140)
 vinhos = load_wine(as_frame=True)
@@ -2123,7 +2125,7 @@ nota('''
 O KNN com K = 15 (0,977) é igualmente válido. Vale elogiar o grupo que justificar pela validação cruzada e pelo desvio, não pelo teste.
 '''),
 md('''
-## 4 · Avaliar no teste e preparar a apresentação  ·  30–40 min
+## 4 · Avaliar no teste e interpretar  ·  30–45 min
 **Objetivo:** medir o escolhido em dados novos, **uma única vez**.
 
 **Como ler a matriz de confusão:** linhas = cultivar real, colunas = cultivar prevista. A diagonal são os acertos; fora dela, cada número é um tipo de erro.
@@ -2144,10 +2146,42 @@ nota('''
 - 100 % em 45 vinhos **não** quer dizer que o modelo nunca erra: a validação cruzada (≈ 0,97) é a estimativa mais realista, e o teste é pequeno (cada vinho vale 2,2 pontos).
 '''),
 md('''
-### 4.1 Um erro interessante
+### 4.1 Que medidas o modelo usa?
+**Objetivo:** descobrir em que o modelo se apoia para decidir.
+
+**Ideia:** a **importância por permutação** embaralha uma coluna de cada vez (o resto fica igual) e mede quanto a acurácia cai.
+Se embaralhar a coluna derruba a acurácia, o modelo dependia dela; se nada muda, ela não fazia diferença.
+Funciona com **qualquer** modelo, inclusive com o KNN, que não tem `feature_importances_`.
+
+**Antes de rodar:** pelo gráfico e pela tabela de médias da etapa 1, que medidas devem aparecer no topo?
+'''),
+code('''
+# TODO: importância por permutação do modelo escolhido, nos dados de teste
+imp = permutation_importance(escolhido, ⟦X_te⟧, ⟦y_te⟧, n_repeats=10, random_state=42)
+
+importancia = pd.DataFrame({'queda_na_acuracia': imp.importances_mean, 'desvio': imp.importances_std},
+                           index=X.columns).sort_values('queda_na_acuracia', ascending=False)
+importancia.round(3).head(8)
+'''),
+nota('''
+| medida | queda na acurácia (RF) |
+|---|---|
+| `flavanoids` | **0,064** |
+| `proline` | 0,060 |
+| `color_intensity` | 0,040 |
+| `alcohol` | 0,029 |
+| `hue` | 0,027 |
+
+- Na Random Forest, as medidas do topo são **as mesmas** que separavam as cultivares no gráfico e na tabela de médias da etapa 1: flavonoides, prolina e cor.
+- As quedas parecem pequenas porque o teste tem só 45 vinhos: 0,064 ≈ 3 vinhos a mais errados quando os flavonoides são embaralhados. Sozinha, nenhuma medida é indispensável, porque há colunas parecidas que a substituem (ex.: `total_phenols` e `flavanoids`).
+- Se o grupo escolheu o **KNN (K = 15)**, o topo muda: `alcohol` (0,089), `proline` (0,078), `hue` (0,053). Dois modelos com a mesma acurácia podem se apoiar em medidas diferentes, e esse é um bom ponto para a interpretação.
+'''),
+md('''
+### 4.2 Onde o modelo erra ou hesita?
 Se o modelo errou, olhe **qual** vinho e com quanta certeza. Se não errou nada, olhe os vinhos em que ele teve **menos certeza**: são os candidatos ao próximo erro.
 
 **Como ler:** `certeza` é a maior probabilidade que o modelo deu; as colunas de cada cultivar mostram como ele dividiu a aposta.
+Compare as medidas desses vinhos com as médias de cada cultivar (a tabela da etapa 1).
 '''),
 code('''
 proba = escolhido.predict_proba(X_te)
@@ -2165,41 +2199,39 @@ print(f'{len(erros)} erro(s) no teste')
 nota('''
 - Com a Random Forest não há erros: a tabela mostra os 5 vinhos de **menor certeza**. O primeiro (índice 66) é da cultivar 1, mas o modelo deu **0,53** para ela e **0,42** para a cultivar 0: ele tem `flavanoids` alto (3,18) como a cultivar 0, mas prolina baixa (502) como a cultivar 1.
 - Com o KNN de K = 5, os 3 erros (índices 118, 134 e 112) são vinhos com química “de fronteira” entre as cultivares 1 e 2, previstos com certeza de apenas 0,6 a 0,8.
-- Um bom “erro interessante” para a apresentação é justamente este: **um vinho cuja química mistura duas cultivares**.
+- O padrão: o modelo hesita (ou erra) quando **a química de um vinho mistura duas cultivares**.
 '''),
 md('''
-### 4.2 Os 2 minutos de apresentação
-Preencham e apresentem para a turma:
+### 4.3 A interpretação do grupo
+Respondam por escrito, em poucas linhas, usando os resultados acima. É esta célula que o professor vai ler.
 
-| | |
-|---|---|
-| **Modelo escolhido** | … (e por que, pela validação cruzada) |
-| **Métrica no teste** | … |
-| **Um erro interessante** | … (ou o vinho de menor certeza) |
-| **Próximo passo** | … (o que fariam com mais tempo?) |
+1. **Que modelo vocês escolheram, e por quê?** (use a validação cruzada da etapa 3, não o teste)
+2. **O que a métrica no teste diz?** Ela bate com a validação cruzada? Dá para confiar num teste de 45 vinhos?
+3. **O que o modelo aprendeu?** Que medidas separam as cultivares, e como cada cultivar se diferencia (use a 4.1 e a tabela de médias da etapa 1)?
+4. **Onde ele erra ou hesita, e por quê?** (use a 4.2)
+5. **O que vocês fariam a seguir** para confiar mais no modelo, ou para usá-lo de verdade num laboratório?
+
+*Nossas respostas:*
+
+1. …
+2. …
+3. …
+4. …
+5. …
 '''),
 nota('''
-**Exemplo de apresentação:**
-- **Modelo:** Random Forest em pipeline. Validação cruzada 0,970 ± 0,015, o desvio mais baixo; empatou com o KNN padronizado (K = 15).
-- **Teste:** acurácia 1,00 (45 de 45). A validação cruzada (≈ 0,97) é a estimativa mais realista.
-- **Erro interessante:** o vinho 66, com flavonoides de cultivar 0 e prolina de cultivar 1: o modelo acertou, mas com só 53 % de certeza.
-- **Próximo passo:** testar com mais vinhos (outras safras), ver quais medidas bastam (as importâncias, extra 5.1) para baratear o laboratório.
+**Exemplo de interpretação:**
+1. Random Forest em pipeline: validação cruzada 0,970 ± 0,015, o menor desvio. Empatou com o KNN padronizado com K = 15 (0,977); qualquer um dos dois seria defensável.
+2. Acurácia 1,00 no teste (45 de 45), acima da validação cruzada (≈ 0,97). Com 45 vinhos, cada erro vale 2,2 pontos: a validação cruzada é a estimativa mais realista, e o 100 % não garante que ele nunca erra.
+3. O modelo se apoia em flavonoides, prolina e intensidade de cor. Cultivar 0: prolina alta (≈ 1 116). Cultivar 1: cor clara (≈ 3,1) e prolina baixa. Cultivar 2: flavonoides baixos (≈ 0,78) e cor intensa.
+4. Não errou, mas hesitou no vinho 66 (53 % de certeza): flavonoides de cultivar 0 e prolina de cultivar 1. As dúvidas aparecem nos vinhos de química “de fronteira”.
+5. Testar com vinhos de outras safras e produtores, ver se bastam as 4 ou 5 medidas mais importantes (laboratório mais barato) e definir o que fazer quando a certeza for baixa (ex.: abaixo de 70 %, mandar para análise humana).
 '''),
 md('''
-## 5 · Extras (para quem terminar antes)
-### 5.1 Quais medidas a floresta mais usou?
-'''),
-code('''
-rf = pipes['Random Forest'].fit(X_tr, y_tr)
-# TODO: importância de cada feature, da maior para a menor
-pd.Series(rf.named_steps['modelo'].⟦feature_importances_⟧, index=X.columns).sort_values(ascending=False).round(3)
-'''),
-nota('''
-- As 4 mais importantes: `color_intensity` (0,176), `flavanoids` (0,169), `proline` (0,151) e `alcohol` (0,128). São justamente as colunas que separavam as cultivares no gráfico da etapa 1.
-- `ash`, `nonflavanoid_phenols` e `magnesium` quase não contam: um laboratório poderia talvez medir menos coisas.
+## 5 · Extra (para quem terminar antes)
 '''),
 md('''
-### 5.2 O Wine sem rótulos: o K-Means reencontra as cultivares?
+### 5.1 O Wine sem rótulos: o K-Means reencontra as cultivares?
 Esqueça `y` por um momento: padronize as 13 medidas, rode o K-Means com K = 3 (Lab 03) e cruze os grupos com as cultivares reais.
 '''),
 code('''
