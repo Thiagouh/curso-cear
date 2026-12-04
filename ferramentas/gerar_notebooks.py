@@ -1916,19 +1916,19 @@ md('''
 # Desafio 04 · Sua missão: construir um modelo
 **Machine Learning na Prática · Dia 2 · Módulo 07: Desafio Final**
 
-Hora de juntar tudo dos dois dias. Vocês recebem um dataset novo e têm **45 minutos** para construir um modelo,
+Hora de juntar tudo dos dois dias. Vocês recebem um dataset novo e vão construir um modelo,
 avaliá-lo com honestidade e **interpretar** o que ele aprendeu. A entrega é este notebook preenchido, com as respostas escritas da etapa 4.
 
 **O problema:** o **Wine Dataset** traz a análise química de **178 vinhos** da mesma região da Itália, feitos com **3 cultivares** (variedades de uva) diferentes.
 Cada vinho tem **13 medidas** de laboratório (teor alcoólico, flavonoides, intensidade de cor, prolina…).
 A missão é descobrir a cultivar de um vinho novo só pela química.
 
-| Tempo | Etapa | O que entregar |
-|---|---|---|
-| 00–08 | 1. Explorar | features, alvo e classes; quanto cada coluna varia |
-| 08–18 | 2. Separar e montar | treino/teste estratificado; **dois pipelines** sem vazamento |
-| 18–30 | 3. Comparar | validação cruzada **só no treino**; ajustar um hiperparâmetro |
-| 30–45 | 4. Avaliar e interpretar | o escolhido no teste, **uma vez**; que medidas ele usa, onde erra ou hesita e por quê |
+| Etapa | O que entregar |
+|---|---|
+| 1. Explorar | features, alvo e classes; quanto cada coluna varia |
+| 2. Separar e montar | treino/teste estratificado; **dois pipelines** sem vazamento |
+| 3. Comparar | validação cruzada **só no treino**; ajustar um hiperparâmetro |
+| 4. Avaliar e interpretar | o escolhido no teste, **uma vez**; que medidas ele usa, onde erra ou hesita e por quê |
 
 Procure as células marcadas com **`# TODO`** e substitua os `___`. Agora há menos dicas: vocês já viram todos os comandos nos Labs 00 a 03.
 '''),
@@ -1983,7 +1983,7 @@ nota('''
 - Já no `head` dá para ver a mistura de escalas: `proline` passa de 1 000; `hue` fica perto de 1.
 '''),
 md('''
-## 1 · Explorar  ·  00–08 min
+## 1 · Explorar
 **Objetivo:** conhecer alvo e features antes de escolher qualquer modelo.
 
 **Antes de rodar:** as 3 cultivares devem ter o mesmo número de vinhos? E as 13 colunas, estão na mesma régua?
@@ -2024,7 +2024,7 @@ nota('''
 - Há algumas sobreposições entre as cultivares 1 e 2: é ali que os modelos vão errar, se errarem.
 '''),
 md('''
-## 2 · Separar e montar dois pipelines  ·  08–18 min
+## 2 · Separar e montar dois pipelines
 **Objetivo:** guardar um teste que o modelo **nunca** viu e montar dois candidatos em que o pré-processamento faz parte do modelo.
 
 **Ideia:** dentro de um `Pipeline`, o `StandardScaler` aprende a média e o desvio **só com os dados do `fit`**.
@@ -2065,7 +2065,7 @@ pipes = {
 pipes
 '''),
 md('''
-## 3 · Comparar com validação cruzada  ·  18–30 min
+## 3 · Comparar com validação cruzada
 **Objetivo:** escolher o modelo **sem tocar no teste**.
 
 **Ideia:** a validação cruzada divide o **treino** em 5 partes, treina em 4 e mede na 5ª, cinco vezes. A média diz quão bem o modelo generaliza; o desvio, quão estável ele é.
@@ -2125,7 +2125,7 @@ nota('''
 O KNN com K = 15 (0,977) é igualmente válido. Vale elogiar o grupo que justificar pela validação cruzada e pelo desvio, não pelo teste.
 '''),
 md('''
-## 4 · Avaliar no teste e interpretar  ·  30–45 min
+## 4 · Avaliar no teste e interpretar
 **Objetivo:** medir o escolhido em dados novos, **uma única vez**.
 
 **Como ler a matriz de confusão:** linhas = cultivar real, colunas = cultivar prevista. A diagonal são os acertos; fora dela, cada número é um tipo de erro.
