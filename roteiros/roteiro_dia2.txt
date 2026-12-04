@@ -5,8 +5,8 @@ Sem rótulos, visão e linguagem
 
 ANTES DE COMEÇAR
   - Abrir dia2.html no navegador (F = tela cheia, N = notas, M = mapa de slides).
-  - Deixar no Colab: 04_clustering, 05_visao_computacional e 06_llms.
-  - A atividade de visão não exige GPU; CNN e DistilGPT2 são extras opcionais.
+  - Deixar no Colab: 04_clustering e 06_llms.
+  - Visão computacional: demonstrações diretamente nos slides.
 
 
 --------------------------------------------------------------------------------------------
@@ -25,7 +25,7 @@ INTRODUÇÃO
      overfitting.
 
 [03] O caminho de hoje
-     Fala: Roteiro do dia 2: três módulos com um laboratório cada. Clique num módulo para pular;
+     Fala: Roteiro do dia 2: três módulos e dois laboratórios: K-Means e LLMs. Clique num módulo para pular;
      tecla M abre o mapa de slides.
 
 --------------------------------------------------------------------------------------------
@@ -165,7 +165,6 @@ MÓDULO 05 · VISÃO COMPUTACIONAL
        4. Data augmentation
        5. Transfer learning
        6. Tarefas de visão
-       7. Lab 05
      Pergunta-guia: Como uma máquina enxerga?
      Fala: Para enxergar, precisamos de redes neurais. Começamos pelo neurônio (a nossa reta
      da semana passada com uma ativação) e chegamos às redes convolucionais e ao transfer
@@ -227,17 +226,7 @@ MÓDULO 05 · VISÃO COMPUTACIONAL
      simples, mas quebra com deslocamento, iluminação e fundo; K-Means agrupa cores para uma
      segmentação simples sem rótulos; e as CNNs aprendem as próprias features.
 
-[25] Lab 05 · Como uma CNN enxerga?
-     Notebook: 05_visao_computacional.ipynb
-     Passos:
-       1. Pixels e shape da imagem.
-       2. Convolução: produto elemento a elemento e soma.
-       3. ReLU e max pooling.
-       4. Extra guiado: CNN pequena com treino pronto.
-     Fala: Digits vem com scikit-learn. Não precisa de GPU; se houver atraso,
-     pule o extra. Mostre os logits como ponte para o Lab 06.
-
-[26] Pausa
+[25] Pausa
      Na tela: A seguir: modelos de linguagem
      Fala: Clique em Iniciar.
 
@@ -245,7 +234,7 @@ MÓDULO 05 · VISÃO COMPUTACIONAL
 MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
 --------------------------------------------------------------------------------------------
 
-[27] Capa do módulo 06 · Modelos de Linguagem (LLMs)
+[26] Capa do módulo 06 · Modelos de Linguagem (LLMs)
      Tópicos:
        1. Próximo token e tokens
        2. Embeddings e atenção
@@ -258,19 +247,19 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
      Fala: Chegamos aos LLMs. Vamos ver que eles reaproveitam tudo o que vimos: dados, perda
      e gradiente, vizinhos, grupos e até a visão computacional.
 
-[28] Complete a frase
+[27] Complete a frase
      Fala: Projete “O céu hoje está ___” e peça palpites ANTES de avançar. Probabilidades
      ilustrativas. No pré-treinamento, LLMs autorregressivos aprendem a prever o próximo
      token em grandes quantidades de texto — aprendizado autossupervisionado. O pós-
      treinamento (instruções, preferências) é outro estágio.
 
-[29] Texto não entra como texto
+[28] Texto não entra como texto
      Fala: Digite qualquer frase no campo. Texto vira tokens, cada token vira um ID, cada ID
      é mapeado para um vetor (embedding), e a posição também entra. O “tokenizador” aqui é
      ilustrativo (corta palavras longas em pedaços); modelos reais usam BPE ou similares e
      cada um tokeniza de um jeito.
 
-[30] Palavras vizinhas: o KNN de volta
+[29] Palavras vizinhas: o KNN de volta
      Fala: Cada token vira um vetor: o embedding. Palavras usadas em contextos parecidos
      ficam próximas. Clique numa palavra: os 3 vizinhos mais próximos são exatamente o KNN
      do módulo 03 — é a base da busca semântica e do RAG. Clique em “Agrupar com K-Means”
@@ -279,25 +268,25 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
      próximo slide, que usa o contexto para decidir. Mapa 2D ilustrativo: embeddings reais
      têm centenas ou milhares de dimensões.
 
-[31] A palavra “ele” aponta para quem?
+[30] A palavra “ele” aponta para quem?
      Fala: Clique em qualquer palavra para ver para onde ela “olha”. Self-attention mistura
      informação do contexto. Q = consultas, K = chaves, V = valores. Em modelos
      autorregressivos, a máscara causal impede olhar tokens futuros (apagados). Pesos
      ilustrativos, não de um LLM real.
 
-[32] O Transformer transforma contexto em previsão
+[31] O Transformer transforma contexto em previsão
      Fala: Clique em “Gerar próximo token” várias vezes. Fluxo: tokens e posições →
      embeddings → N blocos Transformer → logits → softmax → escolha. O token escolhido volta
      ao contexto e o ciclo se repete (laço autorregressivo). Cada bloco tem atenção, MLP,
      conexões residuais e normalização. Probabilidades ilustrativas.
 
-[33] Uma pergunta. Muitas respostas possíveis
+[32] Uma pergunta. Muitas respostas possíveis
      Fala: Arraste a temperatura: ela divide os logits antes do softmax e muda a
      concentração da distribuição, sem retreinar. Baixa: previsível. Alta: probabilidade
      espalhada. Amostre algumas vezes em cada temperatura. Mais variedade NÃO é mais
      precisão factual: relacione a alucinações e verificação externa.
 
-[34] Como um LLM é treinado: três estágios
+[33] Como um LLM é treinado: três estágios
      Fala: Avance estágio por estágio. 1) Pré-treino: prever o próximo token em quantidades
      enormes de texto (autossupervisionado) — gera um modelo base, que só continua textos.
      2) Ajuste por instruções: exemplos de pergunta → boa resposta, aprendizado
@@ -305,35 +294,35 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
      comparam respostas e o modelo é ajustado para preferir as melhores — aprendizado por
      reforço, o terceiro tipo do slide de abertura. Exemplo ilustrativo embaixo.
 
-[35] Plausível não é verdadeiro
+[34] Plausível não é verdadeiro
      Fala: O LLM é treinado para produzir texto plausível, não para checar fatos. Quando
      falta informação, ele completa com o que “soa certo”: datas, citações e referências
      inventadas. Avance para as causas e as mitigações. Temperatura baixa deixa a resposta
      mais previsível, mas não a torna verdadeira. Mitigações: RAG (dar fontes), pedir
      citações verificáveis, ferramentas (busca, código) e revisão humana.
 
-[36] RAG: o LLM consulta antes de responder
+[35] RAG: o LLM consulta antes de responder
      Fala: Retrieval-Augmented Generation: em vez de confiar só na memória do modelo,
      buscamos trechos relevantes numa base de documentos e os colocamos no prompt. Avance:
      (1) os documentos são quebrados em trechos e viram embeddings; (2) a pergunta também
      vira embedding; (3) buscamos os vizinhos mais próximos — o KNN do dia 1; (4) o LLM
      responde usando os trechos e cita a fonte. Documentos e resposta fictícios.
 
-[37] Imagem também vira token
+[36] Imagem também vira token
      Fala: Aqui os módulos 05 e 06 se encontram. Avance: a imagem é cortada em pedaços
      (patches); cada pedaço vira um vetor, como se fosse um token (ideia do Vision
      Transformer). Esses “tokens de imagem” entram na mesma sequência dos tokens de texto e
      o Transformer aplica atenção sobre tudo junto. A resposta sai pelo mesmo laço
      autorregressivo. Fluxo simplificado: cada modelo implementa de um jeito.
 
-[38] O que um LLM herdou de cada módulo
+[37] O que um LLM herdou de cada módulo
      Fala: Feche o arco: cada módulo do dia aparece dentro de um LLM. Dados: o pré-treino
      usa quantidades enormes de texto, e qualidade, viés e vazamento continuam importando.
      Regressão: perda + descida do gradiente, agora com bilhões de parâmetros. KNN: vizinhos
      em embeddings (busca semântica, RAG). K-Means: agrupar embeddings. Visão: imagens viram
      tokens. A escala muda; a lógica não.
 
-[39] Lab 06 · Brinque com o próximo token
+[38] Lab 06 · Brinque com o próximo token
      Notebook: 06_llms.ipynb
      Passos:
        1. Logits → softmax → probabilidades
@@ -345,5 +334,5 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
      DistilGPT2 é opcional e não deve comprometer a aula se o download falhar.
 
 
-[40] Não é magia. É aprendizagem medida
+[39] Não é magia. É aprendizagem medida
      Fala: Retome filtros, logits, probabilidades e avaliação em dados novos.

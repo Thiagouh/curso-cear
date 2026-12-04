@@ -136,7 +136,7 @@ if($('#agSvg')){const seq=[];slides.forEach((s,i)=>{if(s.classList.contains('sec
  $('#agSub').textContent=`Dia ${DAY} de 2 · ${n} módulos · clique num módulo para ir até ele`}
 
 /* ---------- datasets ---------- */
-if($('#dsGrid')){const D=[['Regressão','am','Alunos (limpo)','392 alunos × 6 features','alvo: a nota final','Lab 02'],['Classificação','pk','Iris','150 flores × 4 medidas','alvo: espécie (3 classes)','Lab 03'],['Clustering','gr','Consumo (sintético)','clientes × hábitos de compra','sem alvo: descobrir grupos','Lab 04'],['Visão','or','Digits','1.797 imagens de 8 × 8 pixels','alvo: dígito de 0 a 9','Lab 05'],['Linguagem','vi','Texto','frases → tokens','alvo: o próximo token','Lab 06']];
+if($('#dsGrid')){const D=[['Regressão','am','Alunos (limpo)','392 alunos × 6 features','alvo: a nota final','Módulo 02'],['Classificação','pk','Iris','150 flores × 4 medidas','alvo: espécie (3 classes)','Módulo 03'],['Clustering','gr','Consumo (sintético)','clientes × hábitos de compra','sem alvo: descobrir grupos','Lab 04'],['Visão','or','Digits','1.797 imagens de 8 × 8 pixels','alvo: dígito de 0 a 9','Módulo 05'],['Linguagem','vi','Texto','frases → tokens','alvo: o próximo token','Lab 06']];
  $('#dsGrid').innerHTML=D.map(([t,c,n,s,a,w])=>`<div class="card" style="border-top:4px solid var(--${c})"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl ${c}" style="font-size:14px">${t}</span><span class="pill ${c}" style="font-size:14px;padding:4px 12px">${w}</span></div><div class="big" style="font-size:38px;margin:18px 0 12px">${n}</div><div class="mono mu" style="font-size:19px">${s}</div><div style="font-size:21px;margin-top:12px">${a}</div></div>`).join('')}
 
 /* ---------- 06 table highlight ---------- */
@@ -516,7 +516,7 @@ const tbl=(head,rows)=>`<table class="dt"><tr>${head.map(h=>`<th>${h}</th>`).joi
 if($('#messyTbl')){
  const R=[[2,6,'noite','4,1'],[5,2,'manhã','7,3'],[8,null,'Manhã','8,9'],[3,4,'tarde','5,2'],[5,2,'manhã','7,3'],[80,1,'MANHÃ ','9,1'],[null,3,'manha','6,0'],[6,0,'tarde',null]];
  const C=[[2,6,'noite','4,1'],[5,2,'manhã','7,3'],[8,'~2,5','~manhã','8,9'],[3,4,'tarde','5,2'],['~8,0',1,'~manhã','9,1'],['~5,0',3,'~manhã','6,0']];
- const P=[['Valores faltantes','am','imputar (ex.: mediana) ou remover · sem o alvo, a linha sai do treino'],['Duplicados','rd','remover: a mesma linha conta duas vezes'],['Outliers','pk','investigar: 80 h por semana? provável erro de digitação (8,0)'],['Categorias inconsistentes','vi','padronizar: minúsculas, sem acento solto nem espaços'],['Tabela limpa','gr','8 linhas → 6 · cada decisão registrada no notebook']];
+ const P=[['Valores faltantes','am','imputar (ex.: mediana) ou remover · sem o alvo, a linha sai do treino'],['Duplicados','rd','remover: a mesma linha conta duas vezes'],['Outliers','pk','investigar: 80 h por semana? provável erro de digitação (8,0)'],['Categorias inconsistentes','vi','padronizar: minúsculas, sem acento solto nem espaços'],['Tabela limpa','gr','8 linhas → 6 · cada decisão registrada']];
  const H=['#','Horas','Faltas','Turno','Nota'];
  function draw(k){const td=(v,st)=>`<td style="${st||''}">${v===null?'NaN':v}</td>`;let rows;
   if(k<5)rows=R.map((r,i)=>{const dup=k>=2&&i===4,inc=!['manhã','noite','tarde'].includes(r[2]);

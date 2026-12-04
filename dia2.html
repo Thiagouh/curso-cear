@@ -20,7 +20,7 @@
     <div class="lbl vi" style="letter-spacing:.3em">Machine Learning na Prática · Dia 2 de 2</div>
     <h1 style="font-size:96px;line-height:1.02;margin:26px 0 30px">Dos grupos às imagens e à linguagem</h1>
     <div class="mu" style="font-size:32px;font-style:italic">Hoje: agrupamento, visão computacional e LLMs</div>
-    <div class="row" style="gap:14px;margin-top:56px"><span class="pill vi">Dia 2 de 2</span><span class="pill vi" id="coverDur">4 horas</span><span class="pill vi">Google Colab</span><span class="pill vi">3 notebooks</span></div>
+    <div class="row" style="gap:14px;margin-top:56px"><span class="pill vi">Dia 2 de 2</span><span class="pill vi" id="coverDur">4 horas</span><span class="pill vi">Google Colab</span><span class="pill vi">2 notebooks</span></div>
     <div id="coverMods" style="display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:34px;font-size:18px;color:var(--mu)"></div>
   </div>
   <svg id="cover" viewBox="0 0 700 700" style="position:absolute;right:40px;top:110px;width:700px;height:700px"></svg>
@@ -38,7 +38,7 @@
 </section>
 
 <!-- AGENDA2 -->
-<section class="s" data-b="1" data-id="agenda" data-notes="AGENDA (2 min). Roteiro do dia 2: três módulos, cada um com seu laboratório. Clique num módulo para pular; tecla M abre o mapa de slides.">
+<section class="s" data-b="1" data-id="agenda" data-notes="AGENDA (2 min). Roteiro do dia 2: três módulos e dois laboratórios: K-Means e LLMs. Clique num módulo para pular; tecla M abre o mapa de slides.">
   <h2>O caminho de hoje</h2>
   <div class="mu" style="font-size:25px;margin-top:-18px" id="agSub"></div>
   <svg id="agSvg" viewBox="0 0 1408 600" style="width:1408px;height:600px;margin-top:10px"></svg>
@@ -134,7 +134,7 @@
 <section class="s" data-b="5" data-pause="10" data-next="A seguir: visão computacional" data-nochrome="1" data-notes="PAUSA (10 min). Clique em Iniciar."></section>
 
 <!-- M05 -->
-<section class="s sec" data-b="6" data-q="Como uma máquina enxerga?" data-items="Do neurônio à rede;Imagem = tabela de números;Convolução e CNNs;Data augmentation;Transfer learning;Tarefas de visão;lab:Lab 05" data-notes="CAPA DO MÓDULO 05 (1 min). Para enxergar, precisamos de redes neurais. Começamos pelo neurônio (a nossa reta da semana passada com uma ativação) e chegamos às redes convolucionais e ao transfer learning."></section>
+<section class="s sec" data-b="6" data-q="Como uma máquina enxerga?" data-items="Do neurônio à rede;Imagem = tabela de números;Convolução e CNNs;Data augmentation;Transfer learning;Tarefas de visão" data-notes="CAPA DO MÓDULO 05 (1 min). Para enxergar, precisamos de redes neurais. Começamos pelo neurônio (a nossa reta da semana passada com uma ativação) e chegamos às redes convolucionais e ao transfer learning."></section>
 
 <!-- 23 -->
 <section class="s" data-b="6" data-id="neuron" data-notes="SLIDE 23 (5 min). Base para visão e linguagem. Avance: a reta vira um neurônio (várias entradas, soma ponderada, ativação). Depois troque a ativação no gráfico da direita: é a MESMA rede de 12 neurônios com pesos fixos. Com ativação linear, ela inteira vira uma reta; com ReLU ou sigmoide, curvas. É a não linearidade que dá poder às camadas. Evite dizer que redes são “apenas regressões agrupadas”.">
@@ -244,9 +244,6 @@
     <div class="card" style="flex:1;border-left:4px solid var(--or)"><b class="or">CNNs</b><div class="mu" style="font-size:19px;margin-top:6px">aprendem as próprias features, em vez de usar pixels crus</div></div>
   </div>
 </section>
-
-<!-- LAB 05 -->
-<section class="s lab" data-b="6" data-lab="05|Como uma CNN enxerga?|05_visao_computacional.ipynb|25|or" data-steps="00–05|Pixels e shape da imagem;05–12|Filtro 3 × 3: multiplicar e somar;12–17|ReLU e max pooling;17–25|Extra guiado: CNN pequena em PyTorch" data-q="O que muda quando os filtros são aprendidos pela rede?" data-notes="LAB 05 (25 min). Abra 05_visao_computacional.ipynb. Digits já vem no scikit-learn. Faça convolução, ReLU e pooling em NumPy. A CNN é extra guiado, com treinamento pronto, sem GPU nem download de dados. Conecte os 10 logits ao Lab 06."></section>
 
 <!-- PAUSE4 -->
 <section class="s" data-b="6" data-pause="10" data-next="A seguir: modelos de linguagem" data-nochrome="1" data-notes="PAUSA (10 min). Clique em Iniciar."></section>
