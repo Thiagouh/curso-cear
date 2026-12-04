@@ -15,7 +15,7 @@
 <body>
 <div id="stage">
 <!-- D2COVER -->
-<section class="s" data-b="0" data-notes="CAPA · DIA 2 (2 min). Boas-vindas ao segundo dia. Ontem a máquina aprendeu com respostas (rótulos). Hoje: aprender sem rótulos, enxergar imagens e chegar aos LLMs — e ver como tudo de ontem reaparece dentro deles.">
+<section class="s" data-b="0" data-notes="CAPA · DIA 2 (2 min). Boas-vindas ao segundo dia. Na semana passada, a máquina aprendeu com respostas (rótulos). Hoje: aprender sem rótulos, enxergar imagens e chegar aos LLMs — e ver como tudo da semana passada reaparece dentro deles.">
   <div style="position:absolute;left:96px;top:150px;width:860px">
     <div class="lbl vi" style="letter-spacing:.3em">Machine Learning na Prática · Dia 2 de 2</div>
     <h1 style="font-size:96px;line-height:1.02;margin:26px 0 30px">Dos grupos às imagens e à linguagem</h1>
@@ -27,8 +27,8 @@
 </section>
 
 <!-- RECAP -->
-<section class="s" data-b="1" data-notes="ONTEM (5 min). Relembre o fluxo do dia 1 e faça as três perguntas, uma de cada vez, antes de revelar a resposta (avance). Respostas: (1) para não vazar informação do teste para o treino; (2) não — olhe o recall da classe que importa; (3) fica sensível a ruído: overfitting.">
-  <h2>Ontem, em uma linha</h2>
+<section class="s" data-b="1" data-notes="SEMANA PASSADA (5 min). Relembre o fluxo do dia 1 e faça as três perguntas, uma de cada vez, antes de revelar a resposta (avance). Respostas: (1) para não vazar informação do teste para o treino; (2) não — olhe o recall da classe que importa; (3) fica sensível a ruído: overfitting.">
+  <h2>A semana passada, em uma linha</h2>
   <div id="recapChain" class="row" style="justify-content:space-between;margin:10px 0 50px"></div>
   <div class="grid3">
     <div class="card" style="border-top:4px solid var(--cy)"><div class="lbl cy" style="font-size:14px">Pergunta 1</div><b style="font-size:25px;display:block;margin:12px 0 16px">Por que o scaler é ajustado só no treino?</b><div class="f mu" data-f="1" style="font-size:21px">Para não vazar a média e o desvio do teste.</div></div>
@@ -45,7 +45,7 @@
 </section>
 
 <!-- M04 -->
-<section class="s sec" data-b="5" data-q="Dá para encontrar grupos sem ninguém dizer quais são?" data-items="K-Means passo a passo;Cotovelo e silhouette;Quando o K-Means falha;DBSCAN e hierárquico;PCA: reduzir dimensões;lab:Lab 03" data-notes="CAPA DO MÓDULO 04 (1 min). Mudamos de tipo de aprendizado: agora não há rótulos. O K-Means descobre grupos pela distância — a mesma ideia de distância do KNN de ontem."></section>
+<section class="s sec" data-b="5" data-q="Dá para encontrar grupos sem ninguém dizer quais são?" data-items="K-Means passo a passo;Cotovelo e silhouette;Quando o K-Means falha;DBSCAN e hierárquico;PCA: reduzir dimensões;lab:Lab 03" data-notes="CAPA DO MÓDULO 04 (1 min). Mudamos de tipo de aprendizado: agora não há rótulos. O K-Means descobre grupos pela distância — a mesma ideia de distância do KNN da semana passada."></section>
 
 <!-- 20 -->
 <section class="s" data-b="5" data-id="km" data-notes="SLIDE 20 (5 min). Use “Passo” para alternar: (1) cada ponto vai ao centroide mais próximo, (2) cada centroide vira a média do seu grupo. Repita até estabilizar. Sorteie de novo para mostrar que a inicialização importa. O cluster não recebe significado automaticamente: a interpretação vem depois.">
@@ -134,7 +134,7 @@
 <section class="s" data-b="5" data-pause="10" data-next="A seguir: visão computacional" data-nochrome="1" data-notes="PAUSA (10 min). Clique em Iniciar."></section>
 
 <!-- M05 -->
-<section class="s sec" data-b="6" data-q="Como uma máquina enxerga?" data-items="Do neurônio à rede;Imagem = tabela de números;Convolução e CNNs;Data augmentation;Transfer learning;Tarefas de visão" data-notes="CAPA DO MÓDULO 05 (1 min). Para enxergar, precisamos de redes neurais. Começamos pelo neurônio (a nossa reta de ontem com uma ativação) e chegamos às redes convolucionais e ao transfer learning."></section>
+<section class="s sec" data-b="6" data-q="Como uma máquina enxerga?" data-items="Do neurônio à rede;Imagem = tabela de números;Convolução e CNNs;Data augmentation;Transfer learning;Tarefas de visão" data-notes="CAPA DO MÓDULO 05 (1 min). Para enxergar, precisamos de redes neurais. Começamos pelo neurônio (a nossa reta da semana passada com uma ativação) e chegamos às redes convolucionais e ao transfer learning."></section>
 
 <!-- 23 -->
 <section class="s" data-b="6" data-id="neuron" data-notes="SLIDE 23 (5 min). Base para visão e linguagem. Avance: a reta vira um neurônio (várias entradas, soma ponderada, ativação). Depois troque a ativação no gráfico da direita: é a MESMA rede de 12 neurônios com pesos fixos. Com ativação linear, ela inteira vira uma reta; com ReLU ou sigmoide, curvas. É a não linearidade que dá poder às camadas. Evite dizer que redes são “apenas regressões agrupadas”.">

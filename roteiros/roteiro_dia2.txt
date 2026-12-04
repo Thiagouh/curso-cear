@@ -14,11 +14,11 @@ INTRODUÇÃO
 --------------------------------------------------------------------------------------------
 
 [01] Dos grupos às imagens e à linguagem
-     Fala: Boas-vindas ao segundo dia. Ontem a máquina aprendeu com respostas (rótulos).
-     Hoje: aprender sem rótulos, enxergar imagens e chegar aos LLMs — e ver como tudo de
-     ontem reaparece dentro deles.
+     Fala: Boas-vindas ao segundo dia. Na semana passada, a máquina aprendeu com respostas
+     (rótulos). Hoje: aprender sem rótulos, enxergar imagens e chegar aos LLMs — e ver como
+     tudo da semana passada reaparece dentro deles.
 
-[02] Ontem, em uma linha
+[02] A semana passada, em uma linha
      Fala: Relembre o fluxo do dia 1 e faça as três perguntas, uma de cada vez, antes de
      revelar a resposta (avance). Respostas: (1) para não vazar informação do teste para o
      treino; (2) não — olhe o recall da classe que importa; (3) fica sensível a ruído:
@@ -42,7 +42,7 @@ MÓDULO 04 · K-MEANS & CLUSTERING
        6. Lab 03
      Pergunta-guia: Dá para encontrar grupos sem ninguém dizer quais são?
      Fala: Mudamos de tipo de aprendizado: agora não há rótulos. O K-Means descobre grupos
-     pela distância — a mesma ideia de distância do KNN de ontem.
+     pela distância — a mesma ideia de distância do KNN da semana passada.
 
 [05] E se ninguém soubesse as respostas?
      Fala: Use “Passo” para alternar: (1) cada ponto vai ao centroide mais próximo, (2) cada
@@ -167,7 +167,8 @@ MÓDULO 05 · VISÃO COMPUTACIONAL
        6. Tarefas de visão
      Pergunta-guia: Como uma máquina enxerga?
      Fala: Para enxergar, precisamos de redes neurais. Começamos pelo neurônio (a nossa reta
-     de ontem com uma ativação) e chegamos às redes convolucionais e ao transfer learning.
+     da semana passada com uma ativação) e chegamos às redes convolucionais e ao transfer
+     learning.
 
 [17] Da primeira reta a uma rede inteira
      Fala: Base para visão e linguagem. Avance: a reta vira um neurônio (várias entradas,

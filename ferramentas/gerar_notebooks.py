@@ -1440,7 +1440,7 @@ plt.tight_layout(); plt.show()
 nota('''
 - À direita, as fronteiras são **linhas verticais**: o K-Means cru só olha o consumo. A nuvem de cima à esquerda (solar) e a do meio à esquerda (básico) ficaram com a mesma cor.
 - À esquerda, cada nuvem tem a sua cor, inclusive as duas de consumo baixo, que só se separam pela noite.
-- Moral: o algoritmo é o mesmo; o que mudou foi a **régua**. Com distâncias (KNN ontem, K-Means hoje), padronizar não é detalhe.
+- Moral: o algoritmo é o mesmo; o que mudou foi a **régua**. Com distâncias (o KNN da semana passada, o K-Means de hoje), padronizar não é detalhe.
 '''),
 md('''
 ## 5 · Desafios extras (se sobrar tempo)
@@ -1519,7 +1519,7 @@ md('''
 ## Para discutir
 1. O cluster é útil para uma decisão real, ou só visualmente convincente?
 2. O K-Means **sempre** devolve K grupos, mesmo em dados sem estrutura nenhuma. Como saber se os grupos são reais?
-3. Por que o KNN de ontem e o K-Means de hoje precisam dos dados padronizados?
+3. Por que o KNN da semana passada e o K-Means de hoje precisam dos dados padronizados?
 '''),
 nota('''
 **Pontos para a discussão:**
