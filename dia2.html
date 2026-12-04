@@ -94,7 +94,7 @@
 </section>
 
 <!-- PCA -->
-<section class="s" data-b="5" data-id="pca" data-notes="PCA (5 min). Dados com muitas features são difíceis de visualizar e de agrupar. A PCA procura as direções de maior variância. Gire o eixo: cada ponto é projetado nele (traços) e a barra mostra quanto da variância total sobra na projeção. Clique em “Encontrar PC1” para ir à melhor direção. Com as 13 features do Wine, as 2 primeiras componentes já permitem um gráfico 2D. Como o K-Means, a PCA é não supervisionada e precisa de dados padronizados.">
+<section class="s" data-b="5" data-id="pca" data-notes="PCA (5 min). Dados com muitas features são difíceis de visualizar e de agrupar. A PCA procura as direções de maior variância. Gire o eixo: cada ponto é projetado nele (traços) e a barra mostra quanto da variância total sobra na projeção. Clique em “Encontrar PC1” para ir à melhor direção. Com as 7 medidas das frutas do desafio final, as 2 primeiras componentes já permitem um gráfico 2D. Como o K-Means, a PCA é não supervisionada e precisa de dados padronizados.">
   <h2>Muitas features? Procure as direções que importam</h2>
   <div class="row" style="gap:40px">
     <svg id="pcaSvg" viewBox="0 0 760 560" style="width:760px;height:560px"></svg>
@@ -376,39 +376,40 @@
 <section class="s lab" data-b="7" data-lab="05|Brinque com o próximo token|05_llms.ipynb|10|vi" data-steps="passo 1|Logits → softmax → probabilidades;passo 2|Mudar a temperatura e comparar as distribuições;passo 3|Amostrar tokens com semente fixa;extra|DistilGPT2 real: opcional, não depende do download" data-q="Por que a mesma pergunta pode gerar respostas diferentes?" data-notes="SLIDE 30 — LAB 05 (10 min). Abra 05_llms.ipynb. Logits, softmax e temperatura funcionam localmente. O DistilGPT2 é opcional e não deve comprometer a aula se o download falhar."></section>
 
 <!-- M07 -->
-<section class="s sec" data-b="8" data-q="Agora é com vocês." data-items="Explorar o Wine Dataset;Pipelines sem vazamento;Comparar com validação cruzada;Avaliar no teste uma única vez;Interpretar o que o modelo aprendeu;lab:Desafio 04" data-notes="CAPA DO DESAFIO (1 min). Hora de juntar tudo dos dois dias: dados, pipeline, comparação de modelos, avaliação honesta no teste e a interpretação do que o modelo aprendeu."></section>
+<section class="s sec" data-b="8" data-q="Agora é com vocês." data-items="Explorar o dataset das frutas;Pipelines sem vazamento;Comparar com validação cruzada;Avaliar no teste uma única vez;Interpretar o que o modelo aprendeu;lab:Desafio 04" data-notes="CAPA DO DESAFIO (1 min). Hora de juntar tudo dos dois dias: dados, pipeline, comparação de modelos, avaliação honesta no teste e a interpretação do que o modelo aprendeu."></section>
 
 <!-- O DESAFIO -->
-<section class="s" data-b="8" data-notes="O DESAFIO (5 min). Apresente o problema antes de abrir o notebook. São 178 vinhos da mesma região da Itália, com 13 medidas de laboratório cada, feitos com 3 cultivares (variedades de uva). A tarefa é prever a cultivar de um vinho novo só pela química: classificação com 3 classes, como o Iris do Lab 02. Avance pelos três blocos: construir (dois pipelines comparados pela validação cruzada no treino), avaliar (o escolhido no teste, uma única vez) e interpretar (que medidas separam as cultivares e onde o modelo erra ou hesita). Não há apresentação: a entrega é o notebook preenchido, com as respostas escritas da etapa 4. Feche com as três regras: são elas que você vai cobrar durante o desafio.">
-  <h2>O desafio: de que uva é este vinho?</h2>
+<section class="s" data-b="8" data-notes="O DESAFIO (5 min). Apresente o problema antes de abrir o notebook. Uma cooperativa quer uma esteira que separe as frutas sozinha: sensores mediram 240 frutas, cada uma maçã, pera, laranja ou limão, com 7 medidas (peso, altura, largura, tom da cor, doçura em °Brix, acidez em pH e espessura da casca). A tarefa é dizer que fruta está passando só pelas medidas: classificação com 4 classes, como o Iris do Lab 02. Peça um palpite: qual par de frutas vai confundir o modelo? (Resposta, sem revelar agora: maçã e pera.) Avance pelos três blocos: construir (dois pipelines comparados pela validação cruzada no treino), avaliar (o escolhido no teste, uma única vez) e interpretar (que medidas separam as frutas e onde o modelo erra ou hesita). Não há apresentação: a entrega é o notebook preenchido, com as respostas escritas da etapa 4. Feche com as regras: são elas que você vai cobrar durante o desafio.">
+  <h2>O desafio: que fruta está passando na esteira?</h2>
   <div class="row" style="gap:22px;align-items:stretch">
     <div class="card" style="flex:1.15;border-left:6px solid var(--ye)">
       <div class="lbl ye" style="font-size:14px">O problema</div>
-      <div style="font-size:26px;margin-top:12px;line-height:1.45">Um laboratório analisou <b class="ye">178 vinhos</b> da mesma região da Itália. Cada um tem <b class="ye">13 medidas químicas</b> e vem de uma de <b class="ye">3 cultivares</b> (variedades de uva).</div>
-      <div style="font-size:26px;margin-top:18px;line-height:1.45"><b>Missão:</b> prever a cultivar de um vinho novo só pela química.</div>
-      <div class="mu" style="font-size:19px;margin-top:18px">classificação com 3 classes, como o Iris do Lab 02 · Wine Dataset do scikit-learn</div>
+      <div style="font-size:26px;margin-top:12px;line-height:1.45">Uma cooperativa quer uma esteira que separe as frutas sozinha. Sensores mediram <b class="ye">240 frutas</b>, com <b class="ye">7 medidas</b> cada, de <b class="ye">4 tipos</b>: maçã, pera, laranja e limão.</div>
+      <div style="font-size:26px;margin-top:18px;line-height:1.45"><b>Missão:</b> dizer que fruta é só pelas medidas dos sensores.</div>
+      <div class="mu" style="font-size:19px;margin-top:18px">classificação com 4 classes, como o Iris do Lab 02 · dados sintéticos gerados no notebook</div>
     </div>
     <div class="card mono" style="flex:1;font-size:17px;line-height:1.7">
-      <div class="lbl mu" style="font-size:13px;font-family:Inter">3 dos 178 vinhos</div>
-      <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1.1fr;gap:4px 12px;margin-top:10px">
-        <b class="mu">álcool</b><b class="mu">flavon.</b><b class="mu">cor</b><b class="mu">prolina</b><b class="ye">cultivar</b>
-        <span>14,2</span><span>3,06</span><span>5,6</span><span>1065</span><b class="ye">0</b>
-        <span>12,3</span><span>2,03</span><span>3,4</span><span>510</span><b class="ye">1</b>
-        <span>13,3</span><span>0,76</span><span>8,4</span><span>650</span><b class="ye">2</b>
+      <div class="lbl mu" style="font-size:13px;font-family:Inter">4 das 240 frutas</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.2fr;gap:4px 12px;margin-top:10px">
+        <b class="mu">peso g</b><b class="mu">tom</b><b class="mu">doçura</b><b class="mu">casca</b><b class="ye">fruta</b>
+        <span>169</span><span>11</span><span>11,7</span><span>0,4</span><b class="ye">maçã</b>
+        <span>220</span><span>83</span><span>12,2</span><span>0,8</span><b class="ye">pera</b>
+        <span>256</span><span>34</span><span>12,2</span><span>4,7</span><b class="ye">laranja</b>
+        <span>124</span><span>53</span><span>4,4</span><span>4,0</span><b class="ye">limão</b>
       </div>
-      <div class="mu" style="font-size:16px;margin-top:12px;font-family:Inter">+ 9 colunas · escalas bem diferentes (a prolina passa de 1 000)</div>
+      <div class="mu" style="font-size:16px;margin-top:12px;font-family:Inter">+ altura, largura e acidez · escalas bem diferentes (o peso passa de 200; a casca tem poucos mm)</div>
     </div>
   </div>
   <div class="row" style="gap:22px;align-items:stretch;margin-top:22px">
     <div class="card f" data-f="1" style="flex:1;border-top:4px solid var(--ye)"><div class="mono big ye" style="font-size:40px">1</div><b style="font-size:26px;display:block;margin:8px 0 6px">Construir</b><div class="mu" style="font-size:19px">dois pipelines; comparar pela validação cruzada no treino e escolher um</div></div>
     <div class="card f" data-f="2" style="flex:1;border-top:4px solid var(--ye)"><div class="mono big ye" style="font-size:40px">2</div><b style="font-size:26px;display:block;margin:8px 0 6px">Avaliar</b><div class="mu" style="font-size:19px">o escolhido no teste, uma única vez: acurácia e matriz de confusão</div></div>
-    <div class="card f" data-f="3" style="flex:1;border-top:4px solid var(--ye)"><div class="mono big ye" style="font-size:40px">3</div><b style="font-size:26px;display:block;margin:8px 0 6px">Interpretar</b><div class="mu" style="font-size:19px">que medidas separam as cultivares? onde o modelo erra ou hesita, e por quê?</div></div>
+    <div class="card f" data-f="3" style="flex:1;border-top:4px solid var(--ye)"><div class="mono big ye" style="font-size:40px">3</div><b style="font-size:26px;display:block;margin:8px 0 6px">Interpretar</b><div class="mu" style="font-size:19px">que medidas separam as frutas? quais ele confunde, e por quê?</div></div>
   </div>
   <div class="f mu" data-f="4" style="margin-top:22px;font-size:21px"><b class="ye">Regras:</b> pré-processamento dentro do pipeline · teste só no fim · toda escolha justificada pela validação cruzada · a entrega é o notebook com as respostas escritas</div>
 </section>
 
 <!-- 31 -->
-<section class="s lab" data-b="8" data-lab="04|Sua missão: construir um modelo|04_desafio_final.ipynb|45|ye" data-steps="00–08|Explorar features, target e classes (Wine Dataset);08–18|Separar treino/teste e montar dois pipelines sem vazamento;18–30|Comparar os modelos com validação cruzada no treino;30–45|Avaliar o escolhido no teste e interpretar o que ele aprendeu e onde erra" data-q="O pré-processamento está no pipeline? O teste foi usado para escolher hiperparâmetros?" data-notes="SLIDE 31 — DESAFIO FINAL (45 min). Abra 04_desafio_final.ipynb (Wine Dataset). NÃO revele o gabarito. A entrega é o notebook preenchido, com as respostas escritas da etapa 4 (interpretação), sem apresentação. Dicas pontuais: “O pré-processamento está dentro do pipeline?”, “O teste foi usado para escolher hiperparâmetros?”. Se houver atraso, não sacrifique este desafio."></section>
+<section class="s lab" data-b="8" data-lab="04|Sua missão: construir um modelo|04_desafio_final.ipynb|45|ye" data-steps="00–08|Explorar features, target e classes (frutas);08–18|Separar treino/teste e montar dois pipelines sem vazamento;18–30|Comparar os modelos com validação cruzada no treino;30–45|Avaliar o escolhido no teste e interpretar o que ele aprendeu e onde erra" data-q="O pré-processamento está no pipeline? O teste foi usado para escolher hiperparâmetros?" data-notes="SLIDE 31 — DESAFIO FINAL (45 min). Abra 04_desafio_final.ipynb (frutas na esteira). NÃO revele o gabarito. A entrega é o notebook preenchido, com as respostas escritas da etapa 4 (interpretação), sem apresentação. Dicas pontuais: “O pré-processamento está dentro do pipeline?”, “O teste foi usado para escolher hiperparâmetros?”. Se houver atraso, não sacrifique este desafio."></section>
 
 <!-- 32 -->
 <section class="s" data-b="8" data-notes="SLIDE 32 (12 min). Peça a alguns grupos que leiam a interpretação escrita no notebook (sem apresentação formal) e discuta: (1) Que padrão seu modelo aprendeu? (2) Onde errou e por quê? (3) O que essa lógica tem em comum com os LLMs? Reforce: dados → previsão → erro → ajuste → avaliação → generalização. Convide a turma a continuar experimentando os notebooks.">

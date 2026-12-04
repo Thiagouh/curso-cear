@@ -447,7 +447,7 @@ CMD.kperf={libs:['scikit-learn','pandas'],lab:'Lab 03 · etapas 4 e 5',state:{u:
   tip:s=>s.cx==='cru'?'Moral: o algoritmo é o mesmo, o que mudou foi a régua. Com distâncias (o KNN da semana passada, o K-Means de hoje), padronizar não é detalhe.':'Os 2 “erros” são residências climatizadas com verão fraco, que foram parar no básico.'},
  {chip:'PCA(n_components=2)',lbl:'4 colunas em 2',code:"pca = PCA(n_components=⟨2⟩)\nX2 = pca.fit_transform(X)\nprint(pca.explained_variance_ratio_.round(3))\npd.DataFrame(pca.components_, columns=df.columns[:4], index=['PC1', 'PC2']).round(2)",
   out:()=>T('[0.574 0.293]')+pdT(KC,[['PC1','0.61','-0.54','0.36','-0.46'],['PC2','0.20','0.24','0.76','0.58']],{hi:(ri,ci,v)=>Math.abs(parseFloat(v))>=.5?HI(parseFloat(v)>0?'gr':'rd'):''})+cap('cada linha é uma direção: os pesos dizem quanto cada coluna entra na mistura'),
-  say:'A PCA procura as direções de <b>maior variação</b>. PC1 guarda 57 % e PC2 29 %: com 2 números por cliente ficamos com 87 % da informação. PC1 opõe consumo alto a consumo noturno e de fim de semana: é o eixo “comércio × residência”.',tip:'É assim que se desenha em 2D um dataset de muitas colunas, como os 13 do Wine no desafio final.'}]};
+  say:'A PCA procura as direções de <b>maior variação</b>. PC1 guarda 57 % e PC2 29 %: com 2 números por cliente ficamos com 87 % da informação. PC1 opõe consumo alto a consumo noturno e de fim de semana: é o eixo “comércio × residência”.',tip:'É assim que se desenha em 2D um dataset de muitas colunas, como as 7 medidas das frutas no desafio final.'}]};
 
 /* =====================================================================
    DESCRIÇÕES ESCRITAS DE CADA COMANDO

@@ -1911,6 +1911,29 @@ nota('''
 ]
 
 # ================================================================== DESAFIO 04 (dia 2)
+FRUTAS = r'''def gerar_frutas(n=240, seed=7):
+    rng = np.random.default_rng(seed)
+    frutas = {  # média e desvio de: peso_g, altura_cm, largura_cm, tom_cor, docura_brix, acidez_ph, casca_mm
+        'maçã':    ([165, 7.3, 7.5, 35, 13.0, 3.6, 0.6], [35, 0.7, 0.7, 25, 1.6, 0.25, 0.2]),
+        'pera':    ([180, 8.2, 7.0, 62, 12.4, 3.8, 0.7], [40, 1.0, 0.7, 22, 1.6, 0.25, 0.2]),
+        'laranja': ([200, 7.6, 7.9, 32, 11.0, 3.6, 4.2], [40, 0.7, 0.7, 6, 1.6, 0.30, 1.0]),
+        'limão':   ([110, 6.6, 5.6, 70, 3.5, 2.4, 3.2], [30, 0.7, 0.6, 18, 1.2, 0.25, 0.9]),
+    }
+    tamanhos = rng.multinomial(n, [.28, .24, .26, .22])
+    colunas = ['peso_g', 'altura_cm', 'largura_cm', 'tom_cor', 'docura_brix', 'acidez_ph', 'casca_mm']
+    blocos = []
+    for (nome, (media, desvio)), k in zip(frutas.items(), tamanhos):
+        b = pd.DataFrame(rng.normal(media, desvio, (k, 7)), columns=colunas)
+        b['fruta'] = nome
+        blocos.append(b)
+    df = pd.concat(blocos, ignore_index=True)
+    df['peso_g'] = df['peso_g'].clip(40).round(0)
+    df['tom_cor'] = df['tom_cor'].clip(0, 120).round(0)
+    for c in ['altura_cm', 'largura_cm', 'docura_brix', 'casca_mm']:
+        df[c] = df[c].clip(0.1).round(1)
+    df['acidez_ph'] = df['acidez_ph'].round(2)
+    return df.sample(frac=1, random_state=seed).reset_index(drop=True)'''
+
 lab04 = [
 md('''
 # Desafio 04 · Sua missão: construir um modelo
@@ -1919,9 +1942,9 @@ md('''
 Hora de juntar tudo dos dois dias. Vocês recebem um dataset novo e vão construir um modelo,
 avaliá-lo com honestidade e **interpretar** o que ele aprendeu. A entrega é este notebook preenchido, com as respostas escritas da etapa 4.
 
-**O problema:** o **Wine Dataset** traz a análise química de **178 vinhos** da mesma região da Itália, feitos com **3 cultivares** (variedades de uva) diferentes.
-Cada vinho tem **13 medidas** de laboratório (teor alcoólico, flavonoides, intensidade de cor, prolina…).
-A missão é descobrir a cultivar de um vinho novo só pela química.
+**O problema:** uma cooperativa quer uma esteira que separe as frutas sozinha. Sensores mediram **240 frutas**,
+cada uma de um de **4 tipos**: **maçã, pera, laranja ou limão**. De cada fruta há **7 medidas** (peso, altura, largura, cor, doçura, acidez e espessura da casca).
+A missão é descobrir que fruta está passando na esteira só pelas medidas.
 
 | Etapa | O que entregar |
 |---|---|
@@ -1960,7 +1983,6 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from sklearn.datasets import load_wine
 from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -1971,57 +1993,75 @@ from sklearn.metrics import ConfusionMatrixDisplay, classification_report, accur
 from sklearn.inspection import permutation_importance
 
 pd.set_option('display.width', 140)
-vinhos = load_wine(as_frame=True)
-X, y = vinhos.data, vinhos.target
-nomes = np.array(['cultivar 0', 'cultivar 1', 'cultivar 2'])
-print(X.shape)
-X.head()
+plt.rcParams['figure.figsize'] = (7, 4)
+print('Tudo pronto!')
 '''),
+md('''
+### O dataset: frutas na esteira
+Dados **sintéticos**, gerados aqui mesmo. Cada linha é uma fruta medida pelos sensores:
+
+| coluna | significado | unidade |
+|---|---|---|
+| `peso_g` | peso da fruta | gramas |
+| `altura_cm` | altura, do cabo à base | cm |
+| `largura_cm` | maior largura | cm |
+| `tom_cor` | tom da casca medido pela câmera: 0 = vermelho, 30 = laranja, 60 = amarelo, 90 ou mais = verde | graus |
+| `docura_brix` | açúcar no suco | °Brix |
+| `acidez_ph` | pH do suco: quanto **menor**, mais ácido | pH |
+| `casca_mm` | espessura da casca | mm |
+| `fruta` | **o alvo**: maçã, pera, laranja ou limão | |
+'''),
+code(FRUTAS + '''
+
+frutas = gerar_frutas()
+X, y = frutas.drop(columns='fruta'), frutas['fruta']
+print(X.shape)
+frutas.head()'''),
 nota('''
-- `(178, 13)`: 178 vinhos, 13 medidas químicas, **nenhum faltante** (o dataset vem limpo, como o Iris do Lab 02).
-- O alvo `y` vale 0, 1 ou 2: a cultivar de cada vinho.
-- Já no `head` dá para ver a mistura de escalas: `proline` passa de 1 000; `hue` fica perto de 1.
+- `(240, 7)`: 240 frutas, 7 medidas, **nenhum faltante** (o dataset vem limpo, como o Iris do Lab 02).
+- O alvo `y` é texto: `maçã`, `pera`, `laranja` ou `limão`. O scikit-learn aceita rótulos em texto direto.
+- Já no `head` dá para ver a mistura de escalas: `peso_g` passa de 100; `acidez_ph` e `casca_mm` ficam em poucas unidades.
 '''),
 md('''
 ## 1 · Explorar
 **Objetivo:** conhecer alvo e features antes de escolher qualquer modelo.
 
-**Antes de rodar:** as 3 cultivares devem ter o mesmo número de vinhos? E as 13 colunas, estão na mesma régua?
+**Antes de rodar:** as 4 frutas devem aparecer o mesmo número de vezes? E as 7 colunas, estão na mesma régua?
 '''),
 code('''
-# TODO: quantos vinhos de cada cultivar?
-y.⟦value_counts⟧().sort_index()
+# TODO: quantas frutas de cada tipo?
+y.⟦value_counts⟧()
 '''),
 nota('''
-- **59 · 71 · 48** vinhos: não é perfeitamente balanceado, mas nenhuma classe é rara. A acurácia é uma métrica razoável; mesmo assim, vale **estratificar** a separação.
-- Um modelo que chutasse sempre a cultivar 1 acertaria 71 / 178 = **40 %**. Esse é o piso que qualquer modelo precisa superar.
+- **73 maçãs · 69 laranjas · 54 peras · 44 limões**: não é perfeitamente balanceado, mas nenhuma classe é rara. A acurácia é uma métrica razoável; mesmo assim, vale **estratificar** a separação.
+- Um modelo que chutasse sempre “maçã” acertaria 73 / 240 = **30 %**. Esse é o piso que qualquer modelo precisa superar.
 '''),
 code('''
-# TODO: estatísticas de cada coluna. Compare as linhas mean e std
+# TODO: estatísticas de cada coluna. Compare as colunas mean e std
 X.⟦describe⟧().T[['mean', 'std', 'min', 'max']].round(2)
 '''),
 nota('''
-- `proline` tem desvio **≈ 315**; `magnesium`, 14; a maioria das outras fica entre 0,1 e 3 (`hue` 0,23, `nonflavanoid_phenols` 0,12).
-- Num modelo de **distância** (KNN), a prolina sozinha decidiria quem é vizinho de quem. É o mesmo problema do consumo em kWh no Lab 03: precisa padronizar.
-- Para a árvore e a floresta a escala não importa: elas fazem perguntas do tipo “prolina ≤ 755?”, uma coluna de cada vez.
+- `peso_g` tem desvio **≈ 46**; `tom_cor`, 23; as outras ficam entre 0,6 e 3,5 (`acidez_ph` 0,56, `altura_cm` 1,0).
+- Num modelo de **distância** (KNN), o peso sozinho decidiria quem é vizinho de quem, embora quase não diferencie maçã de pera. É o mesmo problema do consumo em kWh no Lab 03: precisa padronizar.
+- Para a árvore e a floresta a escala não importa: elas fazem perguntas do tipo “casca ≤ 2 mm?”, uma coluna de cada vez.
 '''),
 md('''
-**Como ler:** cada ponto é um vinho, pintado pela cultivar real. Se as cores formam regiões separadas, essas duas medidas já ajudam a distinguir as cultivares.
+**Como ler:** cada ponto é uma fruta, pintada pelo tipo real. Se as cores formam regiões separadas, essas duas medidas já ajudam a distinguir as frutas.
 Troque as colunas para procurar um par melhor (os nomes estão em `X.columns`).
 '''),
 code('''
-# TODO: escolha duas colunas para o gráfico (ex.: 'flavanoids' e 'proline')
-col_x, col_y = ⟦'flavanoids'⟧, ⟦'proline'⟧
-for c in range(3):
-    plt.scatter(X.loc[y == c, col_x], X.loc[y == c, col_y], label=nomes[c], alpha=0.7, s=20)
+# TODO: escolha duas colunas para o gráfico (ex.: 'docura_brix' e 'casca_mm')
+col_x, col_y = ⟦'docura_brix'⟧, ⟦'casca_mm'⟧
+for fruta in sorted(y.unique()):
+    plt.scatter(X.loc[y == fruta, col_x], X.loc[y == fruta, col_y], label=fruta, alpha=0.7, s=20)
 plt.xlabel(col_x); plt.ylabel(col_y); plt.legend(); plt.show()
 
 X.groupby(y).mean().round(2).T
 '''),
 nota('''
-- Com `flavanoids` × `proline` as três cultivares quase se separam: **cultivar 0** = prolina alta (≈ 1 116); **cultivar 2** = flavonoides baixos (≈ 0,78); **cultivar 1** = prolina baixa e flavonoides médios.
-- `color_intensity` também ajuda: a cultivar 1 tem cor bem mais clara (≈ 3,1) que as outras duas (5,5 e 7,4).
-- Há algumas sobreposições entre as cultivares 1 e 2: é ali que os modelos vão errar, se errarem.
+- Com `docura_brix` × `casca_mm` aparecem 3 regiões: **limão** = pouco doce (≈ 3,8 °Brix); **laranja** = doce e de casca grossa (≈ 4,1 mm); **maçã e pera** = doces e de casca fina (≈ 0,6 mm), **misturadas** num canto só.
+- Para separar maçã de pera é preciso outro par: a pera é mais **alta** (8,2 × 7,1 cm), mais **estreita** (6,9 × 7,4 cm) e mais **esverdeada** (tom 62 × 35). Mas as diferenças são pequenas perto da variação de cada fruta.
+- A acidez separa o limão (pH 2,4) de todo o resto, mas não ajuda entre as outras três (3,6 a 3,8). É ali, entre maçã e pera, que os modelos vão errar.
 '''),
 md('''
 ## 2 · Separar e montar dois pipelines
@@ -2033,11 +2073,11 @@ Na validação cruzada, isso significa: em cada fold, só com a parte de treino 
 code('''
 # TODO: 25% para teste, estratificando pelo alvo, random_state=42
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=⟦0.25⟧, random_state=42, stratify=⟦y⟧)
-print(len(X_tr), 'vinhos no treino ·', len(X_te), 'no teste')
-print(y_tr.value_counts().sort_index().to_dict(), y_te.value_counts().sort_index().to_dict())
+print(len(X_tr), 'frutas no treino ·', len(X_te), 'no teste')
+print(y_tr.value_counts().to_dict(), y_te.value_counts().to_dict())
 '''),
 nota('''
-- **133** vinhos no treino e **45** no teste; as proporções se mantêm (44 / 53 / 36 e 15 / 18 / 12).
+- **180** frutas no treino e **60** no teste; as proporções se mantêm (55 / 52 / 40 / 33 e 18 / 17 / 14 / 11).
 - A partir daqui, `X_te` e `y_te` ficam **guardados** até a etapa 4.
 '''),
 quadro('''
@@ -2046,9 +2086,9 @@ quadro('''
 | Errado | Certo |
 |---|---|
 | `X_pad = StandardScaler().fit_transform(X)` e depois `train_test_split(X_pad, …)` | `train_test_split(X, …)` e o `StandardScaler` dentro do `Pipeline` |
-| o scaler viu a média e o desvio dos 45 vinhos do teste | o scaler só vê o treino (e, na validação cruzada, só o treino de cada fold) |
+| o scaler viu a média e o desvio das 60 frutas do teste | o scaler só vê o treino (e, na validação cruzada, só o treino de cada fold) |
 
-- Neste dataset a diferença numérica é pequena (a validação cruzada dá 0,955 dos dois jeitos), mas o **procedimento** errado não fica certo só porque o número coincidiu. Em dados com imputação, seleção de features ou classes raras, o vazamento infla a nota bem mais.
+- Neste dataset a diferença numérica é nula (a validação cruzada do KNN dá 0,933 dos dois jeitos), mas o **procedimento** errado não fica certo só porque o número coincidiu. Em dados com imputação, seleção de features ou classes raras, o vazamento infla a nota bem mais.
 '''),
 md('''
 **Os dois candidatos.** Montem dois pipelines com o mesmo formato. Sugestão (vocês podem trocar o segundo por uma árvore, por exemplo):
@@ -2084,12 +2124,12 @@ for nome, modelo in candidatos.items():
 nota('''
 | modelo | validação cruzada |
 |---|---|
-| KNN (K=5) | **0,955 ± 0,036** |
-| Random Forest | **0,970 ± 0,015** |
-| KNN sem padronizar | 0,677 ± 0,133 |
+| KNN (K=5) | **0,933 ± 0,038** |
+| Random Forest | **0,933 ± 0,028** |
+| KNN sem padronizar | 0,639 ± 0,025 |
 
-- Os dois pipelines vão muito bem e a diferença entre eles (0,015) é **menor que o desvio** do KNN: estão praticamente empatados.
-- O **KNN sem padronizar** despenca para 0,68, e com desvio enorme: a prolina (desvio 315) decide sozinha quem é vizinho de quem. É a lição do Lab 03 aparecendo num problema supervisionado.
+- Os dois pipelines **empatam** na média; a floresta tem o desvio um pouco menor (é mais estável entre os folds).
+- O **KNN sem padronizar** despenca para 0,64: o peso (desvio 46) decide sozinho quem é vizinho de quem, e a casca (a medida mais útil, em mm) quase não conta. É a lição do Lab 03 aparecendo num problema supervisionado.
 '''),
 md('''
 ### 3.1 Ajustar um hiperparâmetro (ainda sem o teste)
@@ -2106,14 +2146,14 @@ for k in [1, 3, 5, 7, 11, 15, 25]:
 nota('''
 | K | treino | validação |
 |---|---|---|
-| 1 | 1,000 | 0,954 |
-| 5 | 0,992 | 0,955 |
-| 11 | 0,970 | 0,970 |
-| **15** | 0,977 | **0,977** |
-| 25 | 0,970 | 0,977 |
+| 1 | 1,000 | 0,878 |
+| 5 | 0,956 | 0,933 |
+| **7** | 0,950 | **0,939** |
+| 11 | 0,933 | 0,922 |
+| 25 | 0,911 | 0,889 |
 
-- K = 1 decora o treino (100 %), mas não generaliza melhor. De K = 11 a 25, treino e validação ficam juntos em ≈ 0,97–0,98.
-- Com K = 15, o KNN empata com a floresta (0,977 × 0,970). Qualquer um dos dois é uma escolha defensável; o que **não** vale é decidir olhando o teste.
+- K = 1 decora o treino (100 %), mas é o pior na validação: cada fruta segue a vizinha mais próxima, inclusive as atípicas. K grande demais (25) junta peras e maçãs na mesma vizinhança e piora também.
+- O melhor fica no meio, em K = 7 (0,939), praticamente empatado com a floresta (0,933). A diferença é menor que o desvio entre folds: qualquer um dos dois é uma escolha defensável; o que **não** vale é decidir olhando o teste.
 '''),
 md('''
 **Decisão do grupo:** qual modelo vocês escolhem, e por quê? Escrevam **antes** de rodar a etapa 4.
@@ -2121,14 +2161,14 @@ md('''
 *Nossa escolha:* …
 '''),
 nota('''
-**Uma escolha defensável:** a Random Forest (0,970 ± 0,015), pelo **menor desvio** entre folds e por não depender de padronização.
-O KNN com K = 15 (0,977) é igualmente válido. Vale elogiar o grupo que justificar pela validação cruzada e pelo desvio, não pelo teste.
+**Uma escolha defensável:** a Random Forest (0,933 ± 0,028), pelo **menor desvio** entre folds e por não depender de padronização.
+O KNN com K = 7 (0,939) é igualmente válido. Vale elogiar o grupo que justificar pela validação cruzada e pelo desvio, não pelo teste.
 '''),
 md('''
 ## 4 · Avaliar no teste e interpretar
 **Objetivo:** medir o escolhido em dados novos, **uma única vez**.
 
-**Como ler a matriz de confusão:** linhas = cultivar real, colunas = cultivar prevista. A diagonal são os acertos; fora dela, cada número é um tipo de erro.
+**Como ler a matriz de confusão:** linhas = fruta real, colunas = fruta prevista. A diagonal são os acertos; fora dela, cada número é um tipo de erro.
 '''),
 code('''
 # TODO: o modelo escolhido pelo grupo (ex.: pipes['Random Forest']), treinado no treino inteiro
@@ -2136,14 +2176,15 @@ escolhido = ⟦pipes['Random Forest']⟧.fit(X_tr, y_tr)
 pred = escolhido.predict(X_te)
 
 print(f'Acurácia no teste: {accuracy_score(y_te, pred):.3f}')
-ConfusionMatrixDisplay.from_predictions(y_te, pred, display_labels=nomes); plt.show()
+ConfusionMatrixDisplay.from_predictions(y_te, pred); plt.show()
 # TODO: precision, recall e F1 por classe
-print(⟦classification_report⟧(y_te, pred, target_names=nomes))
+print(⟦classification_report⟧(y_te, pred))
 '''),
 nota('''
-- **Random Forest:** acurácia **1,000** no teste (45 de 45), matriz de confusão só com a diagonal (15 / 18 / 12).
-- **KNN com K = 15:** também 1,000. **KNN com K = 5:** 0,933, com 3 erros, todos entre as cultivares 1 e 2 (as que se sobrepõem no gráfico).
-- 100 % em 45 vinhos **não** quer dizer que o modelo nunca erra: a validação cruzada (≈ 0,97) é a estimativa mais realista, e o teste é pequeno (cada vinho vale 2,2 pontos).
+- **Random Forest:** acurácia **0,900** no teste (54 de 60). Laranja e limão: 100 %. Os **6 erros** são todos entre maçã e pera: 5 peras previstas como maçã e 1 maçã prevista como pera.
+- Por isso o recall da pera é só **0,64** (9 de 14 encontradas) e a precisão da maçã cai para 0,77: quando o modelo diz “maçã”, às vezes é uma pera.
+- **KNN com K = 7:** 0,917 (55 de 60), com os mesmos 5 erros de pera prevista como maçã.
+- O teste (0,90) fica perto da validação cruzada (0,93): com 60 frutas, cada erro vale 1,7 ponto, então essa diferença é de 2 frutas.
 '''),
 md('''
 ### 4.1 Que medidas o modelo usa?
@@ -2161,55 +2202,55 @@ imp = permutation_importance(escolhido, ⟦X_te⟧, ⟦y_te⟧, n_repeats=10, ra
 
 importancia = pd.DataFrame({'queda_na_acuracia': imp.importances_mean, 'desvio': imp.importances_std},
                            index=X.columns).sort_values('queda_na_acuracia', ascending=False)
-importancia.round(3).head(8)
+importancia.round(3)
 '''),
 nota('''
 | medida | queda na acurácia (RF) |
 |---|---|
-| `flavanoids` | **0,064** |
-| `proline` | 0,060 |
-| `color_intensity` | 0,040 |
-| `alcohol` | 0,029 |
-| `hue` | 0,027 |
+| `casca_mm` | **0,352** |
+| `tom_cor` | 0,067 |
+| `docura_brix` | 0,035 |
+| `altura_cm` | 0,022 |
+| `peso_g` | 0,000 |
 
-- Na Random Forest, as medidas do topo são **as mesmas** que separavam as cultivares no gráfico e na tabela de médias da etapa 1: flavonoides, prolina e cor.
-- As quedas parecem pequenas porque o teste tem só 45 vinhos: 0,064 ≈ 3 vinhos a mais errados quando os flavonoides são embaralhados. Sozinha, nenhuma medida é indispensável, porque há colunas parecidas que a substituem (ex.: `total_phenols` e `flavanoids`).
-- Se o grupo escolheu o **KNN (K = 15)**, o topo muda: `alcohol` (0,089), `proline` (0,078), `hue` (0,053). Dois modelos com a mesma acurácia podem se apoiar em medidas diferentes, e esse é um bom ponto para a interpretação.
+- Embaralhar a **casca** derruba a acurácia em 35 pontos: é ela que separa as cítricas (laranja e limão, casca grossa) das outras duas. Depois vêm o **tom** (verde × vermelho/laranja) e a **doçura** (limão × resto).
+- O **peso** não pesa nada: as 4 frutas têm pesos que se sobrepõem, e a floresta encontra medidas melhores. A coluna de escala maior não é a mais importante.
+- Se o grupo escolheu o **KNN (K = 7)**, a casca continua no topo (0,325), mas as outras medidas ficam todas entre 0,05 e 0,10: o KNN usa todas as colunas na distância, enquanto a floresta escolhe poucas. Dois modelos com acurácia parecida podem se apoiar nos dados de jeitos diferentes, e esse é um bom ponto para a interpretação.
 '''),
 md('''
 ### 4.2 Onde o modelo erra ou hesita?
-Se o modelo errou, olhe **qual** vinho e com quanta certeza. Se não errou nada, olhe os vinhos em que ele teve **menos certeza**: são os candidatos ao próximo erro.
+Se o modelo errou, olhe **qual** fruta e com quanta certeza. Se não errou nada, olhe as frutas em que ele teve **menos certeza**: são as candidatas ao próximo erro.
 
-**Como ler:** `certeza` é a maior probabilidade que o modelo deu; as colunas de cada cultivar mostram como ele dividiu a aposta.
-Compare as medidas desses vinhos com as médias de cada cultivar (a tabela da etapa 1).
+**Como ler:** `certeza` é a maior probabilidade que o modelo deu; as colunas de cada fruta mostram como ele dividiu a aposta.
+Compare as medidas dessas frutas com as médias de cada tipo (a tabela da etapa 1).
 '''),
 code('''
 proba = escolhido.predict_proba(X_te)
-analise = X_te[['alcohol', 'flavanoids', 'color_intensity', 'proline']].copy()
-analise['real'] = nomes[y_te.values]
-analise['previsto'] = nomes[pred]
+analise = X_te[['peso_g', 'altura_cm', 'largura_cm', 'tom_cor']].copy()
+analise['real'] = y_te.values
+analise['previsto'] = pred
 # TODO: a certeza do modelo = a MAIOR probabilidade de cada linha
 analise['certeza'] = proba.⟦max⟧(axis=1).round(2)
-analise[list(nomes)] = proba.round(2)
+analise[list(escolhido.classes_)] = proba.round(2)
 
 erros = analise[analise['real'] != analise['previsto']]
 print(f'{len(erros)} erro(s) no teste')
 (erros if len(erros) else analise).sort_values('certeza').head(5)
 '''),
 nota('''
-- Com a Random Forest não há erros: a tabela mostra os 5 vinhos de **menor certeza**. O primeiro (índice 66) é da cultivar 1, mas o modelo deu **0,53** para ela e **0,42** para a cultivar 0: ele tem `flavanoids` alto (3,18) como a cultivar 0, mas prolina baixa (502) como a cultivar 1.
-- Com o KNN de K = 5, os 3 erros (índices 118, 134 e 112) são vinhos com química “de fronteira” entre as cultivares 1 e 2, previstos com certeza de apenas 0,6 a 0,8.
-- O padrão: o modelo hesita (ou erra) quando **a química de um vinho mistura duas cultivares**.
+- Os 6 erros são **peras e maçãs “de fronteira”**: a pera 227 é larga (8,0 cm) e pesada como uma maçã; a pera 189 tem a altura de pera (8,2), mas a cor (41) é de maçã; a maçã 213 é amarelada (49), com cor de pera.
+- A certeza nesses erros é **baixa**: de 0,48 a 0,60 na maioria, com a segunda opção quase empatada (ex.: 0,48 maçã × 0,42 pera). O modelo “sabia” que estava em dúvida.
+- O padrão: o modelo erra quando **a fruta tem medidas que misturam dois tipos**. Laranja e limão nunca aparecem aqui: a casca e a doçura os separam com folga.
 '''),
 md('''
 ### 4.3 A interpretação do grupo
 Respondam por escrito, em poucas linhas, usando os resultados acima. É esta célula que o professor vai ler.
 
 1. **Que modelo vocês escolheram, e por quê?** (use a validação cruzada da etapa 3, não o teste)
-2. **O que a métrica no teste diz?** Ela bate com a validação cruzada? Dá para confiar num teste de 45 vinhos?
-3. **O que o modelo aprendeu?** Que medidas separam as cultivares, e como cada cultivar se diferencia (use a 4.1 e a tabela de médias da etapa 1)?
+2. **O que a métrica no teste diz?** Ela bate com a validação cruzada? Dá para confiar num teste de 60 frutas?
+3. **O que o modelo aprendeu?** Que medidas separam as frutas, e como cada fruta se diferencia (use a 4.1 e a tabela de médias da etapa 1)?
 4. **Onde ele erra ou hesita, e por quê?** (use a 4.2)
-5. **O que vocês fariam a seguir** para confiar mais no modelo, ou para usá-lo de verdade num laboratório?
+5. **O que vocês fariam a seguir** para confiar mais no modelo, ou para usá-lo de verdade na esteira?
 
 *Nossas respostas:*
 
@@ -2221,36 +2262,37 @@ Respondam por escrito, em poucas linhas, usando os resultados acima. É esta cé
 '''),
 nota('''
 **Exemplo de interpretação:**
-1. Random Forest em pipeline: validação cruzada 0,970 ± 0,015, o menor desvio. Empatou com o KNN padronizado com K = 15 (0,977); qualquer um dos dois seria defensável.
-2. Acurácia 1,00 no teste (45 de 45), acima da validação cruzada (≈ 0,97). Com 45 vinhos, cada erro vale 2,2 pontos: a validação cruzada é a estimativa mais realista, e o 100 % não garante que ele nunca erra.
-3. O modelo se apoia em flavonoides, prolina e intensidade de cor. Cultivar 0: prolina alta (≈ 1 116). Cultivar 1: cor clara (≈ 3,1) e prolina baixa. Cultivar 2: flavonoides baixos (≈ 0,78) e cor intensa.
-4. Não errou, mas hesitou no vinho 66 (53 % de certeza): flavonoides de cultivar 0 e prolina de cultivar 1. As dúvidas aparecem nos vinhos de química “de fronteira”.
-5. Testar com vinhos de outras safras e produtores, ver se bastam as 4 ou 5 medidas mais importantes (laboratório mais barato) e definir o que fazer quando a certeza for baixa (ex.: abaixo de 70 %, mandar para análise humana).
+1. Random Forest em pipeline: validação cruzada 0,933 ± 0,028, o menor desvio. Empatou com o KNN padronizado com K = 7 (0,939); qualquer um dos dois seria defensável.
+2. Acurácia 0,90 no teste (54 de 60), perto da validação cruzada (0,93). Com 60 frutas, cada erro vale 1,7 ponto: a diferença é de 2 frutas, então as duas medidas contam a mesma história.
+3. O modelo se apoia sobretudo na casca: grossa = laranja ou limão; fina = maçã ou pera. Entre as cítricas, o limão é bem menos doce (≈ 3,8 °Brix) e mais ácido. Entre maçã e pera, sobram a cor (pera mais esverdeada) e o formato (pera mais alta e estreita), que se sobrepõem bastante.
+4. Todos os 6 erros foram entre maçã e pera (5 peras viraram maçã), sempre com certeza baixa (≈ 0,5–0,6): eram frutas com formato ou cor “do outro tipo”. Laranja e limão: 100 %.
+5. Medir algo que diferencie melhor maçã e pera (textura da casca, formato do cabo, foto de mais ângulos), testar com frutas de outras safras e variedades, e mandar para revisão humana as frutas com certeza abaixo de 70 %, em vez de classificá-las automaticamente.
 '''),
 md('''
 ## 5 · Extra (para quem terminar antes)
 '''),
 md('''
-### 5.1 O Wine sem rótulos: o K-Means reencontra as cultivares?
-Esqueça `y` por um momento: padronize as 13 medidas, rode o K-Means com K = 3 (Lab 03) e cruze os grupos com as cultivares reais.
+### 5.1 As frutas sem rótulos: o K-Means reencontra os tipos?
+Esqueça `y` por um momento: padronize as 7 medidas, rode o K-Means com K = 4 (Lab 03) e cruze os grupos com as frutas reais.
 '''),
 code('''
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 
-X_pad = StandardScaler().fit_transform(X)      # aqui não há teste: só descrevemos os 178 vinhos
-# TODO: K-Means com 3 grupos
-grupos = KMeans(n_clusters=⟦3⟧, n_init=10, random_state=42).fit_predict(X_pad)
-print(pd.crosstab(nomes[y], grupos, rownames=['cultivar'], colnames=['grupo']))
+X_pad = StandardScaler().fit_transform(X)      # aqui não há teste: só descrevemos as 240 frutas
+# TODO: K-Means com 4 grupos
+grupos = KMeans(n_clusters=⟦4⟧, n_init=10, random_state=42).fit_predict(X_pad)
+print(pd.crosstab(y, grupos, rownames=['fruta'], colnames=['grupo']))
 
 X2 = PCA(n_components=2).fit_transform(X_pad)
 plt.scatter(X2[:, 0], X2[:, 1], c=grupos, cmap='tab10', vmin=0, vmax=9, s=20)
-plt.xlabel('PC1'); plt.ylabel('PC2'); plt.title('Wine: 13 medidas resumidas em 2, cor = grupo do K-Means'); plt.show()
+plt.xlabel('PC1'); plt.ylabel('PC2'); plt.title('Frutas: 7 medidas resumidas em 2, cor = grupo do K-Means'); plt.show()
 '''),
 nota('''
-- Sem nunca ver a cultivar, o K-Means encontra 3 grupos que coincidem quase totalmente com as cultivares reais: **172 de 178** vinhos. Só 6 vinhos da cultivar 1 (3 + 3) caem nos grupos das outras.
-- No gráfico da PCA (o mesmo exemplo do slide da PCA: 13 features em 2), os 3 grupos aparecem como 3 nuvens.
-- É a ponte entre os dois dias: o supervisionado aprende com o rótulo; o não supervisionado, quando os grupos são reais, **reencontra** a estrutura sem ele.
+- Sem nunca ver o rótulo, o K-Means acerta em cheio os **limões** (44 de 44, grupo 1) e quase todas as **laranjas** (64 de 69, grupo 2).
+- **Maçãs e peras se misturam:** o grupo 3 tem 52 maçãs e 13 peras; o grupo 0, 41 peras e 21 maçãs. Contando o tipo mais comum de cada grupo, são **201 de 240** frutas (84 %).
+- É a mesma fronteira em que o modelo supervisionado errou. Sem o rótulo, o algoritmo encontra os grupos que **são** separados nos dados (as cítricas); onde os tipos se sobrepõem, só o rótulo ensina a diferença.
+- É a ponte entre os dois dias: o supervisionado aprende com o rótulo; o não supervisionado **reencontra** a estrutura quando ela existe nos dados.
 '''),
 md('''
 ## Para discutir
@@ -2263,7 +2305,7 @@ nota('''
 **Pontos para a discussão:**
 1. Sim: o scaler está no `Pipeline`, então aprende só no `fit`, com o treino (e, na validação cruzada, com o treino de cada fold).
 2. Não: modelo e K foram escolhidos pela validação cruzada; o teste rodou uma vez, no fim.
-3. A química de cada cultivar: prolina alta (cultivar 0), cor clara (cultivar 1), flavonoides baixos (cultivar 2). Os erros ficam entre as cultivares 1 e 2, onde a química se sobrepõe.
+3. Casca separa as cítricas, doçura e acidez separam o limão, cor e formato separam (mal) maçã de pera. Os erros ficam entre maçã e pera, onde as medidas se sobrepõem.
 4. É o mesmo ciclo: um LLM também aprende minimizando um erro (prever o próximo token), é avaliado em dados que não viu e pode “decorar” os dados de treino. A escala muda; a lógica não.
 '''),
 ]

@@ -74,9 +74,9 @@ MÓDULO 04 · K-MEANS & CLUSTERING
      Fala: Dados com muitas features são difíceis de visualizar e de agrupar. A PCA procura
      as direções de maior variância. Gire o eixo: cada ponto é projetado nele (traços) e a
      barra mostra quanto da variância total sobra na projeção. Clique em “Encontrar PC1”
-     para ir à melhor direção. Com as 13 features do Wine, as 2 primeiras componentes já
-     permitem um gráfico 2D. Como o K-Means, a PCA é não supervisionada e precisa de dados
-     padronizados.
+     para ir à melhor direção. Com as 7 medidas das frutas do desafio final, as 2 primeiras
+     componentes já permitem um gráfico 2D. Como o K-Means, a PCA é não supervisionada e
+     precisa de dados padronizados.
 
 [10] Os dados do Lab 03 e a régua comum  [no notebook]
      Comandos:
@@ -339,7 +339,7 @@ MÓDULO 07 · DESAFIO FINAL
 
 [39] Capa do módulo 07 · Desafio Final
      Tópicos:
-       1. Explorar o Wine Dataset
+       1. Explorar o dataset das frutas
        2. Pipelines sem vazamento
        3. Comparar com validação cruzada
        4. Avaliar no teste uma única vez
@@ -349,27 +349,30 @@ MÓDULO 07 · DESAFIO FINAL
      Fala: Hora de juntar tudo dos dois dias: dados, pipeline, comparação de modelos,
      avaliação honesta no teste e a interpretação do que o modelo aprendeu.
 
-[40] O desafio: de que uva é este vinho?
-     Fala: Apresente o problema antes de abrir o notebook. São 178 vinhos da mesma região da
-     Itália, com 13 medidas de laboratório cada, feitos com 3 cultivares (variedades de
-     uva). A tarefa é prever a cultivar de um vinho novo só pela química: classificação com
-     3 classes, como o Iris do Lab 02. Avance pelos três blocos: construir (dois pipelines
-     comparados pela validação cruzada no treino), avaliar (o escolhido no teste, uma única
-     vez) e interpretar (que medidas separam as cultivares e onde o modelo erra ou hesita).
-     Não há apresentação: a entrega é o notebook preenchido, com as respostas escritas da
-     etapa 4. Feche com as três regras: são elas que você vai cobrar durante o desafio.
+[40] O desafio: que fruta está passando na esteira?
+     Fala: Apresente o problema antes de abrir o notebook. Uma cooperativa quer uma esteira
+     que separe as frutas sozinha: sensores mediram 240 frutas, cada uma maçã, pera, laranja
+     ou limão, com 7 medidas (peso, altura, largura, tom da cor, doçura em °Brix, acidez em
+     pH e espessura da casca). A tarefa é dizer que fruta está passando só pelas medidas:
+     classificação com 4 classes, como o Iris do Lab 02. Peça um palpite: qual par de frutas
+     vai confundir o modelo? (Resposta, sem revelar agora: maçã e pera.) Avance pelos três
+     blocos: construir (dois pipelines comparados pela validação cruzada no treino), avaliar
+     (o escolhido no teste, uma única vez) e interpretar (que medidas separam as frutas e
+     onde o modelo erra ou hesita). Não há apresentação: a entrega é o notebook preenchido,
+     com as respostas escritas da etapa 4. Feche com as regras: são elas que você vai cobrar
+     durante o desafio.
 
 [41] Desafio 04 · Sua missão: construir um modelo
      Notebook: 04_desafio_final.ipynb
      Passos:
-       1. Explorar features, target e classes (Wine Dataset)
+       1. Explorar features, target e classes (frutas)
        2. Separar treino/teste e montar dois pipelines sem vazamento
        3. Comparar os modelos com validação cruzada no treino
        4. Avaliar o escolhido no teste e interpretar o que ele aprendeu e onde erra
      Para discutir: O pré-processamento está no pipeline? O teste foi usado para escolher
      hiperparâmetros?
-     Fala: Abra 04_desafio_final.ipynb (Wine Dataset). NÃO revele o gabarito. A entrega é o
-     notebook preenchido, com as respostas escritas da etapa 4 (interpretação), sem
+     Fala: Abra 04_desafio_final.ipynb (frutas na esteira). NÃO revele o gabarito. A entrega
+     é o notebook preenchido, com as respostas escritas da etapa 4 (interpretação), sem
      apresentação. Dicas pontuais: “O pré-processamento está dentro do pipeline?”, “O teste
      foi usado para escolher hiperparâmetros?”. Se houver atraso, não sacrifique este
      desafio.
