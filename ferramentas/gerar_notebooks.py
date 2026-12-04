@@ -1143,7 +1143,7 @@ md('''
 **Ideia:** o `StandardScaler` calcula a média e o desvio de cada coluna e transforma cada valor em $z = (x - \\text{média}) / \\text{desvio}$:
 “quantos desvios acima (ou abaixo) da média este cliente está”. Um cliente com z = +2 em `pct_noite` consome à noite bem mais que o típico; z = 0 é exatamente a média.
 
-Repare que **não há `train_test_split`**: sem alvo, não existe “acertar no teste”. Aqui o objetivo é **descrever** estes 300 clientes.
+Aqui não precisamos de `train_test_split`: o objetivo é **descrever** estes 300 clientes.
 
 **Como ler:** depois de padronizar, a linha `mean` deve dar 0 e a linha `std` deve dar 1 em **todas** as colunas.
 '''),
@@ -1186,7 +1186,7 @@ def kmeans_passo_a_passo(P, k=4, rodadas=4, semente=1):
         ax.set_title(f'rodada {t} · inércia {inercia:.0f}')
         ax.set_xlabel('consumo (z)')
         # TODO: cada centroide vira a MÉDIA dos pontos do seu grupo
-        C = np.array([P[grupo == j].⟦mean⟧(axis=0) for j in range(k)])
+        C = np.array([P[grupo == j].⟦mean⟧(axis=0) if np.any(grupo == j) else C[j] for j in range(k)])
     eixos[0].set_ylabel('noite (z)')
     plt.tight_layout(); plt.show()
 
@@ -1619,10 +1619,11 @@ quadro('''
 | **soma** | | **36,1** | **1,00** |
 
 - A diferença de logit entre azul e nublado é só 0,6, mas a exponencial transforma isso em quase **o dobro** de probabilidade (e^0,6 ≈ 1,8).
-- Somar uma constante a todos os logits não muda nada (ela cancela na divisão). Por isso só importa **quem é maior que quem**.
+- Somar uma constante a todos os logits não muda nada (ela cancela na divisão). Por isso importam as **diferenças entre os logits**.
 '''),
 code('''
 def softmax(z):
+    z = z - np.max(z)  # evita estouro numérico
     # TODO: exponencial de cada logit
     e = ⟦np.exp(z)⟧
     # TODO: divida pela soma, para as probabilidades somarem 1
@@ -1644,7 +1645,7 @@ nota('''
 
 - A soma dá **1,0**: agora é uma distribuição de probabilidade.
 - `azul` fica com quase metade (48 %), mas **não** com tudo: em mais da metade das vezes o modelo diria outra coisa, se sorteasse.
-- A ordem é a mesma dos logits: o softmax não troca ninguém de lugar, só mede a “certeza”.
+- A ordem é a mesma dos logits: o softmax não troca ninguém de lugar, transforma as diferenças em probabilidades.
 '''),
 md('''
 **Como ler:** cada barra é a chance de aquele token ser o próximo. É o gráfico de barras do slide, agora calculado por você.
@@ -1860,13 +1861,13 @@ if TEM_GPT:
     top = np.argsort(z_real)[::-1][:8]                 # os 8 maiores logits
     cand = [tok.decode([i]) for i in top]
     # TODO: use a SUA função softmax_T nos logits do vocabulário inteiro (T = 1)
-    p_real = ⟦softmax_T(z_real - z_real.max(), 1.0)⟧
+    p_real = ⟦softmax_T(z_real, 1.0)⟧
     display(pd.DataFrame({'token': cand, 'logit': z_real[top].astype(float).round(2), 'probabilidade': p_real[top].round(3)}))
 '''),
 nota('''
 - O vetor de logits tem **50 257** posições: uma por token do vocabulário do GPT-2.
 - O topo: “ the” (**0,091**), “ a” (0,080), “ full” (0,033), “ clear” (0,024), “ so”, “ falling”, “ bright”, “ filled”. Bem menos concentrado que o nosso exemplo de 6 tokens: a probabilidade se espalha por milhares de opções.
-- Repare que os logits são **negativos** (≈ −64 a −66). Não importa: o softmax só olha **quem é maior que quem**. Por isso `z_real - z_real.max()` não muda o resultado, e ainda evita que `np.exp` dê zero ou estoure.
+- Repare que os logits são **negativos** (≈ −64 a −66). A função softmax já subtrai o maior logit para evitar estouro numérico, sem mudar as probabilidades.
 - Os números podem variar um pouco conforme a versão das bibliotecas.
 '''),
 md('''
@@ -1949,7 +1950,7 @@ md('''
 | validação cruzada no treino | `cross_val_score(pipe, X_tr, y_tr, cv=5)` |
 | quanto cada medida pesa para o modelo | `permutation_importance(pipe, X_te, y_te, n_repeats=10, random_state=42)` |
 | treinar e prever | `pipe.fit(X_tr, y_tr)` · `pipe.predict(X_te)` |
-| certeza de cada previsão | `pipe.predict_proba(X_te)` |
+| confiança de cada previsão | `pipe.predict_proba(X_te)` |
 | matriz de confusão | `ConfusionMatrixDisplay.from_predictions(y_te, pred)` |
 | precision, recall e F1 | `classification_report(y_te, pred)` |
 '''),
@@ -2101,6 +2102,7 @@ for k in [1, 3, 5, 7, 11, 15, 25]:
     knn = Pipeline([('padronizar', StandardScaler()), ('modelo', KNeighborsClassifier(n_neighbors=⟦k⟧))])
     acc_tr = knn.fit(X_tr, y_tr).score(X_tr, y_tr)
     acc_cv = cross_val_score(knn, X_tr, y_tr, cv=5).mean()
+    pipes[f'KNN (K={k})'] = knn
     print(f'K = {k:<3} treino {acc_tr:.3f} | validação {acc_cv:.3f}')
 '''),
 nota('''
@@ -2131,7 +2133,7 @@ md('''
 **Como ler a matriz de confusão:** linhas = cultivar real, colunas = cultivar prevista. A diagonal são os acertos; fora dela, cada número é um tipo de erro.
 '''),
 code('''
-# TODO: o modelo escolhido pelo grupo (ex.: pipes['Random Forest']), treinado no treino inteiro
+# TODO: o modelo escolhido pelo grupo (ex.: pipes['Random Forest'] ou pipes['KNN (K=15)']), treinado no treino inteiro
 escolhido = ⟦pipes['Random Forest']⟧.fit(X_tr, y_tr)
 pred = escolhido.predict(X_te)
 
@@ -2178,9 +2180,9 @@ nota('''
 '''),
 md('''
 ### 4.2 Onde o modelo erra ou hesita?
-Se o modelo errou, olhe **qual** vinho e com quanta certeza. Se não errou nada, olhe os vinhos em que ele teve **menos certeza**: são os candidatos ao próximo erro.
+Se o modelo errou, olhe **qual** vinho e com quanta confiança. Se não errou nada, olhe os vinhos em que ele teve **menos confiança**: são os candidatos ao próximo erro.
 
-**Como ler:** `certeza` é a maior probabilidade que o modelo deu; as colunas de cada cultivar mostram como ele dividiu a aposta.
+**Como ler:** `confiança` é a maior probabilidade que o modelo deu; as colunas de cada cultivar mostram como ele dividiu a aposta.
 Compare as medidas desses vinhos com as médias de cada cultivar (a tabela da etapa 1).
 '''),
 code('''
@@ -2188,17 +2190,17 @@ proba = escolhido.predict_proba(X_te)
 analise = X_te[['alcohol', 'flavanoids', 'color_intensity', 'proline']].copy()
 analise['real'] = nomes[y_te.values]
 analise['previsto'] = nomes[pred]
-# TODO: a certeza do modelo = a MAIOR probabilidade de cada linha
-analise['certeza'] = proba.⟦max⟧(axis=1).round(2)
+# TODO: a confiança do modelo = a MAIOR probabilidade de cada linha
+analise['confiança'] = proba.⟦max⟧(axis=1).round(2)
 analise[list(nomes)] = proba.round(2)
 
 erros = analise[analise['real'] != analise['previsto']]
 print(f'{len(erros)} erro(s) no teste')
-(erros if len(erros) else analise).sort_values('certeza').head(5)
+(erros if len(erros) else analise).sort_values('confiança').head(5)
 '''),
 nota('''
-- Com a Random Forest não há erros: a tabela mostra os 5 vinhos de **menor certeza**. O primeiro (índice 66) é da cultivar 1, mas o modelo deu **0,53** para ela e **0,42** para a cultivar 0: ele tem `flavanoids` alto (3,18) como a cultivar 0, mas prolina baixa (502) como a cultivar 1.
-- Com o KNN de K = 5, os 3 erros (índices 118, 134 e 112) são vinhos com química “de fronteira” entre as cultivares 1 e 2, previstos com certeza de apenas 0,6 a 0,8.
+- Com a Random Forest não há erros: a tabela mostra os 5 vinhos de **menor confiança**. O primeiro (índice 66) é da cultivar 1, mas o modelo deu **0,53** para ela e **0,42** para a cultivar 0: ele tem `flavanoids` alto (3,18) como a cultivar 0, mas prolina baixa (502) como a cultivar 1.
+- Com o KNN de K = 5, os 3 erros (índices 118, 134 e 112) são vinhos com química “de fronteira” entre as cultivares 1 e 2, previstos com confiança de apenas 0,6 a 0,8.
 - O padrão: o modelo hesita (ou erra) quando **a química de um vinho mistura duas cultivares**.
 '''),
 md('''
@@ -2224,8 +2226,8 @@ nota('''
 1. Random Forest em pipeline: validação cruzada 0,970 ± 0,015, o menor desvio. Empatou com o KNN padronizado com K = 15 (0,977); qualquer um dos dois seria defensável.
 2. Acurácia 1,00 no teste (45 de 45), acima da validação cruzada (≈ 0,97). Com 45 vinhos, cada erro vale 2,2 pontos: a validação cruzada é a estimativa mais realista, e o 100 % não garante que ele nunca erra.
 3. O modelo se apoia em flavonoides, prolina e intensidade de cor. Cultivar 0: prolina alta (≈ 1 116). Cultivar 1: cor clara (≈ 3,1) e prolina baixa. Cultivar 2: flavonoides baixos (≈ 0,78) e cor intensa.
-4. Não errou, mas hesitou no vinho 66 (53 % de certeza): flavonoides de cultivar 0 e prolina de cultivar 1. As dúvidas aparecem nos vinhos de química “de fronteira”.
-5. Testar com vinhos de outras safras e produtores, ver se bastam as 4 ou 5 medidas mais importantes (laboratório mais barato) e definir o que fazer quando a certeza for baixa (ex.: abaixo de 70 %, mandar para análise humana).
+4. Não errou, mas hesitou no vinho 66 (53 % de confiança): flavonoides de cultivar 0 e prolina de cultivar 1. As dúvidas aparecem nos vinhos de química “de fronteira”.
+5. Testar com vinhos de outras safras e produtores, ver se bastam as 4 ou 5 medidas mais importantes (laboratório mais barato) e definir o que fazer quando a confiança for baixa (ex.: abaixo de 70 %, mandar para análise humana).
 '''),
 md('''
 ## 5 · Extra (para quem terminar antes)
