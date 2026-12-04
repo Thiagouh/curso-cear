@@ -1,4 +1,4 @@
-"""Gera os notebooks dos labs (dia 1: labs 00 a 02 · dia 2: lab 03, desafio 04 e lab 05), versão do aluno + gabarito.
+"""Gera os notebooks dos labs (dia 1: labs 01 a 03 · dia 2: labs 04 a 06), versão do aluno + gabarito.
 Em células de código, ⟦solução⟧ vira ___ na versão do aluno e a solução no gabarito.
 Células nota(...) trazem o que o aluno deveria perceber em cada saída e só aparecem no gabarito."""
 import json, re, sys, os
@@ -74,7 +74,7 @@ GERAR = r'''def gerar_dados(n=400, seed=42):
     return df.sample(frac=1, random_state=seed).reset_index(drop=True)'''
 
 LIMPAR = r'''def limpar(df):
-    """A mesma limpeza do Lab 00."""
+    """A mesma limpeza do Lab 01."""
     df = df.drop_duplicates().copy()
     df['turno'] = df['turno'].str.strip().str.lower().replace({'manha': 'manhã'})
     df.loc[df['horas_estudo'] > 24, 'horas_estudo'] = np.nan
@@ -93,14 +93,14 @@ if faltando:
 print('Bibliotecas prontas!' if not faltando else f'Instalado agora: {", ".join(faltando)}')
 ''')
 
-# ================================================================== LAB 00
+# ================================================================== LAB 01
 lab00 = [
 md('''
-# Lab 00 · Arrume a casa antes de modelar
+# Lab 01 · Arrume a casa antes de modelar
 **Machine Learning na Prática · Dia 1 · Módulo 01: Dados & Datasets**
 
 Neste notebook você vai fazer o que todo projeto de ML faz **antes** de treinar qualquer modelo.
-Aqui **não há modelo nem métricas**: o objetivo é deixar os dados prontos. O treino começa no Lab 01, já com estes dados limpos.
+Aqui **não há modelo nem métricas**: o objetivo é deixar os dados prontos. O treino começa no Lab 02, já com estes dados limpos.
 
 | Etapa | O que fazer |
 |---|---|
@@ -239,11 +239,11 @@ nota('''
 - Os três valores absurdos (70, 68 e 64) viram `NaN`.
 - Depois da regra, o máximo vira **15**.
 - **Pegadinha:** esse 15 também é um erro (o valor real era 1,5), mas 15 h por semana é plausível, então a regra `> 24` não o pega.
-  Nem todo erro é detectável por regra simples. Ele vai reaparecer no Lab 01, puxando a reta para baixo.
+  Nem todo erro é detectável por regra simples. Ele vai reaparecer no Lab 02, puxando a reta para baixo.
 '''),
 md('''
 Uma linha sem `nota_final` não ensina nada: remova-a.
-Os faltantes nas **features** (horas, faltas) **ficam**: no Lab 01, eles serão preenchidos usando só o treino.
+Os faltantes nas **features** (horas, faltas) **ficam**: no Lab 02, eles serão preenchidos usando só o treino.
 '''),
 code('''
 # TODO: remova as linhas sem nota_final
@@ -253,7 +253,7 @@ df.isna().sum()
 '''),
 nota('''
 - **392 linhas** ficam. `nota_final` não tem mais faltantes.
-- `horas_estudo` agora tem 21 faltantes (inclui os 3 outliers que viraram `NaN`) e `faltas` tem 15. Eles **continuam** faltando de propósito: quem preenche é o `Pipeline` do Lab 01, olhando só o treino.
+- `horas_estudo` agora tem 21 faltantes (inclui os 3 outliers que viraram `NaN`) e `faltas` tem 15. Eles **continuam** faltando de propósito: quem preenche é o `Pipeline` do Lab 02, olhando só o treino.
 '''),
 md('## 3 · Olhar antes de modelar'),
 code('''
@@ -297,7 +297,7 @@ Lembre: correlação não é causalidade.
 '''),
 nota('''
 **Resposta esperada:** `horas_estudo` (a mais forte) e `faltas` ajudam; `idade` e `renda_familiar` parecem não ter relação.
-`turno` e `monitoria` não aparecem no mapa porque são texto: depois do one-hot, o modelo do Lab 01 mostra se elas pesam.
+`turno` e `monitoria` não aparecem no mapa porque são texto: depois do one-hot, o modelo do Lab 02 mostra se elas pesam.
 Correlação não é causa: a monitoria pode atrair justamente os alunos mais dedicados, por exemplo.
 '''),
 md('''
@@ -344,14 +344,14 @@ nota('''
 '''),
 md('''
 ### 4.4 Salvar os dados limpos
-O Lab 01 começa exatamente daqui.
+O Lab 02 começa exatamente daqui.
 '''),
 code('''
 df.to_csv('alunos_limpo.csv', index=False)
 print(df.shape, '→ alunos_limpo.csv')
 '''),
 nota('''
-- `(392, 8)`: o `alunos_limpo.csv` é o ponto de partida do Lab 01.
+- `(392, 8)`: o `alunos_limpo.csv` é o ponto de partida do Lab 02.
 - Ele ainda tem `NaN` nas features e ainda tem `situacao`. Isso é de propósito: quem cuida disso é o `Pipeline` de cada modelo.
 '''),
 md('''
@@ -362,19 +362,19 @@ md('''
 '''),
 nota('''
 **Pontos para a discussão:**
-1. Dividir por 10 recupera o valor, se o palpite estiver certo; virar `NaN` é mais conservador e deixa o imputador do Lab 01 preencher com a mediana. Note que o 15 escapou das duas abordagens.
+1. Dividir por 10 recupera o valor, se o palpite estiver certo; virar `NaN` é mais conservador e deixa o imputador do Lab 02 preencher com a mediana. Note que o 15 escapou das duas abordagens.
 2. Exemplos: “cancelou o plano” para prever churn, data de alta para prever tempo de internação, “nota de recuperação” para prever reprovação.
 3. Porque ele faz o papel de dados novos: se o teste ajudar em qualquer decisão (preparo, escolha de modelo), a nota final fica otimista demais.
 '''),
 ]
 
-# ================================================================== LAB 01
+# ================================================================== LAB 02
 lab01 = [
 md('''
-# Lab 01 · Faça a reta aprender
+# Lab 02 · Faça a reta aprender
 **Machine Learning na Prática · Dia 1 · Módulo 02: Regressão Linear**
 
-Os dados de alunos já chegam **limpos**, do jeito que você deixou no Lab 00. Agora o foco é o modelo:
+Os dados de alunos já chegam **limpos**, do jeito que você deixou no Lab 01. Agora o foco é o modelo:
 
 | Etapa | O que fazer |
 |---|---|
@@ -402,9 +402,9 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 plt.rcParams['figure.figsize'] = (8, 4)
 '''),
 md('''
-### Os dados limpos do Lab 00
-A célula abaixo gera os mesmos dados e aplica a **mesma limpeza** do Lab 00 (duplicados, turno, outliers, alvo faltante).
-Se você ainda tem o arquivo `alunos_limpo.csv` do Lab 00 nesta sessão, ele é usado direto.
+### Os dados limpos do Lab 01
+A célula abaixo gera os mesmos dados e aplica a **mesma limpeza** do Lab 01 (duplicados, turno, outliers, alvo faltante).
+Se você ainda tem o arquivo `alunos_limpo.csv` do Lab 01 nesta sessão, ele é usado direto.
 '''),
 code(GERAR + '\n\n' + LIMPAR + '''
 
@@ -414,7 +414,7 @@ print(df.shape)
 df.head()
 '''),
 nota('''
-- `(392, 8)`: os mesmos 392 alunos do fim do Lab 00, com o turno já padronizado e sem os 3 outliers gritantes.
+- `(392, 8)`: os mesmos 392 alunos do fim do Lab 01, com o turno já padronizado e sem os 3 outliers gritantes.
 '''),
 md('''
 ## 1 · Uma feature, uma reta
@@ -554,7 +554,7 @@ O seu `w` chegou perto? Por que não é exatamente 0,45? (Dica: as outras coluna
 nota('''
 **Resposta esperada:** parte é ruído (a nota tem uma parcela aleatória). Mas a maior parte é **um único ponto**: o aluno em 15 h com nota 0,4.
 Ele está longe de todos no eixo x, e pontos assim têm muita “alavanca” sobre a reta. Tirando só ele, o `w` sobe de 0,381 para cerca de **0,43**.
-É o mesmo outlier que escapou da regra `> 24` no Lab 00: um erro de limpeza vira erro de modelo.
+É o mesmo outlier que escapou da regra `> 24` no Lab 01: um erro de limpeza vira erro de modelo.
 '''),
 md('''
 ## 3 · Prever e avaliar
@@ -621,7 +621,7 @@ nota('''
 '''),
 md('''
 ### 3.3 Regressão múltipla: todas as features
-Agora usamos **todas** as colunas, separadas como no fim do Lab 00 (célula pronta).
+Agora usamos **todas** as colunas, separadas como no fim do Lab 01 (célula pronta).
 O modelo passa a ser $\\hat y = w_1 x_1 + w_2 x_2 + \\dots + b$.
 
 Ainda há faltantes em horas e faltas, e as colunas têm escalas muito diferentes (renda em milhares, faltas em unidades).
@@ -662,13 +662,13 @@ coefs.sort_values()
 '''),
 nota('''
 - Maior peso: **`horas_estudo` (+0,84)**, depois **`faltas` (−0,39)** e **`turno_noite` (−0,17)**.
-- `idade` (+0,07) e `renda_familiar` (−0,07) ficam perto de zero, como a correlação do Lab 00 indicava.
+- `idade` (+0,07) e `renda_familiar` (−0,07) ficam perto de zero, como a correlação do Lab 01 indicava.
 - `monitoria_sim` (+0,13) e `monitoria_não` (−0,13) são **espelhadas**: as duas colunas carregam a mesma informação.
 - Como todas as colunas foram **padronizadas**, os coeficientes são comparáveis: +0,84 significa +0,84 ponto por **desvio-padrão** de horas (≈ 2,2 h), e não por hora.
 '''),
-md('**Para pensar:** quais coeficientes são maiores em módulo? Isso bate com a correlação que você viu no Lab 00? Coeficiente prova causa?'),
+md('**Para pensar:** quais coeficientes são maiores em módulo? Isso bate com a correlação que você viu no Lab 01? Coeficiente prova causa?'),
 nota('''
-**Resposta esperada:** horas e faltas, seguidas do turno da noite; isso bate com a correlação do Lab 00 (+0,62 e −0,31).
+**Resposta esperada:** horas e faltas, seguidas do turno da noite; isso bate com a correlação do Lab 01 (+0,62 e −0,31).
 Coeficiente **não prova causa**: ele mede associação nos dados. Só um experimento (ex.: sortear quem recebe monitoria) mostraria o efeito causal.
 '''),
 md('''
@@ -745,10 +745,10 @@ nota('''
 '''),
 ]
 
-# ================================================================== LAB 02
+# ================================================================== LAB 03
 lab02 = [
 md('''
-# Lab 02 · Mesmos dados. Três algoritmos
+# Lab 03 · Mesmos dados. Três algoritmos
 **Machine Learning na Prática · Dia 1 · Módulo 03: KNN, Árvores & Random Forest**
 
 Os dados já chegam **prontos**: o clássico **Iris** (150 flores, 4 medidas, 3 espécies), sem faltantes nem sujeira.
@@ -948,7 +948,7 @@ nota('''
 '''),
 ]
 
-# ================================================================== LAB 03 (dia 2)
+# ================================================================== LAB 04 (dia 2)
 CONSUMO = r'''def gerar_dados(n=300, seed=42):
     rng = np.random.default_rng(seed)
     perfis = {  # média e desvio de: consumo_kwh, pct_noite, aumento_verao, pct_fim_semana
@@ -972,7 +972,7 @@ CONSUMO = r'''def gerar_dados(n=300, seed=42):
 
 lab03 = [
 md('''
-# Lab 03 · Encontre perfis de consumo
+# Lab 04 · Encontre perfis de consumo
 **Machine Learning na Prática · Dia 2 · Módulo 04: K-Means & Clustering**
 
 Uma distribuidora de energia tem a medição de **300 unidades consumidoras** e quer criar tarifas e campanhas por perfil.
@@ -1529,10 +1529,10 @@ nota('''
 '''),
 ]
 
-# ================================================================== LAB 05 (dia 2)
+# ================================================================== LAB 06 (dia 2)
 lab05 = [
 md('''
-# Lab 05 · Brinque com o próximo token
+# Lab 06 · Brinque com o próximo token
 **Machine Learning na Prática · Dia 2 · Módulo 06: Modelos de Linguagem (LLMs)**
 
 Um LLM não escreve a resposta inteira de uma vez: a cada passo ele dá uma **nota (logit)** para cada token possível,
@@ -1911,368 +1911,32 @@ nota('''
 '''),
 ]
 
-# ================================================================== DESAFIO 04 (dia 2)
-lab04 = [
-md('''
-# Desafio 04 · Sua missão: construir um modelo
-**Machine Learning na Prática · Dia 2 · Módulo 07: Desafio Final**
-
-Hora de juntar tudo dos dois dias. Vocês recebem um dataset novo e vão construir um modelo,
-avaliá-lo com honestidade e **interpretar** o que ele aprendeu. A entrega é este notebook preenchido, com as respostas escritas da etapa 4.
-
-**O problema:** o **Wine Dataset** traz a análise química de **178 vinhos** da mesma região da Itália, feitos com **3 cultivares** (variedades de uva) diferentes.
-Cada vinho tem **13 medidas** de laboratório (teor alcoólico, flavonoides, intensidade de cor, prolina…).
-A missão é descobrir a cultivar de um vinho novo só pela química.
-
-| Etapa | O que entregar |
-|---|---|
-| 1. Explorar | features, alvo e classes; quanto cada coluna varia |
-| 2. Separar e montar | treino/teste estratificado; **dois pipelines** sem vazamento |
-| 3. Comparar | validação cruzada **só no treino**; ajustar um hiperparâmetro |
-| 4. Avaliar e interpretar | o escolhido no teste, **uma vez**; que medidas ele usa, onde erra ou hesita e por quê |
-
-Procure as células marcadas com **`# TODO`** e substitua os `___`. Agora há menos dicas: vocês já viram todos os comandos nos Labs 00 a 03.
-'''),
-md('''
-### As regras do jogo (o que o professor vai perguntar)
-| Pergunta | Por que importa |
-|---|---|
-| O pré-processamento está **dentro** do pipeline? | um `StandardScaler` treinado antes do `train_test_split` aprende a média e o desvio **com o teste**: é vazamento. |
-| O teste foi usado para **escolher** o modelo ou o hiperparâmetro? | se foi, a nota do teste deixa de medir dados novos e sai otimista. Escolhe-se pela validação cruzada. |
-| A métrica faz sentido para o problema? | com classes parecidas em tamanho, a acurácia ajuda; a matriz de confusão mostra **onde** o modelo erra. |
-
-### Cola rápida (tudo isso já apareceu nos Labs 00 a 03)
-| Para… | use |
-|---|---|
-| quantas linhas de cada classe | `y.value_counts()` |
-| separar com a mesma proporção de classes | `train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)` |
-| padronizar + modelo, sem vazamento | `Pipeline([('padronizar', StandardScaler()), ('modelo', ...)])` |
-| validação cruzada no treino | `cross_val_score(pipe, X_tr, y_tr, cv=5)` |
-| quanto cada medida pesa para o modelo | `permutation_importance(pipe, X_te, y_te, n_repeats=10, random_state=42)` |
-| treinar e prever | `pipe.fit(X_tr, y_tr)` · `pipe.predict(X_te)` |
-| confiança de cada previsão | `pipe.predict_proba(X_te)` |
-| matriz de confusão | `ConfusionMatrixDisplay.from_predictions(y_te, pred)` |
-| precision, recall e F1 | `classification_report(y_te, pred)` |
-'''),
-*INSTALAR,
-md('## 0 · Preparação (célula pronta)'),
-code('''
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
-
-from sklearn.datasets import load_wine
-from sklearn.model_selection import train_test_split, cross_val_score
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import ConfusionMatrixDisplay, classification_report, accuracy_score
-from sklearn.inspection import permutation_importance
-
-pd.set_option('display.width', 140)
-vinhos = load_wine(as_frame=True)
-X, y = vinhos.data, vinhos.target
-nomes = np.array(['cultivar 0', 'cultivar 1', 'cultivar 2'])
-print(X.shape)
-X.head()
-'''),
-nota('''
-- `(178, 13)`: 178 vinhos, 13 medidas químicas, **nenhum faltante** (o dataset vem limpo, como o Iris do Lab 02).
-- O alvo `y` vale 0, 1 ou 2: a cultivar de cada vinho.
-- Já no `head` dá para ver a mistura de escalas: `proline` passa de 1 000; `hue` fica perto de 1.
-'''),
-md('''
-## 1 · Explorar
-**Objetivo:** conhecer alvo e features antes de escolher qualquer modelo.
-
-**Antes de rodar:** as 3 cultivares devem ter o mesmo número de vinhos? E as 13 colunas, estão na mesma régua?
-'''),
-code('''
-# TODO: quantos vinhos de cada cultivar?
-y.⟦value_counts⟧().sort_index()
-'''),
-nota('''
-- **59 · 71 · 48** vinhos: não é perfeitamente balanceado, mas nenhuma classe é rara. A acurácia é uma métrica razoável; mesmo assim, vale **estratificar** a separação.
-- Um modelo que chutasse sempre a cultivar 1 acertaria 71 / 178 = **40 %**. Esse é o piso que qualquer modelo precisa superar.
-'''),
-code('''
-# TODO: estatísticas de cada coluna. Compare as linhas mean e std
-X.⟦describe⟧().T[['mean', 'std', 'min', 'max']].round(2)
-'''),
-nota('''
-- `proline` tem desvio **≈ 315**; `magnesium`, 14; a maioria das outras fica entre 0,1 e 3 (`hue` 0,23, `nonflavanoid_phenols` 0,12).
-- Num modelo de **distância** (KNN), a prolina sozinha decidiria quem é vizinho de quem. É o mesmo problema do consumo em kWh no Lab 03: precisa padronizar.
-- Para a árvore e a floresta a escala não importa: elas fazem perguntas do tipo “prolina ≤ 755?”, uma coluna de cada vez.
-'''),
-md('''
-**Como ler:** cada ponto é um vinho, pintado pela cultivar real. Se as cores formam regiões separadas, essas duas medidas já ajudam a distinguir as cultivares.
-Troque as colunas para procurar um par melhor (os nomes estão em `X.columns`).
-'''),
-code('''
-# TODO: escolha duas colunas para o gráfico (ex.: 'flavanoids' e 'proline')
-col_x, col_y = ⟦'flavanoids'⟧, ⟦'proline'⟧
-for c in range(3):
-    plt.scatter(X.loc[y == c, col_x], X.loc[y == c, col_y], label=nomes[c], alpha=0.7, s=20)
-plt.xlabel(col_x); plt.ylabel(col_y); plt.legend(); plt.show()
-
-X.groupby(y).mean().round(2).T
-'''),
-nota('''
-- Com `flavanoids` × `proline` as três cultivares quase se separam: **cultivar 0** = prolina alta (≈ 1 116); **cultivar 2** = flavonoides baixos (≈ 0,78); **cultivar 1** = prolina baixa e flavonoides médios.
-- `color_intensity` também ajuda: a cultivar 1 tem cor bem mais clara (≈ 3,1) que as outras duas (5,5 e 7,4).
-- Há algumas sobreposições entre as cultivares 1 e 2: é ali que os modelos vão errar, se errarem.
-'''),
-md('''
-## 2 · Separar e montar dois pipelines
-**Objetivo:** guardar um teste que o modelo **nunca** viu e montar dois candidatos em que o pré-processamento faz parte do modelo.
-
-**Ideia:** dentro de um `Pipeline`, o `StandardScaler` aprende a média e o desvio **só com os dados do `fit`**.
-Na validação cruzada, isso significa: em cada fold, só com a parte de treino daquele fold. É assim que o pipeline impede o vazamento.
-'''),
-code('''
-# TODO: 25% para teste, estratificando pelo alvo, random_state=42
-X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=⟦0.25⟧, random_state=42, stratify=⟦y⟧)
-print(len(X_tr), 'vinhos no treino ·', len(X_te), 'no teste')
-print(y_tr.value_counts().sort_index().to_dict(), y_te.value_counts().sort_index().to_dict())
-'''),
-nota('''
-- **133** vinhos no treino e **45** no teste; as proporções se mantêm (44 / 53 / 36 e 15 / 18 / 12).
-- A partir daqui, `X_te` e `y_te` ficam **guardados** até a etapa 4.
-'''),
-quadro('''
-**Onde mora o vazamento:**
-
-| Errado | Certo |
-|---|---|
-| `X_pad = StandardScaler().fit_transform(X)` e depois `train_test_split(X_pad, …)` | `train_test_split(X, …)` e o `StandardScaler` dentro do `Pipeline` |
-| o scaler viu a média e o desvio dos 45 vinhos do teste | o scaler só vê o treino (e, na validação cruzada, só o treino de cada fold) |
-
-- Neste dataset a diferença numérica é pequena (a validação cruzada dá 0,955 dos dois jeitos), mas o **procedimento** errado não fica certo só porque o número coincidiu. Em dados com imputação, seleção de features ou classes raras, o vazamento infla a nota bem mais.
-'''),
-md('''
-**Os dois candidatos.** Montem dois pipelines com o mesmo formato. Sugestão (vocês podem trocar o segundo por uma árvore, por exemplo):
-- **KNN** decide pelos vizinhos, então **precisa** de padronização;
-- **Random Forest** não liga para escala, mas também vai num `Pipeline`, para os dois terem a mesma interface.
-'''),
-code('''
-pipes = {
-    # TODO: KNN com padronização DENTRO do pipeline
-    'KNN (K=5)': Pipeline([('padronizar', ⟦StandardScaler()⟧), ('modelo', KNeighborsClassifier(n_neighbors=5))]),
-    # TODO: Random Forest com 200 árvores e random_state=42
-    'Random Forest': Pipeline([('modelo', ⟦RandomForestClassifier(n_estimators=200, random_state=42)⟧)]),
-}
-pipes
-'''),
-md('''
-## 3 · Comparar com validação cruzada
-**Objetivo:** escolher o modelo **sem tocar no teste**.
-
-**Ideia:** a validação cruzada divide o **treino** em 5 partes, treina em 4 e mede na 5ª, cinco vezes. A média diz quão bem o modelo generaliza; o desvio, quão estável ele é.
-
-**Antes de rodar:** quem vai melhor, KNN ou floresta? E um KNN **sem** padronização?
-'''),
-code('''
-candidatos = dict(pipes)
-candidatos['KNN sem padronizar'] = KNeighborsClassifier(n_neighbors=5)    # só para comparar
-
-for nome, modelo in candidatos.items():
-    # TODO: acurácia da validação cruzada com 5 folds, só no treino
-    acc = cross_val_score(modelo, ⟦X_tr⟧, ⟦y_tr⟧, cv=⟦5⟧)
-    print(f'{nome:<20} {acc.mean():.3f} ± {acc.std():.3f}')
-'''),
-nota('''
-| modelo | validação cruzada |
-|---|---|
-| KNN (K=5) | **0,955 ± 0,036** |
-| Random Forest | **0,970 ± 0,015** |
-| KNN sem padronizar | 0,677 ± 0,133 |
-
-- Os dois pipelines vão muito bem e a diferença entre eles (0,015) é **menor que o desvio** do KNN: estão praticamente empatados.
-- O **KNN sem padronizar** despenca para 0,68, e com desvio enorme: a prolina (desvio 315) decide sozinha quem é vizinho de quem. É a lição do Lab 03 aparecendo num problema supervisionado.
-'''),
-md('''
-### 3.1 Ajustar um hiperparâmetro (ainda sem o teste)
-Teste vários K para o KNN, comparando treino e validação cruzada, como no Lab 02. Quando os dois se afastam, o modelo está decorando.
-'''),
-code('''
-for k in [1, 3, 5, 7, 11, 15, 25]:
-    # TODO: KNN padronizado com K = k
-    knn = Pipeline([('padronizar', StandardScaler()), ('modelo', KNeighborsClassifier(n_neighbors=⟦k⟧))])
-    acc_tr = knn.fit(X_tr, y_tr).score(X_tr, y_tr)
-    acc_cv = cross_val_score(knn, X_tr, y_tr, cv=5).mean()
-    pipes[f'KNN (K={k})'] = knn
-    print(f'K = {k:<3} treino {acc_tr:.3f} | validação {acc_cv:.3f}')
-'''),
-nota('''
-| K | treino | validação |
-|---|---|---|
-| 1 | 1,000 | 0,954 |
-| 5 | 0,992 | 0,955 |
-| 11 | 0,970 | 0,970 |
-| **15** | 0,977 | **0,977** |
-| 25 | 0,970 | 0,977 |
-
-- K = 1 decora o treino (100 %), mas não generaliza melhor. De K = 11 a 25, treino e validação ficam juntos em ≈ 0,97–0,98.
-- Com K = 15, o KNN empata com a floresta (0,977 × 0,970). Qualquer um dos dois é uma escolha defensável; o que **não** vale é decidir olhando o teste.
-'''),
-md('''
-**Decisão do grupo:** qual modelo vocês escolhem, e por quê? Escrevam **antes** de rodar a etapa 4.
-
-*Nossa escolha:* …
-'''),
-nota('''
-**Uma escolha defensável:** a Random Forest (0,970 ± 0,015), pelo **menor desvio** entre folds e por não depender de padronização.
-O KNN com K = 15 (0,977) é igualmente válido. Vale elogiar o grupo que justificar pela validação cruzada e pelo desvio, não pelo teste.
-'''),
-md('''
-## 4 · Avaliar no teste e interpretar
-**Objetivo:** medir o escolhido em dados novos, **uma única vez**.
-
-**Como ler a matriz de confusão:** linhas = cultivar real, colunas = cultivar prevista. A diagonal são os acertos; fora dela, cada número é um tipo de erro.
-'''),
-code('''
-# TODO: o modelo escolhido pelo grupo (ex.: pipes['Random Forest'] ou pipes['KNN (K=15)']), treinado no treino inteiro
-escolhido = ⟦pipes['Random Forest']⟧.fit(X_tr, y_tr)
-pred = escolhido.predict(X_te)
-
-print(f'Acurácia no teste: {accuracy_score(y_te, pred):.3f}')
-ConfusionMatrixDisplay.from_predictions(y_te, pred, display_labels=nomes); plt.show()
-# TODO: precision, recall e F1 por classe
-print(⟦classification_report⟧(y_te, pred, target_names=nomes))
-'''),
-nota('''
-- **Random Forest:** acurácia **1,000** no teste (45 de 45), matriz de confusão só com a diagonal (15 / 18 / 12).
-- **KNN com K = 15:** também 1,000. **KNN com K = 5:** 0,933, com 3 erros, todos entre as cultivares 1 e 2 (as que se sobrepõem no gráfico).
-- 100 % em 45 vinhos **não** quer dizer que o modelo nunca erra: a validação cruzada (≈ 0,97) é a estimativa mais realista, e o teste é pequeno (cada vinho vale 2,2 pontos).
-'''),
-md('''
-### 4.1 Que medidas o modelo usa?
-**Objetivo:** descobrir em que o modelo se apoia para decidir.
-
-**Ideia:** a **importância por permutação** embaralha uma coluna de cada vez (o resto fica igual) e mede quanto a acurácia cai.
-Se embaralhar a coluna derruba a acurácia, o modelo dependia dela; se nada muda, ela não fazia diferença.
-Funciona com **qualquer** modelo, inclusive com o KNN, que não tem `feature_importances_`.
-
-**Antes de rodar:** pelo gráfico e pela tabela de médias da etapa 1, que medidas devem aparecer no topo?
-'''),
-code('''
-# TODO: importância por permutação do modelo escolhido, nos dados de teste
-imp = permutation_importance(escolhido, ⟦X_te⟧, ⟦y_te⟧, n_repeats=10, random_state=42)
-
-importancia = pd.DataFrame({'queda_na_acuracia': imp.importances_mean, 'desvio': imp.importances_std},
-                           index=X.columns).sort_values('queda_na_acuracia', ascending=False)
-importancia.round(3).head(8)
-'''),
-nota('''
-| medida | queda na acurácia (RF) |
-|---|---|
-| `flavanoids` | **0,064** |
-| `proline` | 0,060 |
-| `color_intensity` | 0,040 |
-| `alcohol` | 0,029 |
-| `hue` | 0,027 |
-
-- Na Random Forest, as medidas do topo são **as mesmas** que separavam as cultivares no gráfico e na tabela de médias da etapa 1: flavonoides, prolina e cor.
-- As quedas parecem pequenas porque o teste tem só 45 vinhos: 0,064 ≈ 3 vinhos a mais errados quando os flavonoides são embaralhados. Sozinha, nenhuma medida é indispensável, porque há colunas parecidas que a substituem (ex.: `total_phenols` e `flavanoids`).
-- Se o grupo escolheu o **KNN (K = 15)**, o topo muda: `alcohol` (0,089), `proline` (0,078), `hue` (0,053). Dois modelos com a mesma acurácia podem se apoiar em medidas diferentes, e esse é um bom ponto para a interpretação.
-'''),
-md('''
-### 4.2 Onde o modelo erra ou hesita?
-Se o modelo errou, olhe **qual** vinho e com quanta confiança. Se não errou nada, olhe os vinhos em que ele teve **menos confiança**: são os candidatos ao próximo erro.
-
-**Como ler:** `confiança` é a maior probabilidade que o modelo deu; as colunas de cada cultivar mostram como ele dividiu a aposta.
-Compare as medidas desses vinhos com as médias de cada cultivar (a tabela da etapa 1).
-'''),
-code('''
-proba = escolhido.predict_proba(X_te)
-analise = X_te[['alcohol', 'flavanoids', 'color_intensity', 'proline']].copy()
-analise['real'] = nomes[y_te.values]
-analise['previsto'] = nomes[pred]
-# TODO: a confiança do modelo = a MAIOR probabilidade de cada linha
-analise['confiança'] = proba.⟦max⟧(axis=1).round(2)
-analise[list(nomes)] = proba.round(2)
-
-erros = analise[analise['real'] != analise['previsto']]
-print(f'{len(erros)} erro(s) no teste')
-(erros if len(erros) else analise).sort_values('confiança').head(5)
-'''),
-nota('''
-- Com a Random Forest não há erros: a tabela mostra os 5 vinhos de **menor confiança**. O primeiro (índice 66) é da cultivar 1, mas o modelo deu **0,53** para ela e **0,42** para a cultivar 0: ele tem `flavanoids` alto (3,18) como a cultivar 0, mas prolina baixa (502) como a cultivar 1.
-- Com o KNN de K = 5, os 3 erros (índices 118, 134 e 112) são vinhos com química “de fronteira” entre as cultivares 1 e 2, previstos com confiança de apenas 0,6 a 0,8.
-- O padrão: o modelo hesita (ou erra) quando **a química de um vinho mistura duas cultivares**.
-'''),
-md('''
-### 4.3 A interpretação do grupo
-Respondam por escrito, em poucas linhas, usando os resultados acima. É esta célula que o professor vai ler.
-
-1. **Que modelo vocês escolheram, e por quê?** (use a validação cruzada da etapa 3, não o teste)
-2. **O que a métrica no teste diz?** Ela bate com a validação cruzada? Dá para confiar num teste de 45 vinhos?
-3. **O que o modelo aprendeu?** Que medidas separam as cultivares, e como cada cultivar se diferencia (use a 4.1 e a tabela de médias da etapa 1)?
-4. **Onde ele erra ou hesita, e por quê?** (use a 4.2)
-5. **O que vocês fariam a seguir** para confiar mais no modelo, ou para usá-lo de verdade num laboratório?
-
-*Nossas respostas:*
-
-1. …
-2. …
-3. …
-4. …
-5. …
-'''),
-nota('''
-**Exemplo de interpretação:**
-1. Random Forest em pipeline: validação cruzada 0,970 ± 0,015, o menor desvio. Empatou com o KNN padronizado com K = 15 (0,977); qualquer um dos dois seria defensável.
-2. Acurácia 1,00 no teste (45 de 45), acima da validação cruzada (≈ 0,97). Com 45 vinhos, cada erro vale 2,2 pontos: a validação cruzada é a estimativa mais realista, e o 100 % não garante que ele nunca erra.
-3. O modelo se apoia em flavonoides, prolina e intensidade de cor. Cultivar 0: prolina alta (≈ 1 116). Cultivar 1: cor clara (≈ 3,1) e prolina baixa. Cultivar 2: flavonoides baixos (≈ 0,78) e cor intensa.
-4. Não errou, mas hesitou no vinho 66 (53 % de confiança): flavonoides de cultivar 0 e prolina de cultivar 1. As dúvidas aparecem nos vinhos de química “de fronteira”.
-5. Testar com vinhos de outras safras e produtores, ver se bastam as 4 ou 5 medidas mais importantes (laboratório mais barato) e definir o que fazer quando a confiança for baixa (ex.: abaixo de 70 %, mandar para análise humana).
-'''),
-md('''
-## 5 · Extra (para quem terminar antes)
-'''),
-md('''
-### 5.1 O Wine sem rótulos: o K-Means reencontra as cultivares?
-Esqueça `y` por um momento: padronize as 13 medidas, rode o K-Means com K = 3 (Lab 03) e cruze os grupos com as cultivares reais.
-'''),
-code('''
-from sklearn.cluster import KMeans
-from sklearn.decomposition import PCA
-
-X_pad = StandardScaler().fit_transform(X)      # aqui não há teste: só descrevemos os 178 vinhos
-# TODO: K-Means com 3 grupos
-grupos = KMeans(n_clusters=⟦3⟧, n_init=10, random_state=42).fit_predict(X_pad)
-print(pd.crosstab(nomes[y], grupos, rownames=['cultivar'], colnames=['grupo']))
-
-X2 = PCA(n_components=2).fit_transform(X_pad)
-plt.scatter(X2[:, 0], X2[:, 1], c=grupos, cmap='tab10', vmin=0, vmax=9, s=20)
-plt.xlabel('PC1'); plt.ylabel('PC2'); plt.title('Wine: 13 medidas resumidas em 2, cor = grupo do K-Means'); plt.show()
-'''),
-nota('''
-- Sem nunca ver a cultivar, o K-Means encontra 3 grupos que coincidem quase totalmente com as cultivares reais: **172 de 178** vinhos. Só 6 vinhos da cultivar 1 (3 + 3) caem nos grupos das outras.
-- No gráfico da PCA (o mesmo exemplo do slide da PCA: 13 features em 2), os 3 grupos aparecem como 3 nuvens.
-- É a ponte entre os dois dias: o supervisionado aprende com o rótulo; o não supervisionado, quando os grupos são reais, **reencontra** a estrutura sem ele.
-'''),
-md('''
-## Para discutir
-1. O pré-processamento estava dentro do pipeline? Em que momento o `StandardScaler` aprendeu a média e o desvio?
-2. O teste foi usado para escolher o modelo ou o K?
-3. Que padrão o modelo aprendeu? Onde ele errou (ou quase errou), e por quê?
-4. O que essa lógica (dados → previsão → erro → ajuste → avaliação) tem em comum com os LLMs?
-'''),
-nota('''
-**Pontos para a discussão:**
-1. Sim: o scaler está no `Pipeline`, então aprende só no `fit`, com o treino (e, na validação cruzada, com o treino de cada fold).
-2. Não: modelo e K foram escolhidos pela validação cruzada; o teste rodou uma vez, no fim.
-3. A química de cada cultivar: prolina alta (cultivar 0), cor clara (cultivar 1), flavonoides baixos (cultivar 2). Os erros ficam entre as cultivares 1 e 2, onde a química se sobrepõe.
-4. É o mesmo ciclo: um LLM também aprende minimizando um erro (prever o próximo token), é avaliado em dados que não viu e pode “decorar” os dados de treino. A escala muda; a lógica não.
-'''),
+# ================================================================== LAB 05 (dia 2)
+labvisao = [
+md("# Lab 05 · Como uma CNN enxerga?\n**Machine Learning na Prática · Dia 2 · Módulo 05: Visão Computacional**\n\nVamos reconhecer dígitos manuscritos (0 a 9). O dataset Digits do scikit-learn contém 1.797 imagens reais de 8 × 8 pixels em tons de cinza. Já vem com a biblioteca, sem download.\n\nPrimeiro calcularemos convolução, ReLU e pooling com NumPy. Como extra guiado, uma CNN pequena aprende filtros com os próprios dados. Não é necessário GPU. A parte principal independe de PyTorch.\n\nPreencha somente os `___` e execute as células na ordem."),
+md("## 1 · Uma imagem é uma matriz de números\nCada número é a intensidade de um pixel: de 0 a 16 neste dataset. Dividimos por 16 para obter intensidades entre 0 e 1 (constante conhecida, não estatística do teste)."),
+code("import numpy as np\nimport matplotlib.pyplot as plt\nfrom sklearn.datasets import load_digits\n\ndigits = load_digits()\nX = digits.images / 16.0\ny = digits.target\n\nprint('Imagens:', X.shape, '| Rótulos:', y.shape)\ni = 0\nimg = X[i]\nprint('Imagem:', img.shape, '| Rótulo:', y[i])\nplt.imshow(img, cmap='gray', vmin=0, vmax=1)\nplt.colorbar()\nplt.show()"),
+md("X tem shape (1797, 8, 8): número de imagens, altura e largura. Para usar a imagem como dados tabulares, transforme-a em um vetor de 64 números. Complete o reshape."),
+code("# TODO: achatar uma imagem\nvetor = img.reshape(⟦-1⟧)\nprint(vetor.shape)\nprint(vetor)"),
+nota("reshape(-1) infere o comprimento, que é 64. Uma CNN preserva a estrutura espacial nas convoluções em vez de começar achatando a imagem."),
+md("## 2 · Convolução: uma janela de 3 × 3\nUm filtro percorre a imagem. Em cada posição, multiplica os 9 pixels pelos 9 pesos do filtro e soma. Sem padding, uma imagem 8 × 8 vira um mapa 6 × 6. Tecnicamente a operação é correlação cruzada, chamada de convolução nas CNNs.\n\nO laço já está pronto. Complete a soma dos produtos elemento a elemento."),
+code("def convolucao(imagem, filtro):\n    h, w = imagem.shape\n    kh, kw = filtro.shape\n    mapa = np.zeros((h - kh + 1, w - kw + 1))\n    for i in range(mapa.shape[0]):\n        for j in range(mapa.shape[1]):\n            janela = imagem[i:i+kh, j:j+kw]\n            # TODO: multiplicar janela e filtro e somar\n            mapa[i, j] = ⟦np.sum(janela * filtro)⟧\n    return mapa\n\nvertical = np.array([[-1, 0, 1],\n                     [-1, 0, 1],\n                     [-1, 0, 1]])\nhorizontal = vertical.T\nmapa_v = convolucao(img, vertical)\nmapa_h = convolucao(img, horizontal)\n\nfig, ax = plt.subplots(1, 3, figsize=(9, 3))\nfor a, m, titulo in zip(ax, [img, mapa_v, mapa_h],\n                        ['Original', 'Bordas verticais', 'Bordas horizontais']):\n    a.imshow(m, cmap='gray' if titulo == 'Original' else 'coolwarm')\n    a.set_title(titulo)\n    a.axis('off')\nplt.show()\nprint(mapa_v.shape)"),
+nota("np.sum(janela * filtro) multiplica elemento a elemento e soma. O mapa tem shape (6, 6). O sinal e a intensidade representam a resposta do filtro, não uma probabilidade. Troque i na etapa 1 e execute novamente para comparar."),
+md("## 3 · ReLU e max pooling\nReLU troca valores negativos por zero. Max pooling escolhe o maior valor de cada janela 2 × 2, com passo 2. O mapa 6 × 6 vira 3 × 3. Complete as duas operações."),
+code("# TODO: ReLU = máximo entre o valor e zero\nativacao = ⟦np.maximum(mapa_v, 0)⟧\n\ndef max_pooling(mapa):\n    h, w = mapa.shape\n    saida = np.zeros((h // 2, w // 2))\n    for i in range(h // 2):\n        for j in range(w // 2):\n            bloco = mapa[2*i:2*i+2, 2*j:2*j+2]\n            # TODO: maior valor do bloco\n            saida[i, j] = ⟦bloco.max()⟧\n    return saida\n\nreduzido = max_pooling(ativacao)\nfig, ax = plt.subplots(1, 3, figsize=(9, 3))\nfor a, m, titulo in zip(ax, [mapa_v, ativacao, reduzido],\n                        ['Convolução (6×6)', 'ReLU (6×6)', 'Pooling (3×3)']):\n    a.imshow(m, cmap='viridis')\n    a.set_title(titulo)\n    a.axis('off')\nplt.show()\nprint('Shapes:', mapa_v.shape, ativacao.shape, reduzido.shape)"),
+nota("ReLU mantém o shape e zera respostas negativas. Pooling reduz as dimensões e retém a resposta mais forte em cada região. Os filtros acima são fixos e escolhidos por nós, não aprendidos."),
+md("## 4 · CNN de verdade (extra guiado)\nSe houver tempo e PyTorch estiver disponível, execute as próximas células. A CNN aprende os filtros. A arquitetura usa 8 filtros 3 × 3, ReLU, pooling, achatamento e uma camada densa com 10 logits.\n\nO loop de treinamento já está pronto. Complete os três componentes da arquitetura. O teste não participa do treino. CrossEntropyLoss recebe logits diretamente (não aplique softmax antes dela)."),
+code("import torch\nfrom torch import nn\nfrom sklearn.model_selection import train_test_split\nfrom torch.utils.data import TensorDataset, DataLoader\n\ntorch.manual_seed(42)\ntorch.set_num_threads(2)\nX_tr, X_te, y_tr, y_te = train_test_split(\n    X, y, test_size=0.25, random_state=42, stratify=y)\n# PyTorch: (batch, canais, altura, largura)\nxtr = torch.tensor(X_tr[:, None, :, :], dtype=torch.float32)\nxte = torch.tensor(X_te[:, None, :, :], dtype=torch.float32)\nytr = torch.tensor(y_tr, dtype=torch.long)\nyte = torch.tensor(y_te, dtype=torch.long)\nloader = DataLoader(TensorDataset(xtr, ytr), batch_size=64, shuffle=True)\n\nmodelo = nn.Sequential(\n    nn.Conv2d(1, 8, kernel_size=⟦3⟧),  # (N, 8, 6, 6)\n    nn.⟦ReLU⟧(),\n    nn.MaxPool2d(⟦2⟧),                  # (N, 8, 3, 3)\n    nn.Flatten(),                       # (N, 72)\n    nn.Linear(8 * 3 * 3, 10)             # (N, 10)\n)\nprint(modelo)\nprint('Logits de duas imagens:', modelo(xtr[:2]).shape)"),
+code("# Treinamento pronto: previsão -> perda -> gradientes -> atualização\notimizador = torch.optim.Adam(modelo.parameters(), lr=0.01)\ncriterio = nn.CrossEntropyLoss()\nmodelo.train()\nfor epoca in range(5):\n    perdas = []\n    for xb, yb in loader:\n        otimizador.zero_grad()\n        logits = modelo(xb)\n        perda = criterio(logits, yb)\n        perda.backward()\n        otimizador.step()\n        perdas.append(perda.item())\n    print(f'Época {epoca + 1}: loss = {np.mean(perdas):.3f}')"),
+code("# Avaliação final: somente agora usamos o teste\nmodelo.eval()\nwith torch.no_grad():\n    logits = modelo(xte)\n    pred = logits.argmax(dim=1)\n    probs = logits.softmax(dim=1)\n    print('Acurácia:', (pred == yte).float().mean().item())\n    print('Probabilidades da primeira imagem:', probs[0].numpy().round(2))\n    print('Real:', yte[0].item(), '| Previsto:', pred[0].item())\nplt.imshow(X_te[0], cmap='gray')\nplt.title(f'Real: {y_te[0]} | Previsto: {pred[0].item()}')\nplt.show()"),
+nota("Conv2d recebe 1 canal e aprende 8 filtros. ReLU e pooling repetem as operações manuais para cada filtro. Flatten gera 72 entradas; Linear produz 10 logits. A loss deve diminuir em geral; valores exatos podem variar por versão do PyTorch. argmax seleciona a classe de maior logit; softmax transforma logits em probabilidades, ponte para o Lab 06."),
+md("## Para discutir\n1. Qual a diferença entre pixel e resposta de um filtro?\n2. O que muda ao trocar um filtro vertical por um horizontal?\n3. Por que ReLU e pooling não são a mesma operação?\n4. Na CNN, quem aprende os filtros? Por que a saída tem 10 números?\n5. Como os 10 logits viram probabilidades? Vamos explorar isso no Lab 06."),
+nota("1. Pixel é intensidade de entrada; resposta é soma ponderada local. 2. Muda a orientação das bordas detectadas. 3. ReLU altera valores; pooling reduz o mapa. 4. Os pesos são aprendidos por retropropagação e otimizador; há 10 classes. 5. Softmax normaliza as exponenciais dos logits.")
 ]
 
-save('00_dados_e_datasets', lab00)
-save('01_regressao_linear', lab01)
-save('02_classificacao', lab02)
-save('03_clustering', lab03)
-save('04_desafio_final', lab04)
-save('05_llms', lab05)
+save('01_dados_e_datasets', lab00)
+save('02_regressao_linear', lab01)
+save('03_classificacao', lab02)
+save('04_clustering', lab03)
+save('05_visao_computacional', labvisao)
+save('06_llms', lab05)
