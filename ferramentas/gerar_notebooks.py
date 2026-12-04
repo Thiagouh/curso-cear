@@ -1,4 +1,4 @@
-"""Gera os notebooks dos labs (dia 1: labs 00 a 02 · dia 2: lab 03), versão do aluno + gabarito.
+"""Gera os notebooks dos labs (dia 1: labs 00 a 02 · dia 2: lab 03, desafio 04 e lab 05), versão do aluno + gabarito.
 Em células de código, ⟦solução⟧ vira ___ na versão do aluno e a solução no gabarito.
 Células nota(...) trazem o que o aluno deveria perceber em cada saída e só aparecem no gabarito."""
 import json, re, sys, os
@@ -1253,6 +1253,22 @@ nota('''
 - Dá para interpretar, mas “+1,64 desvio” não é natural para quem decide. Na etapa 4 voltamos para kWh e %.
 '''),
 md('''
+### 2.4 Por que `n_init=10`?
+🔮 **Antes de rodar:** com **uma tentativa só** (`n_init=1`), a inércia vai dar sempre 149,9?
+
+👀 **Como ler:** cada linha é um sorteio inicial diferente (`random_state`) com uma única tentativa. Compare com os 149,9 do modelo acima.
+'''),
+code('''
+for r in range(10):
+    # TODO: uma única tentativa por modelo
+    km1 = KMeans(n_clusters=4, n_init=⟦1⟧, random_state=r).fit(X)
+    print(r, round(km1.inertia_, 1))
+'''),
+nota('''
+- Com `random_state=0`, a tentativa única trava em **260,7**: um mínimo local, como a semente 7 da função feita à mão. Os outros 9 sorteios chegam a 149,9.
+- `n_init=10` faz exatamente este `for` por dentro e fica com a menor inércia. Custa 10 vezes mais tempo, mas protege contra um sorteio ruim.
+'''),
+md('''
 ## 3 · Quantos grupos?
 🎯 **Objetivo:** escolher o K com critério, e não no chute.
 
@@ -1472,7 +1488,7 @@ md('''
 O DBSCAN não pede K: junta pontos que têm pelo menos `min_samples` vizinhos dentro de um raio `eps`. Quem fica isolado vira **ruído** (rótulo −1).
 '''),
 code('''
-for eps in [0.3, 0.5, 0.8]:
+for eps in [0.3, 0.5, 0.8, 1.0]:
     # TODO: rode o DBSCAN com raio eps e pelo menos 5 vizinhos
     rot = DBSCAN(eps=⟦eps⟧, min_samples=5).fit_predict(X)
     print(f'eps = {eps}: {len(set(rot) - {-1})} grupos, {(rot == -1).sum()} pontos de ruído')
@@ -1483,9 +1499,11 @@ nota('''
 | 0,3 | 5 | **180** |
 | 0,5 | 4 | 48 |
 | 0,8 | 4 | 1 |
+| 1,0 | **2** | 0 |
 
 - Com raio pequeno, 180 dos 300 clientes viram ruído: quase ninguém tem 5 vizinhos tão perto.
-- Com `eps = 0,8`, o DBSCAN encontra os **mesmos 4 grupos**, sem que ninguém tenha dito K = 4. Um raio grande demais acabaria fundindo grupos vizinhos.
+- Com `eps = 0,8`, o DBSCAN encontra os **mesmos 4 grupos**, sem que ninguém tenha dito K = 4.
+- Com `eps = 1,0`, o raio fica grande demais: os grupos vizinhos se encostam e se fundem em 2 (77 × 223), algo como comércio × residências.
 - Ele troca a escolha do K pela escolha do `eps`, e funciona bem em formatos que o K-Means corta errado (luas, anéis).
 '''),
 md('''
@@ -1511,7 +1529,716 @@ nota('''
 '''),
 ]
 
+# ================================================================== LAB 05 (dia 2)
+lab05 = [
+md('''
+# Lab 05 · Brinque com o próximo token
+**Machine Learning na Prática · Dia 2 · Módulo 06: Modelos de Linguagem (LLMs)**
+
+Um LLM não escreve a resposta inteira de uma vez: a cada passo ele dá uma **nota (logit)** para cada token possível,
+transforma as notas em **probabilidades** com o softmax e **sorteia** o próximo token. Depois o token escolhido volta para o contexto e tudo se repete.
+
+Neste lab você vai fazer essa última etapa com as próprias mãos, usando os mesmos números do slide **“O céu hoje está …”**.
+Não há download nem modelo grande: só NumPy. O DistilGPT2 de verdade fica para o **extra**, e o lab funciona sem ele.
+
+| Etapa | Pergunta que ela responde | Ferramenta |
+|---|---|---|
+| 1. Logits → probabilidades | como notas soltas viram uma distribuição que soma 1? | `np.exp`, softmax |
+| 2. Temperatura | o que muda quando dividimos os logits por T? | `softmax(logits / T)` |
+| 3. Amostrar | por que a mesma pergunta pode gerar respostas diferentes? | `rng.choice(..., p=probs)` |
+| Extra | e num modelo de verdade? | DistilGPT2 (opcional) |
+
+Procure as células marcadas com **`# TODO`** e substitua os `___`. Rode as células em ordem (`Shift + Enter`).
+'''),
+md('''
+### Como cada etapa está organizada
+| | |
+|---|---|
+| 🎯 **Objetivo** | o que queremos descobrir nesta etapa |
+| 🧠 **Ideia** | o conceito por trás, em poucas linhas |
+| 🔮 **Antes de rodar** | um palpite seu: o que você espera ver? |
+| 👀 **Como ler** | o que significa cada parte da saída ou do gráfico |
+| 💬 **Para pensar** | uma pergunta para conferir se a ideia ficou |
+
+### Os conceitos de hoje, em uma tela
+| Conceito | Em uma frase |
+|---|---|
+| **Token** | o pedaço de texto que o modelo enxerga: uma palavra, parte de uma palavra ou um sinal. |
+| **Logit** | a “nota” crua que o modelo dá a cada token candidato. Pode ser qualquer número, até negativo; só importa quem é maior. |
+| **Softmax** | transforma logits em probabilidades: $p_i = e^{z_i} / \\sum_j e^{z_j}$. Todas ficam entre 0 e 1 e somam 1. |
+| **Temperatura (T)** | divide os logits antes do softmax: $p_i = e^{z_i/T} / \\sum_j e^{z_j/T}$. T baixa concentra; T alta espalha. **Não retreina nada.** |
+| **Amostrar** | sortear o próximo token de acordo com as probabilidades: o mais provável sai mais vezes, mas não sempre. |
+| **Laço autorregressivo** | o token sorteado entra no contexto e o modelo prevê o próximo, de novo e de novo. |
+
+### Cola rápida
+| Para… | use |
+|---|---|
+| exponencial de cada elemento | `np.exp(z)` |
+| soma de um array | `z.sum()` |
+| gerador de números aleatórios com semente | `rng = np.random.default_rng(42)` |
+| sortear com probabilidades | `rng.choice(tokens, size=10, p=probs)` |
+| contar quantas vezes cada valor saiu | `pd.Series(amostras).value_counts()` |
+'''),
+md('## 0 · Preparação (célula pronta)'),
+code('''
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+pd.set_option('display.width', 120)
+plt.rcParams['figure.figsize'] = (7, 3.5)
+
+# Os mesmos números do slide “O céu hoje está …” (ilustrativos: não vêm de um LLM real)
+contexto = 'O céu hoje está'
+tokens = np.array(['azul', 'nublado', 'limpo', 'escuro', 'lindo', 'cinza'])
+logits = np.array([3.0, 2.4, 1.6, 1.0, 0.6, 0.3])
+
+pd.DataFrame({'token': tokens, 'logit': logits})
+'''),
+nota('''
+- São as notas que um modelo daria a 6 candidatos para continuar “O céu hoje está …”. Um LLM real dá uma nota para **cada token do vocabulário** (dezenas de milhares), mas a conta é a mesma.
+- Os logits **não** somam 1 e não são probabilidades: são só notas. `azul` (3,0) é o favorito; `cinza` (0,3), o menos cotado.
+'''),
+md('''
+## 1 · Logits → softmax → probabilidades
+🎯 **Objetivo:** transformar as notas em probabilidades.
+
+🧠 **Ideia:** o softmax faz duas coisas: (1) passa cada logit pela **exponencial**, $e^{z}$, que deixa tudo positivo e aumenta a distância entre os maiores; (2) **divide pela soma**, para o total dar 1.
+É o mesmo softmax que fecha a CNN do módulo 05, quando ela dá a probabilidade de cada classe.
+
+🔮 **Antes de rodar:** `azul` tem logit 3,0 e `nublado` 2,4. Você acha que a probabilidade de `azul` vai ser só um pouco maior, ou bem maior?
+'''),
+quadro('''
+**Softmax com só três tokens** (logits 3,0 · 2,4 · 1,6):
+
+| token | z | e^z | p = e^z / soma |
+|---|---|---|---|
+| azul | 3,0 | 20,1 | 20,1 / 36,1 = **0,56** |
+| nublado | 2,4 | 11,0 | 11,0 / 36,1 = **0,30** |
+| limpo | 1,6 | 5,0 | 5,0 / 36,1 = **0,14** |
+| **soma** | | **36,1** | **1,00** |
+
+- A diferença de logit entre azul e nublado é só 0,6, mas a exponencial transforma isso em quase **o dobro** de probabilidade (e^0,6 ≈ 1,8).
+- Somar uma constante a todos os logits não muda nada (ela cancela na divisão). Por isso só importa **quem é maior que quem**.
+'''),
+code('''
+def softmax(z):
+    # TODO: exponencial de cada logit
+    e = ⟦np.exp(z)⟧
+    # TODO: divida pela soma, para as probabilidades somarem 1
+    return e / ⟦e.sum()⟧
+
+probs = softmax(logits)
+print('soma:', probs.sum().round(3))
+pd.DataFrame({'token': tokens, 'logit': logits, 'probabilidade': probs.round(3)})
+'''),
+nota('''
+| token | logit | probabilidade |
+|---|---|---|
+| azul | 3,0 | **0,479** |
+| nublado | 2,4 | 0,263 |
+| limpo | 1,6 | 0,118 |
+| escuro | 1,0 | 0,065 |
+| lindo | 0,6 | 0,043 |
+| cinza | 0,3 | 0,032 |
+
+- A soma dá **1,0**: agora é uma distribuição de probabilidade.
+- `azul` fica com quase metade (48 %), mas **não** com tudo: em mais da metade das vezes o modelo diria outra coisa, se sorteasse.
+- A ordem é a mesma dos logits: o softmax não troca ninguém de lugar, só mede a “certeza”.
+'''),
+md('''
+👀 **Como ler:** cada barra é a chance de aquele token ser o próximo. É o gráfico de barras do slide, agora calculado por você.
+'''),
+code('''
+plt.barh(tokens[::-1], probs[::-1], color='tab:purple')
+plt.xlabel('probabilidade'); plt.title(f'“{contexto} …”')
+plt.xlim(0, 1); plt.show()
+'''),
+md('''
+💬 **Para pensar:** por que não usar os logits direto, dividindo cada um pela soma (3,0 / 8,9…)? Pense num logit negativo.
+'''),
+nota('''
+**Resposta esperada:** logits podem ser negativos (ou a soma pode dar zero), e aí a divisão daria “probabilidade negativa”, que não existe.
+A exponencial garante que tudo fique positivo e ainda **premia** os maiores logits.
+'''),
+md('''
+## 2 · Temperatura
+🎯 **Objetivo:** ver como a temperatura muda a distribuição **sem mudar o modelo**.
+
+🧠 **Ideia:** antes do softmax, dividimos todos os logits por T.
+- **T < 1** (ex.: 0,2): os logits ficam mais afastados → o favorito “engole” quase tudo. Respostas **previsíveis**.
+- **T = 1**: a distribuição original do modelo.
+- **T > 1** (ex.: 2): os logits ficam mais próximos → a probabilidade se **espalha** entre os candidatos. Respostas mais **variadas**.
+
+🔮 **Antes de rodar:** com T = 0,2, qual será a probabilidade de `azul`? E com T = 2?
+'''),
+code('''
+def softmax_T(z, T=1.0):
+    # TODO: divida os logits pela temperatura antes do softmax
+    return softmax(⟦z / T⟧)
+
+tabela = pd.DataFrame({f'T = {T}': softmax_T(logits, T) for T in [0.2, 0.5, 1.0, 2.0]}, index=tokens)
+tabela.round(3)
+'''),
+nota('''
+| token | T = 0,2 | T = 0,5 | T = 1 | T = 2 |
+|---|---|---|---|---|
+| azul | **0,952** | 0,718 | 0,479 | 0,316 |
+| nublado | 0,047 | 0,216 | 0,263 | 0,234 |
+| limpo | 0,001 | 0,044 | 0,118 | 0,157 |
+| escuro | 0,000 | 0,013 | 0,065 | 0,116 |
+| lindo | 0,000 | 0,006 | 0,043 | 0,095 |
+| cinza | 0,000 | 0,003 | 0,032 | 0,082 |
+
+- Com **T = 0,2**, `azul` fica com **95 %**: quase sempre o mesmo token. No limite T → 0, é sempre o maior logit (escolha “gulosa”).
+- Com **T = 2**, `azul` cai para 32 % e até `cinza` sobe de 3 % para 8 %.
+- Em todas as colunas a **ordem** é a mesma: a temperatura muda a concentração, não o ranking. E nenhum peso do modelo foi alterado.
+'''),
+md('''
+👀 **Como ler:** cada grupo de barras é um token; cada cor, uma temperatura. Compare a altura de `azul` entre as cores, e depois a de `cinza`.
+'''),
+code('''
+tabela.plot.bar(rot=0, figsize=(9, 3.5), colormap='viridis')
+plt.ylabel('probabilidade'); plt.title('Mesmos logits, temperaturas diferentes'); plt.show()
+'''),
+md('''
+💬 **Para pensar:** temperatura baixa deixa a resposta mais **previsível**. Isso a torna mais **verdadeira**?
+'''),
+nota('''
+**Resposta esperada:** não. A temperatura só escolhe com mais ou menos ousadia **entre as opções que o modelo já pontuou**.
+Se o modelo dá nota alta a uma informação errada, T baixa vai repetir o erro com confiança. Mais variedade ≠ mais verdade, e menos variedade também não.
+Para reduzir alucinações: dar fontes (RAG), pedir citações verificáveis, usar ferramentas e revisar.
+'''),
+md('''
+## 3 · Amostrar com semente fixa
+🎯 **Objetivo:** sortear tokens como um LLM faz, e entender por que a resposta muda de uma vez para outra.
+
+🧠 **Ideia:** `rng.choice(tokens, p=probs)` sorteia um token, e cada um tem a chance indicada em `probs`.
+A **semente** (`seed`) fixa a sequência de sorteios: mesma semente → mesmos sorteios. É o mesmo papel do `random_state` do dia 1.
+
+👀 **Como ler:** cada linha mostra 10 sorteios do próximo token para “O céu hoje está …”, numa temperatura.
+'''),
+code('''
+rng = np.random.default_rng(42)
+for T in [0.2, 1.0, 2.0]:
+    # TODO: sorteie 10 tokens usando as probabilidades com temperatura T
+    amostras = rng.choice(tokens, size=10, p=⟦softmax_T(logits, T)⟧)
+    print(f'T = {T}:', ' · '.join(amostras))
+'''),
+nota('''
+- Com **T = 0,2**: 9 vezes `azul` e 1 vez `nublado`. A resposta fica repetitiva e previsível.
+- Com **T = 1**: `azul` 4 vezes, `nublado` 3, `limpo` 2 e até um `lindo`.
+- Com **T = 2**: `azul` só 3 vezes; aparecem `escuro` (2), `cinza`, `lindo`… Os menos prováveis ganham espaço.
+- Rode a célula de novo: como `rng` é criado **dentro** da célula com a mesma semente, a saída se repete idêntica. Troque 42 por outro número e os sorteios mudam.
+'''),
+md('''
+### 3.1 O sorteio respeita as probabilidades?
+🔮 **Antes de rodar:** se sortearmos **1 000** vezes com T = 1, em quantas sairá `azul`?
+'''),
+code('''
+rng = np.random.default_rng(0)
+# TODO: 1000 sorteios com T = 1
+mil = rng.choice(tokens, size=⟦1000⟧, p=softmax_T(logits, 1.0))
+
+comparacao = pd.DataFrame({'esperado': softmax_T(logits, 1.0),
+                           'observado': pd.Series(mil).value_counts(normalize=True).reindex(tokens).fillna(0)},
+                          index=tokens)
+comparacao.round(3)
+'''),
+nota('''
+- Com 1 000 sorteios, a frequência observada fica **perto** da probabilidade: `azul` sai em 45 % (esperado 48 %), `nublado` em 27 % (esperado 26 %), `cinza` em 3,4 % (esperado 3,2 %). Com só 10 sorteios, o acaso pesa muito mais.
+- É por isso que o mesmo prompt gera respostas diferentes: cada token é um sorteio, e uma resposta tem **centenas** de tokens.
+'''),
+md('''
+### 3.2 O laço autorregressivo
+🧠 **Ideia:** um LLM repete o sorteio token por token: o token escolhido entra no contexto e muda as notas do próximo passo.
+A tabela `proximos` faz o papel do modelo: para cada última palavra, diz os candidatos e os logits (também ilustrativos).
+Um modelo de verdade olha **o contexto inteiro** (atenção), não só a última palavra; aqui simplificamos para caber numa célula.
+
+👀 **Como ler:** cada linha é uma frase gerada a partir de “O céu hoje está”, com uma semente diferente.
+'''),
+code('''
+proximos = {
+    'está':    (['azul', 'nublado', 'limpo', 'escuro'], [3.0, 2.4, 1.6, 1.0]),
+    'azul':    (['e', '.', ','],                         [2.0, 1.6, 1.0]),
+    'nublado': (['e', '.', ','],                         [1.8, 1.7, 1.0]),
+    'limpo':   (['e', '.'],                              [1.5, 1.8]),
+    'escuro':  (['e', '.'],                              [2.0, 1.2]),
+    ',':       (['sem', 'com', 'muito'],                 [2.0, 1.8, 1.0]),
+    'e':       (['sem', 'com', 'muito'],                 [2.0, 1.8, 1.0]),
+    'sem':     (['nuvens', 'vento', 'chuva'],            [3.0, 1.6, 1.4]),
+    'com':     (['sol', 'vento', 'chuva', 'nuvens'],     [2.2, 1.8, 1.7, 1.2]),
+    'muito':   (['quente', 'frio', 'bonito'],            [2.2, 1.4, 1.6]),
+}
+
+def gerar(T=1.0, semente=0, max_tokens=8):
+    rng = np.random.default_rng(semente)
+    frase = contexto.split()
+    for _ in range(max_tokens):
+        if frase[-1] not in proximos:          # chegou num token sem continuação: fim
+            break
+        candidatos, z = proximos[frase[-1]]
+        # TODO: sorteie o próximo token entre os candidatos, com temperatura T
+        prox = rng.choice(candidatos, p=⟦softmax_T(np.array(z), T)⟧)
+        # TODO: o token sorteado volta para o contexto
+        frase.⟦append⟧(prox)
+        if prox == '.':
+            break
+    return ' '.join(frase).replace(' ,', ',').replace(' .', '.')
+
+for s in range(5):
+    print(f'semente {s}:', gerar(T=1.0, semente=s))
+'''),
+nota('''
+- Cada semente gera uma frase diferente a partir do **mesmo** contexto: “… azul, sem chuva”, “… azul e com sol”, “… escuro e muito quente”…
+- Repare no laço: a palavra sorteada vira a “última palavra” e decide os candidatos do passo seguinte. É o ciclo do slide “O Transformer transforma contexto em previsão”.
+- A semente 0 gera **“O céu hoje está nublado e sem nuvens”**: cada passo é plausível, mas a frase se contradiz, porque este “modelo” só olha a última palavra. A **atenção** de um Transformer existe justamente para olhar o contexto inteiro (e, mesmo assim, plausível não é verdadeiro).
+'''),
+code('''
+# TODO: agora com temperatura bem baixa (ex.: 0.1). As 5 frases mudam?
+for s in range(5):
+    print(f'semente {s}:', gerar(T=⟦0.1⟧, semente=s))
+'''),
+nota('''
+- Com T = 0,1, 4 das 5 sementes dão **a mesma frase**, “O céu hoje está azul e sem nuvens”, e a quinta só troca o final (“… e com sol”). Em cada passo o maior logit domina.
+- Isso responde à pergunta do lab: a resposta varia porque **cada token é sorteado**. Com temperatura baixa ou semente fixa, a resposta fica reproduzível.
+'''),
+md('''
+💬 **Para pensar:** por que a mesma pergunta, feita duas vezes ao mesmo chatbot, pode gerar respostas diferentes? O que o serviço poderia fazer para a resposta ser sempre a mesma?
+'''),
+nota('''
+**Resposta esperada:** porque a resposta é gerada por **amostragem**, token por token: cada passo é um sorteio, e um token diferente no começo muda todo o resto (o contexto muda).
+Para repetir a resposta: temperatura perto de 0 (escolha gulosa) e/ou semente fixa. Mesmo assim, versões diferentes do modelo ou do prompt mudam o resultado.
+'''),
+md('''
+## Extra · Um modelo de verdade: DistilGPT2 (opcional)
+O **DistilGPT2** é uma versão pequena (≈ 82 milhões de parâmetros) do GPT-2, treinada em inglês. As células abaixo baixam o modelo (≈ 350 MB).
+**Se o download falhar ou demorar, pule:** nada do que veio antes depende disto.
+
+🧠 **Ideia:** é exatamente o que você fez, só que com logits **de verdade**: o modelo dá uma nota para cada um dos 50 257 tokens do vocabulário.
+'''),
+code('''
+try:
+    import torch
+    from transformers import AutoTokenizer, AutoModelForCausalLM
+    tok = AutoTokenizer.from_pretrained('distilgpt2')
+    gpt = AutoModelForCausalLM.from_pretrained('distilgpt2')
+    gpt.eval()
+    TEM_GPT = True
+    print('DistilGPT2 carregado!')
+except Exception as erro:
+    TEM_GPT = False
+    print('Sem DistilGPT2 agora (tudo bem, o resto do lab não depende dele):', type(erro).__name__)
+'''),
+md('''
+### Como o modelo corta o texto em tokens
+👀 **Como ler:** cada item é um token; o `Ġ` marca um espaço antes da palavra. Compare a frase em inglês com a em português:
+o GPT-2 foi treinado quase só em inglês, então corta o português em **muito mais** pedaços.
+'''),
+code('''
+if TEM_GPT:
+    for frase in ['The sky today is', 'O céu hoje está']:
+        pedacos = tok.tokenize(frase)
+        print(f'{len(pedacos)} tokens:', pedacos, '→ IDs', tok.encode(frase))
+'''),
+nota('''
+- “The sky today is” vira **4 tokens**, um por palavra: `['The', 'Ġsky', 'Ġtoday', 'Ġis']`.
+- “O céu hoje está” vira **8**: `['O', 'Ġc', 'Ã©', 'u', 'Ġho', 'je', 'Ġest', 'Ã¡']`. O “é” e o “á” viram pedaços de bytes (`Ã©`, `Ã¡`) e “hoje” é cortado em dois.
+- Cada modelo tem seu tokenizador, e ele reflete a língua dos dados de treino. Em português, o mesmo texto custa o dobro de tokens neste modelo (e o preço de uma API é por token).
+'''),
+md('''
+### Os logits reais do próximo token
+🔮 **Antes de rodar:** quais palavras você espera depois de “The sky today is”?
+'''),
+code('''
+if TEM_GPT:
+    ids = tok('The sky today is', return_tensors='pt')
+    with torch.no_grad():
+        z_real = gpt(**ids).logits[0, -1].numpy()     # um logit para cada token do vocabulário
+    print('logits no vocabulário:', z_real.shape)
+
+    top = np.argsort(z_real)[::-1][:8]                 # os 8 maiores logits
+    cand = [tok.decode([i]) for i in top]
+    # TODO: use a SUA função softmax_T nos logits do vocabulário inteiro (T = 1)
+    p_real = ⟦softmax_T(z_real - z_real.max(), 1.0)⟧
+    display(pd.DataFrame({'token': cand, 'logit': z_real[top].astype(float).round(2), 'probabilidade': p_real[top].round(3)}))
+'''),
+nota('''
+- O vetor de logits tem **50 257** posições: uma por token do vocabulário do GPT-2.
+- O topo: “ the” (**0,091**), “ a” (0,080), “ full” (0,033), “ clear” (0,024), “ so”, “ falling”, “ bright”, “ filled”. Bem menos concentrado que o nosso exemplo de 6 tokens: a probabilidade se espalha por milhares de opções.
+- Repare que os logits são **negativos** (≈ −64 a −66). Não importa: o softmax só olha **quem é maior que quem**. Por isso `z_real - z_real.max()` não muda o resultado, e ainda evita que `np.exp` dê zero ou estoure.
+- Os números podem variar um pouco conforme a versão das bibliotecas.
+'''),
+md('''
+### Gerar texto com temperaturas diferentes
+`generate` faz o laço autorregressivo da etapa 3.2 por você: sorteia, acrescenta, repete.
+'''),
+code('''
+if TEM_GPT:
+    for T in [0.3, 1.0, 1.8]:
+        torch.manual_seed(42)                                # semente fixa: a mesma saída a cada execução
+        saida = gpt.generate(**ids, do_sample=True, temperature=T, max_new_tokens=15,
+                             pad_token_id=tok.eos_token_id)
+        print(f'T = {T}:', tok.decode(saida[0]))
+'''),
+nota('''
+Saída obtida (pode variar com a versão das bibliotecas):
+- **T = 0,3:** “The sky today is a blue sky. It’s the sky that is the sky that…”: previsível e **repetitivo**, o modelo entra em laço.
+- **T = 1,0:** “The sky today is more than 300 meters below the earth, more than 200,000 feet low…”: gramatical, mas sem sentido nenhum.
+- **T = 1,8:** “The sky today is more lit,” a spokeswoman told AFP.”: uma citação **inventada**, atribuída a uma agência de notícias.
+- O texto **soa** como inglês, mas o modelo não sabe como está o céu hoje: é texto plausível, não verificado. A citação falsa da AFP é um exemplo direto do slide “Plausível não é verdadeiro”.
+'''),
+md('''
+## Resumo
+| Passo | O que fizemos | Onde isso aparece num LLM |
+|---|---|---|
+| 1. Softmax | logits → probabilidades que somam 1 | última camada, a cada token gerado |
+| 2. Temperatura | dividir os logits por T | um controle de quem usa o modelo, sem retreinar |
+| 3. Amostrar | sortear com `p = probs` e semente | por que respostas variam (e como fixá-las) |
+| 3.2 Laço | o token sorteado volta para o contexto | geração autorregressiva, token por token |
+
+## Para discutir
+1. Por que a mesma pergunta pode gerar respostas diferentes?
+2. Temperatura baixa resolve alucinação? O que resolve melhor?
+3. Onde estão, neste lab, as ideias do dia 1 (dados, perda, gradiente) e as do K-Means e do KNN?
+'''),
+nota('''
+**Pontos para a discussão:**
+1. Cada token é **sorteado** da distribuição do softmax; um token diferente no início muda o contexto e, com ele, todo o resto. Temperatura e semente controlam essa variação.
+2. Não: T baixa só deixa o modelo mais previsível, inclusive quando ele está errado. Ajuda mais dar fontes (RAG), pedir citações verificáveis, usar ferramentas e revisar.
+3. Os logits saem de uma rede treinada com **perda + descida do gradiente** sobre muito texto (os dados). Os embeddings de cada token são vetores onde **vizinhos** (KNN) têm sentidos parecidos e podem ser **agrupados** (K-Means), como vimos nos slides.
+'''),
+]
+
+# ================================================================== DESAFIO 04 (dia 2)
+lab04 = [
+md('''
+# Desafio 04 · Sua missão: construir um modelo
+**Machine Learning na Prática · Dia 2 · Módulo 07: Desafio Final**
+
+Hora de juntar tudo dos dois dias. Vocês recebem um dataset novo e têm **40 minutos** para entregar um modelo
+e explicar a escolha para a turma, **em 2 minutos**.
+
+**O problema:** o **Wine Dataset** traz a análise química de **178 vinhos** da mesma região da Itália, feitos com **3 cultivares** (variedades de uva) diferentes.
+Cada vinho tem **13 medidas** de laboratório (teor alcoólico, flavonoides, intensidade de cor, prolina…).
+A missão é descobrir a cultivar de um vinho novo só pela química.
+
+| Tempo | Etapa | O que entregar |
+|---|---|---|
+| 00–08 | 1. Explorar | features, alvo e classes; quanto cada coluna varia |
+| 08–18 | 2. Separar e montar | treino/teste estratificado; **dois pipelines** sem vazamento |
+| 18–30 | 3. Comparar | validação cruzada **só no treino**; ajustar um hiperparâmetro |
+| 30–40 | 4. Avaliar e apresentar | o escolhido no teste, **uma vez**; preparar os 2 minutos |
+
+Procure as células marcadas com **`# TODO`** e substitua os `___`. Agora há menos dicas: vocês já viram todos os comandos nos Labs 00 a 03.
+'''),
+md('''
+### As regras do jogo (o que o professor vai perguntar)
+| Pergunta | Por que importa |
+|---|---|
+| O pré-processamento está **dentro** do pipeline? | um `StandardScaler` treinado antes do `train_test_split` aprende a média e o desvio **com o teste**: é vazamento. |
+| O teste foi usado para **escolher** o modelo ou o hiperparâmetro? | se foi, a nota do teste deixa de medir dados novos e sai otimista. Escolhe-se pela validação cruzada. |
+| A métrica faz sentido para o problema? | com classes parecidas em tamanho, a acurácia ajuda; a matriz de confusão mostra **onde** o modelo erra. |
+
+### Cola rápida (tudo isso já apareceu nos Labs 00 a 03)
+| Para… | use |
+|---|---|
+| quantas linhas de cada classe | `y.value_counts()` |
+| separar com a mesma proporção de classes | `train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)` |
+| padronizar + modelo, sem vazamento | `Pipeline([('padronizar', StandardScaler()), ('modelo', ...)])` |
+| validação cruzada no treino | `cross_val_score(pipe, X_tr, y_tr, cv=5)` |
+| treinar e prever | `pipe.fit(X_tr, y_tr)` · `pipe.predict(X_te)` |
+| certeza de cada previsão | `pipe.predict_proba(X_te)` |
+| matriz de confusão | `ConfusionMatrixDisplay.from_predictions(y_te, pred)` |
+| precision, recall e F1 | `classification_report(y_te, pred)` |
+'''),
+*INSTALAR,
+md('## 0 · Preparação (célula pronta)'),
+code('''
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import ConfusionMatrixDisplay, classification_report, accuracy_score
+
+pd.set_option('display.width', 140)
+vinhos = load_wine(as_frame=True)
+X, y = vinhos.data, vinhos.target
+nomes = np.array(['cultivar 0', 'cultivar 1', 'cultivar 2'])
+print(X.shape)
+X.head()
+'''),
+nota('''
+- `(178, 13)`: 178 vinhos, 13 medidas químicas, **nenhum faltante** (o dataset vem limpo, como o Iris do Lab 02).
+- O alvo `y` vale 0, 1 ou 2: a cultivar de cada vinho.
+- Já no `head` dá para ver a mistura de escalas: `proline` passa de 1 000; `hue` fica perto de 1.
+'''),
+md('''
+## 1 · Explorar  ·  00–08 min
+🎯 **Objetivo:** conhecer alvo e features antes de escolher qualquer modelo.
+
+🔮 **Antes de rodar:** as 3 cultivares devem ter o mesmo número de vinhos? E as 13 colunas, estão na mesma régua?
+'''),
+code('''
+# TODO: quantos vinhos de cada cultivar?
+y.⟦value_counts⟧().sort_index()
+'''),
+nota('''
+- **59 · 71 · 48** vinhos: não é perfeitamente balanceado, mas nenhuma classe é rara. A acurácia é uma métrica razoável; mesmo assim, vale **estratificar** a separação.
+- Um modelo que chutasse sempre a cultivar 1 acertaria 71 / 178 = **40 %**. Esse é o piso que qualquer modelo precisa superar.
+'''),
+code('''
+# TODO: estatísticas de cada coluna. Compare as linhas mean e std
+X.⟦describe⟧().T[['mean', 'std', 'min', 'max']].round(2)
+'''),
+nota('''
+- `proline` tem desvio **≈ 315**; `magnesium`, 14; a maioria das outras fica entre 0,1 e 3 (`hue` 0,23, `nonflavanoid_phenols` 0,12).
+- Num modelo de **distância** (KNN), a prolina sozinha decidiria quem é vizinho de quem. É o mesmo problema do consumo em kWh no Lab 03: precisa padronizar.
+- Para a árvore e a floresta a escala não importa: elas fazem perguntas do tipo “prolina ≤ 755?”, uma coluna de cada vez.
+'''),
+md('''
+👀 **Como ler:** cada ponto é um vinho, pintado pela cultivar real. Se as cores formam regiões separadas, essas duas medidas já ajudam a distinguir as cultivares.
+Troque as colunas para procurar um par melhor (os nomes estão em `X.columns`).
+'''),
+code('''
+# TODO: escolha duas colunas para o gráfico (ex.: 'flavanoids' e 'proline')
+col_x, col_y = ⟦'flavanoids'⟧, ⟦'proline'⟧
+for c in range(3):
+    plt.scatter(X.loc[y == c, col_x], X.loc[y == c, col_y], label=nomes[c], alpha=0.7, s=20)
+plt.xlabel(col_x); plt.ylabel(col_y); plt.legend(); plt.show()
+
+X.groupby(y).mean().round(2).T
+'''),
+nota('''
+- Com `flavanoids` × `proline` as três cultivares quase se separam: **cultivar 0** = prolina alta (≈ 1 116); **cultivar 2** = flavonoides baixos (≈ 0,78); **cultivar 1** = prolina baixa e flavonoides médios.
+- `color_intensity` também ajuda: a cultivar 1 tem cor bem mais clara (≈ 3,1) que as outras duas (5,5 e 7,4).
+- Há algumas sobreposições entre as cultivares 1 e 2: é ali que os modelos vão errar, se errarem.
+'''),
+md('''
+## 2 · Separar e montar dois pipelines  ·  08–18 min
+🎯 **Objetivo:** guardar um teste que o modelo **nunca** viu e montar dois candidatos em que o pré-processamento faz parte do modelo.
+
+🧠 **Ideia:** dentro de um `Pipeline`, o `StandardScaler` aprende a média e o desvio **só com os dados do `fit`**.
+Na validação cruzada, isso significa: em cada fold, só com a parte de treino daquele fold. É assim que o pipeline impede o vazamento.
+'''),
+code('''
+# TODO: 25% para teste, estratificando pelo alvo, random_state=42
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=⟦0.25⟧, random_state=42, stratify=⟦y⟧)
+print(len(X_tr), 'vinhos no treino ·', len(X_te), 'no teste')
+print(y_tr.value_counts().sort_index().to_dict(), y_te.value_counts().sort_index().to_dict())
+'''),
+nota('''
+- **133** vinhos no treino e **45** no teste; as proporções se mantêm (44 / 53 / 36 e 15 / 18 / 12).
+- A partir daqui, `X_te` e `y_te` ficam **guardados** até a etapa 4.
+'''),
+quadro('''
+**Onde mora o vazamento:**
+
+| ❌ Errado | ✅ Certo |
+|---|---|
+| `X_pad = StandardScaler().fit_transform(X)` e depois `train_test_split(X_pad, …)` | `train_test_split(X, …)` e o `StandardScaler` dentro do `Pipeline` |
+| o scaler viu a média e o desvio dos 45 vinhos do teste | o scaler só vê o treino (e, na validação cruzada, só o treino de cada fold) |
+
+- Neste dataset a diferença numérica é pequena (a validação cruzada dá 0,955 dos dois jeitos), mas o **procedimento** errado não fica certo só porque o número coincidiu. Em dados com imputação, seleção de features ou classes raras, o vazamento infla a nota bem mais.
+'''),
+md('''
+**Os dois candidatos.** Montem dois pipelines com o mesmo formato. Sugestão (vocês podem trocar o segundo por uma árvore, por exemplo):
+- **KNN** decide pelos vizinhos, então **precisa** de padronização;
+- **Random Forest** não liga para escala, mas também vai num `Pipeline`, para os dois terem a mesma interface.
+'''),
+code('''
+pipes = {
+    # TODO: KNN com padronização DENTRO do pipeline
+    'KNN (K=5)': Pipeline([('padronizar', ⟦StandardScaler()⟧), ('modelo', KNeighborsClassifier(n_neighbors=5))]),
+    # TODO: Random Forest com 200 árvores e random_state=42
+    'Random Forest': Pipeline([('modelo', ⟦RandomForestClassifier(n_estimators=200, random_state=42)⟧)]),
+}
+pipes
+'''),
+md('''
+## 3 · Comparar com validação cruzada  ·  18–30 min
+🎯 **Objetivo:** escolher o modelo **sem tocar no teste**.
+
+🧠 **Ideia:** a validação cruzada divide o **treino** em 5 partes, treina em 4 e mede na 5ª, cinco vezes. A média diz quão bem o modelo generaliza; o desvio, quão estável ele é.
+
+🔮 **Antes de rodar:** quem vai melhor, KNN ou floresta? E um KNN **sem** padronização?
+'''),
+code('''
+candidatos = dict(pipes)
+candidatos['KNN sem padronizar'] = KNeighborsClassifier(n_neighbors=5)    # só para comparar
+
+for nome, modelo in candidatos.items():
+    # TODO: acurácia da validação cruzada com 5 folds, só no treino
+    acc = cross_val_score(modelo, ⟦X_tr⟧, ⟦y_tr⟧, cv=⟦5⟧)
+    print(f'{nome:<20} {acc.mean():.3f} ± {acc.std():.3f}')
+'''),
+nota('''
+| modelo | validação cruzada |
+|---|---|
+| KNN (K=5) | **0,955 ± 0,036** |
+| Random Forest | **0,970 ± 0,015** |
+| KNN sem padronizar | 0,677 ± 0,133 |
+
+- Os dois pipelines vão muito bem e a diferença entre eles (0,015) é **menor que o desvio** do KNN: estão praticamente empatados.
+- O **KNN sem padronizar** despenca para 0,68, e com desvio enorme: a prolina (desvio 315) decide sozinha quem é vizinho de quem. É a lição do Lab 03 aparecendo num problema supervisionado.
+'''),
+md('''
+### 3.1 Ajustar um hiperparâmetro (ainda sem o teste)
+Teste vários K para o KNN, comparando treino e validação cruzada, como no Lab 02. Quando os dois se afastam, o modelo está decorando.
+'''),
+code('''
+for k in [1, 3, 5, 7, 11, 15, 25]:
+    # TODO: KNN padronizado com K = k
+    knn = Pipeline([('padronizar', StandardScaler()), ('modelo', KNeighborsClassifier(n_neighbors=⟦k⟧))])
+    acc_tr = knn.fit(X_tr, y_tr).score(X_tr, y_tr)
+    acc_cv = cross_val_score(knn, X_tr, y_tr, cv=5).mean()
+    print(f'K = {k:<3} treino {acc_tr:.3f} | validação {acc_cv:.3f}')
+'''),
+nota('''
+| K | treino | validação |
+|---|---|---|
+| 1 | 1,000 | 0,954 |
+| 5 | 0,992 | 0,955 |
+| 11 | 0,970 | 0,970 |
+| **15** | 0,977 | **0,977** |
+| 25 | 0,970 | 0,977 |
+
+- K = 1 decora o treino (100 %), mas não generaliza melhor. De K = 11 a 25, treino e validação ficam juntos em ≈ 0,97–0,98.
+- Com K = 15, o KNN empata com a floresta (0,977 × 0,970). Qualquer um dos dois é uma escolha defensável; o que **não** vale é decidir olhando o teste.
+'''),
+md('''
+💬 **Decisão do grupo:** qual modelo vocês escolhem, e por quê? Escrevam **antes** de rodar a etapa 4.
+
+*Nossa escolha:* …
+'''),
+nota('''
+**Uma escolha defensável:** a Random Forest (0,970 ± 0,015), pelo **menor desvio** entre folds e por não depender de padronização.
+O KNN com K = 15 (0,977) é igualmente válido. Vale elogiar o grupo que justificar pela validação cruzada e pelo desvio, não pelo teste.
+'''),
+md('''
+## 4 · Avaliar no teste e preparar a apresentação  ·  30–40 min
+🎯 **Objetivo:** medir o escolhido em dados novos, **uma única vez**.
+
+👀 **Como ler a matriz de confusão:** linhas = cultivar real, colunas = cultivar prevista. A diagonal são os acertos; fora dela, cada número é um tipo de erro.
+'''),
+code('''
+# TODO: o modelo escolhido pelo grupo (ex.: pipes['Random Forest']), treinado no treino inteiro
+escolhido = ⟦pipes['Random Forest']⟧.fit(X_tr, y_tr)
+pred = escolhido.predict(X_te)
+
+print(f'Acurácia no teste: {accuracy_score(y_te, pred):.3f}')
+ConfusionMatrixDisplay.from_predictions(y_te, pred, display_labels=nomes); plt.show()
+# TODO: precision, recall e F1 por classe
+print(⟦classification_report⟧(y_te, pred, target_names=nomes))
+'''),
+nota('''
+- **Random Forest:** acurácia **1,000** no teste (45 de 45), matriz de confusão só com a diagonal (15 / 18 / 12).
+- **KNN com K = 15:** também 1,000. **KNN com K = 5:** 0,933, com 3 erros, todos entre as cultivares 1 e 2 (as que se sobrepõem no gráfico).
+- 100 % em 45 vinhos **não** quer dizer que o modelo nunca erra: a validação cruzada (≈ 0,97) é a estimativa mais realista, e o teste é pequeno (cada vinho vale 2,2 pontos).
+'''),
+md('''
+### 4.1 Um erro interessante
+Se o modelo errou, olhe **qual** vinho e com quanta certeza. Se não errou nada, olhe os vinhos em que ele teve **menos certeza**: são os candidatos ao próximo erro.
+
+👀 **Como ler:** `certeza` é a maior probabilidade que o modelo deu; as colunas de cada cultivar mostram como ele dividiu a aposta.
+'''),
+code('''
+proba = escolhido.predict_proba(X_te)
+analise = X_te[['alcohol', 'flavanoids', 'color_intensity', 'proline']].copy()
+analise['real'] = nomes[y_te.values]
+analise['previsto'] = nomes[pred]
+# TODO: a certeza do modelo = a MAIOR probabilidade de cada linha
+analise['certeza'] = proba.⟦max⟧(axis=1).round(2)
+analise[list(nomes)] = proba.round(2)
+
+erros = analise[analise['real'] != analise['previsto']]
+print(f'{len(erros)} erro(s) no teste')
+(erros if len(erros) else analise).sort_values('certeza').head(5)
+'''),
+nota('''
+- Com a Random Forest não há erros: a tabela mostra os 5 vinhos de **menor certeza**. O primeiro (índice 66) é da cultivar 1, mas o modelo deu **0,53** para ela e **0,42** para a cultivar 0: ele tem `flavanoids` alto (3,18) como a cultivar 0, mas prolina baixa (502) como a cultivar 1.
+- Com o KNN de K = 5, os 3 erros (índices 118, 134 e 112) são vinhos com química “de fronteira” entre as cultivares 1 e 2, previstos com certeza de apenas 0,6 a 0,8.
+- Um bom “erro interessante” para a apresentação é justamente este: **um vinho cuja química mistura duas cultivares**.
+'''),
+md('''
+### 4.2 Os 2 minutos de apresentação
+Preencham e apresentem para a turma:
+
+| | |
+|---|---|
+| **Modelo escolhido** | … (e por que, pela validação cruzada) |
+| **Métrica no teste** | … |
+| **Um erro interessante** | … (ou o vinho de menor certeza) |
+| **Próximo passo** | … (o que fariam com mais tempo?) |
+'''),
+nota('''
+**Exemplo de apresentação:**
+- **Modelo:** Random Forest em pipeline. Validação cruzada 0,970 ± 0,015, o desvio mais baixo; empatou com o KNN padronizado (K = 15).
+- **Teste:** acurácia 1,00 (45 de 45). A validação cruzada (≈ 0,97) é a estimativa mais realista.
+- **Erro interessante:** o vinho 66, com flavonoides de cultivar 0 e prolina de cultivar 1: o modelo acertou, mas com só 53 % de certeza.
+- **Próximo passo:** testar com mais vinhos (outras safras), ver quais medidas bastam (as importâncias, extra 5.1) para baratear o laboratório.
+'''),
+md('''
+## 5 · Extras (para quem terminar antes)
+### 5.1 Quais medidas a floresta mais usou?
+'''),
+code('''
+rf = pipes['Random Forest'].fit(X_tr, y_tr)
+# TODO: importância de cada feature, da maior para a menor
+pd.Series(rf.named_steps['modelo'].⟦feature_importances_⟧, index=X.columns).sort_values(ascending=False).round(3)
+'''),
+nota('''
+- As 4 mais importantes: `color_intensity` (0,176), `flavanoids` (0,169), `proline` (0,151) e `alcohol` (0,128). São justamente as colunas que separavam as cultivares no gráfico da etapa 1.
+- `ash`, `nonflavanoid_phenols` e `magnesium` quase não contam: um laboratório poderia talvez medir menos coisas.
+'''),
+md('''
+### 5.2 O Wine sem rótulos: o K-Means reencontra as cultivares?
+Esqueça `y` por um momento: padronize as 13 medidas, rode o K-Means com K = 3 (Lab 03) e cruze os grupos com as cultivares reais.
+'''),
+code('''
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+
+X_pad = StandardScaler().fit_transform(X)      # aqui não há teste: só descrevemos os 178 vinhos
+# TODO: K-Means com 3 grupos
+grupos = KMeans(n_clusters=⟦3⟧, n_init=10, random_state=42).fit_predict(X_pad)
+print(pd.crosstab(nomes[y], grupos, rownames=['cultivar'], colnames=['grupo']))
+
+X2 = PCA(n_components=2).fit_transform(X_pad)
+plt.scatter(X2[:, 0], X2[:, 1], c=grupos, cmap='tab10', vmin=0, vmax=9, s=20)
+plt.xlabel('PC1'); plt.ylabel('PC2'); plt.title('Wine: 13 medidas resumidas em 2, cor = grupo do K-Means'); plt.show()
+'''),
+nota('''
+- Sem nunca ver a cultivar, o K-Means encontra 3 grupos que coincidem quase totalmente com as cultivares reais: **172 de 178** vinhos. Só 6 vinhos da cultivar 1 (3 + 3) caem nos grupos das outras.
+- No gráfico da PCA (o mesmo exemplo do slide da PCA: 13 features em 2), os 3 grupos aparecem como 3 nuvens.
+- É a ponte entre os dois dias: o supervisionado aprende com o rótulo; o não supervisionado, quando os grupos são reais, **reencontra** a estrutura sem ele.
+'''),
+md('''
+## Para discutir
+1. O pré-processamento estava dentro do pipeline? Em que momento o `StandardScaler` aprendeu a média e o desvio?
+2. O teste foi usado para escolher o modelo ou o K?
+3. Que padrão o modelo aprendeu? Onde ele errou (ou quase errou), e por quê?
+4. O que essa lógica (dados → previsão → erro → ajuste → avaliação) tem em comum com os LLMs?
+'''),
+nota('''
+**Pontos para a discussão:**
+1. Sim: o scaler está no `Pipeline`, então aprende só no `fit`, com o treino (e, na validação cruzada, com o treino de cada fold).
+2. Não: modelo e K foram escolhidos pela validação cruzada; o teste rodou uma vez, no fim.
+3. A química de cada cultivar: prolina alta (cultivar 0), cor clara (cultivar 1), flavonoides baixos (cultivar 2). Os erros ficam entre as cultivares 1 e 2, onde a química se sobrepõe.
+4. É o mesmo ciclo: um LLM também aprende minimizando um erro (prever o próximo token), é avaliado em dados que não viu e pode “decorar” os dados de treino. A escala muda; a lógica não.
+'''),
+]
+
 save('00_dados_e_datasets', lab00)
 save('01_regressao_linear', lab01)
 save('02_classificacao', lab02)
 save('03_clustering', lab03)
+save('04_desafio_final', lab04)
+save('05_llms', lab05)
