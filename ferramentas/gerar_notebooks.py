@@ -23,7 +23,7 @@ def render(cells, gab):
             if kind == 'gabcode':
                 out.append({'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [], 'source': src})
                 continue
-            titulo = '🔎 **Gabarito · o que observar**' if kind == 'gab' else '📋 **Gabarito · para o quadro**'
+            titulo = '**Gabarito · o que observar**' if kind == 'gab' else '**Gabarito · para o quadro**'
             corpo = '\n'.join('> ' + l if l else '>' for l in src.split('\n'))
             out.append({'cell_type': 'markdown', 'metadata': {}, 'source': '> ' + titulo + '\n>\n' + corpo})
             continue
@@ -994,11 +994,11 @@ Todas as etapas seguem o mesmo roteiro, para você saber sempre **por que** est�
 
 | | |
 |---|---|
-| 🎯 **Objetivo** | o que queremos descobrir nesta etapa |
-| 🧠 **Ideia** | o conceito por trás, em poucas linhas |
-| 🔮 **Antes de rodar** | um palpite seu: o que você espera ver? |
-| 👀 **Como ler** | o que significa cada parte da saída ou do gráfico |
-| 💬 **Para pensar** | uma pergunta para conferir se a ideia ficou |
+| **Objetivo** | o que queremos descobrir nesta etapa |
+| **Ideia** | o conceito por trás, em poucas linhas |
+| **Antes de rodar** | um palpite seu: o que você espera ver? |
+| **Como ler** | o que significa cada parte da saída ou do gráfico |
+| **Para pensar** | uma pergunta para conferir se a ideia ficou |
 
 Fazer o palpite **antes** de rodar é o que transforma a saída em aprendizado: quando o resultado contraria o palpite, é ali que está a lição.
 
@@ -1064,9 +1064,9 @@ dados[['perfil_real']].to_csv('perfis_reais.csv', index=False)
 print('consumo.csv criado!')'''),
 md('''
 ## 1 · Explorar
-🎯 **Objetivo:** conhecer as medidas antes de agrupar. Todo agrupamento depende de **quais colunas** entram e de **como elas variam**.
+**Objetivo:** conhecer as medidas antes de agrupar. Todo agrupamento depende de **quais colunas** entram e de **como elas variam**.
 
-🧠 **Ideia:** no dia 1, olhávamos os dados para escolher features e achar sujeira. Aqui há um motivo a mais: o K-Means vai **medir distâncias** entre clientes,
+**Ideia:** no dia 1, olhávamos os dados para escolher features e achar sujeira. Aqui há um motivo a mais: o K-Means vai **medir distâncias** entre clientes,
 e a distância é feita com os números destas colunas, do jeito que estiverem.
 '''),
 code('''
@@ -1079,7 +1079,7 @@ nota('''
 - Repare na ordem de grandeza: `consumo_kwh` está nas **centenas**; as outras três, nas **dezenas**.
 '''),
 md('''
-👀 **Como ler o `describe`:** a linha **`std`** (desvio-padrão) é o “tamanho típico” de uma diferença entre dois clientes naquela coluna.
+**Como ler o `describe`:** a linha **`std`** (desvio-padrão) é o “tamanho típico” de uma diferença entre dois clientes naquela coluna.
 Compare os `std` entre si: é isso que vai pesar na distância.
 '''),
 code('''
@@ -1095,9 +1095,9 @@ md('''
 ### 1.1 Olhar com os olhos primeiro
 Com só duas colunas, dá para desenhar cada cliente como um ponto. É o que o K-Means “vê”, só que ele enxerga as 4 colunas ao mesmo tempo.
 
-🔮 **Antes de rodar:** quantos grupos você acha que vai enxergar?
+**Antes de rodar:** quantos grupos você acha que vai enxergar?
 
-👀 **Como ler:** cada ponto é um cliente. Pontos próximos = clientes com hábitos parecidos **nestas duas medidas**. Uma “nuvem” separada das outras é um candidato a grupo.
+**Como ler:** cada ponto é um cliente. Pontos próximos = clientes com hábitos parecidos **nestas duas medidas**. Uma “nuvem” separada das outras é um candidato a grupo.
 '''),
 code('''
 plt.scatter(df['consumo_kwh'], df['pct_noite'], s=15, alpha=0.6)
@@ -1110,7 +1110,7 @@ nota('''
 - Com 4 colunas não dá mais para desenhar. É por isso que precisamos de um algoritmo.
 '''),
 md('''
-💬 **Para pensar:** a figura sugere grupos. O que garante que não estamos vendo padrões onde não há? (Guarde a pergunta: a silhouette, na etapa 3, ajuda a responder.)
+**Para pensar:** a figura sugere grupos. O que garante que não estamos vendo padrões onde não há? (Guarde a pergunta: a silhouette, na etapa 3, ajuda a responder.)
 '''),
 md('''
 **Por que a escala importa?** O K-Means decide quem está perto de quem pela distância em linha reta:
@@ -1138,14 +1138,14 @@ Para comentar:
 md('''
 ## 2 · Padronizar e agrupar
 ### 2.1 Padronizar
-🎯 **Objetivo:** colocar as 4 colunas na mesma régua, para que todas contem na distância.
+**Objetivo:** colocar as 4 colunas na mesma régua, para que todas contem na distância.
 
-🧠 **Ideia:** o `StandardScaler` calcula a média e o desvio de cada coluna e transforma cada valor em $z = (x - \\text{média}) / \\text{desvio}$:
+**Ideia:** o `StandardScaler` calcula a média e o desvio de cada coluna e transforma cada valor em $z = (x - \\text{média}) / \\text{desvio}$:
 “quantos desvios acima (ou abaixo) da média este cliente está”. Um cliente com z = +2 em `pct_noite` consome à noite bem mais que o típico; z = 0 é exatamente a média.
 
 Repare que **não há `train_test_split`**: sem alvo, não existe “acertar no teste”. Aqui o objetivo é **descrever** estes 300 clientes.
 
-👀 **Como ler:** depois de padronizar, a linha `mean` deve dar 0 e a linha `std` deve dar 1 em **todas** as colunas.
+**Como ler:** depois de padronizar, a linha `mean` deve dar 0 e a linha `std` deve dar 1 em **todas** as colunas.
 '''),
 code('''
 scaler = StandardScaler()
@@ -1161,14 +1161,14 @@ nota('''
 '''),
 md('''
 ### 2.2 O K-Means por dentro, rodada a rodada
-🎯 **Objetivo:** ver o algoritmo trabalhando antes de usar a versão pronta do Scikit-learn.
+**Objetivo:** ver o algoritmo trabalhando antes de usar a versão pronta do Scikit-learn.
 
-🧠 **Ideia:** a função abaixo é o K-Means escrito à mão, usando só `consumo_kwh` e `pct_noite` (padronizados) para dar para desenhar.
+**Ideia:** a função abaixo é o K-Means escrito à mão, usando só `consumo_kwh` e `pct_noite` (padronizados) para dar para desenhar.
 Em cada rodada ela faz os dois passos do slide:
 1. **Atribuir:** calcula a distância² de cada cliente a cada centroide e manda o cliente para o **mais próximo** (`argmin` = “posição do menor valor”);
 2. **Atualizar:** move cada centroide para a **média** dos clientes que ficaram com ele.
 
-👀 **Como ler:** cada painel é uma rodada. As cores são os grupos **daquela rodada**; o ✕ preto é o centroide. O título mostra a **inércia**, que nunca pode subir.
+**Como ler:** cada painel é uma rodada. As cores são os grupos **daquela rodada**; o X preto é o centroide. O título mostra a **inércia**, que nunca pode subir.
 '''),
 code('''
 def kmeans_passo_a_passo(P, k=4, rodadas=4, semente=1):
@@ -1198,7 +1198,7 @@ nota('''
 - Depois de 4 ou 5 rodadas nada mais muda: o algoritmo **convergiu** (inércia final 50,9 nestas duas colunas).
 '''),
 md('''
-🔮 **Antes de rodar:** e se o sorteio inicial fosse outro? Troque a semente para **7** e rode mais rodadas.
+**Antes de rodar:** e se o sorteio inicial fosse outro? Troque a semente para **7** e rode mais rodadas.
 '''),
 code('''
 # TODO: rode com semente=7 e 6 rodadas. Compare a inércia final com a de antes (51)
@@ -1216,7 +1216,7 @@ Agora a versão do Scikit-learn, usando as **4** colunas padronizadas. Três par
 - **`n_init=10`**: roda o algoritmo 10 vezes, com sorteios iniciais diferentes, e fica com a melhor (menor inércia). É a proteção contra o que você acabou de ver com a semente 7;
 - **`random_state=42`**: fixa os sorteios para todo mundo obter o mesmo resultado.
 
-👀 **Como ler:** `grupos` traz um número por cliente; o `value_counts` diz quantos clientes caíram em cada grupo.
+**Como ler:** `grupos` traz um número por cliente; o `value_counts` diz quantos clientes caíram em cada grupo.
 '''),
 code('''
 # TODO: crie o K-Means com 4 grupos
@@ -1234,7 +1234,7 @@ nota('''
 - Os números são **só etiquetas**: o grupo 0 não é “melhor” nem “primeiro” que o 3. Com outro `random_state`, os mesmos grupos poderiam receber outros números.
 '''),
 md('''
-👀 **Como ler os centroides padronizados:** cada linha é o “cliente médio” de um grupo, em **desvios em relação à média geral**.
+**Como ler os centroides padronizados:** cada linha é o “cliente médio” de um grupo, em **desvios em relação à média geral**.
 Valores perto de 0 = típico; acima de +1 ou abaixo de −1 = o que **caracteriza** aquele grupo. Leia cada linha procurando os números grandes.
 '''),
 code('''
@@ -1254,9 +1254,9 @@ nota('''
 '''),
 md('''
 ### 2.4 Por que `n_init=10`?
-🔮 **Antes de rodar:** com **uma tentativa só** (`n_init=1`), a inércia vai dar sempre 149,9?
+**Antes de rodar:** com **uma tentativa só** (`n_init=1`), a inércia vai dar sempre 149,9?
 
-👀 **Como ler:** cada linha é um sorteio inicial diferente (`random_state`) com uma única tentativa. Compare com os 149,9 do modelo acima.
+**Como ler:** cada linha é um sorteio inicial diferente (`random_state`) com uma única tentativa. Compare com os 149,9 do modelo acima.
 '''),
 code('''
 for r in range(10):
@@ -1270,16 +1270,16 @@ nota('''
 '''),
 md('''
 ## 3 · Quantos grupos?
-🎯 **Objetivo:** escolher o K com critério, e não no chute.
+**Objetivo:** escolher o K com critério, e não no chute.
 
-🧠 **Ideia:** testamos K de 2 a 8 e comparamos duas medidas que olham para coisas diferentes:
+**Ideia:** testamos K de 2 a 8 e comparamos duas medidas que olham para coisas diferentes:
 
 - **Inércia** (compactação): sempre cai quando K aumenta (com K = 300, cada cliente é o próprio centroide e a inércia é zero).
   Por isso não buscamos o menor valor, e sim o **cotovelo**: o ponto a partir do qual aumentar K quase não ajuda mais.
   A coluna `queda_%` mostra quanto a inércia caiu em relação ao K anterior.
 - **Silhouette** (separação): média de $s = (b - a)/\\max(a, b)$ sobre todos os clientes. Ela **não** melhora sozinha com K: o maior valor é um bom candidato.
 
-🔮 **Antes de rodar:** pelo gráfico da etapa 1, em que K você aposta?
+**Antes de rodar:** pelo gráfico da etapa 1, em que K você aposta?
 '''),
 quadro('''
 **Silhouette de um cliente só.** Distância média dele aos colegas do próprio grupo: **a = 0,5**. Distância média aos clientes do grupo vizinho mais próximo: **b = 2,0**.
@@ -1308,7 +1308,7 @@ tabela['queda_%'] = (-tabela['inercia'].pct_change() * 100)
 tabela.round(3)
 '''),
 md('''
-👀 **Como ler os dois gráficos:**
+**Como ler os dois gráficos:**
 - **Esquerda (inércia):** procure onde a curva **dobra**, deixando de despencar e passando a descer devagar. Esse “joelho” é o cotovelo.
 - **Direita (silhouette):** procure o **pico**. Antes dele, grupos diferentes estão juntos; depois dele, grupos verdadeiros estão sendo cortados.
 '''),
@@ -1334,7 +1334,7 @@ nota('''
 - Silhouette entre 0,5 e 0,7 indica grupos razoavelmente separados.
 '''),
 md('''
-💬 **Para pensar:** se a inércia sempre cai, por que não escolher K = 8? E se o cotovelo apontasse 3 e a silhouette apontasse 4, quem decide?
+**Para pensar:** se a inércia sempre cai, por que não escolher K = 8? E se o cotovelo apontasse 3 e a silhouette apontasse 4, quem decide?
 '''),
 nota('''
 **Resposta esperada:** com K grande demais, os grupos ficam tão pequenos que deixam de ser “perfis”: viram quase clientes individuais, e ninguém cria 8 tarifas diferentes.
@@ -1342,9 +1342,9 @@ Quando as métricas discordam, decide o **uso**: quantos grupos a equipe consegu
 '''),
 md('''
 ## 4 · Interpretar os grupos
-🎯 **Objetivo:** transformar “grupo 0, 1, 2, 3” em perfis com nome, e conferir se a escala mudou o resultado.
+**Objetivo:** transformar “grupo 0, 1, 2, 3” em perfis com nome, e conferir se a escala mudou o resultado.
 
-🧠 **Ideia:** o algoritmo entrega **números**; o significado vem de olhar o que cada grupo tem de diferente. Para isso, os números precisam voltar à unidade de quem decide (kWh e %).
+**Ideia:** o algoritmo entrega **números**; o significado vem de olhar o que cada grupo tem de diferente. Para isso, os números precisam voltar à unidade de quem decide (kWh e %).
 
 ### 4.1 Centroides na unidade original
 `scaler.inverse_transform` desfaz a padronização: $x = z \\times \\text{desvio} + \\text{média}$.
@@ -1386,7 +1386,7 @@ nota('''
   - **3 · residencial climatizado** (59): consumo alto que **dispara no verão** (+55 %): ar-condicionado.
 '''),
 md('''
-👀 **Como ler:** o mesmo gráfico da etapa 1, agora pintado pelo grupo. O ✕ é o centroide de cada grupo, já em kWh e %.
+**Como ler:** o mesmo gráfico da etapa 1, agora pintado pelo grupo. O X é o centroide de cada grupo, já em kWh e %.
 O gráfico só mostra 2 das 4 colunas: se dois grupos parecerem encostados aqui, eles podem estar separados em `aumento_verao` ou `pct_fim_semana`.
 '''),
 code('''
@@ -1398,14 +1398,14 @@ plt.xlabel('consumo médio (kWh/mês)'); plt.ylabel('consumo à noite (%)'); plt
 '''),
 nota('''
 - Cada nuvem da etapa 1 ganhou uma cor só: o K-Means encontrou as mesmas 4 nuvens que os olhos viram, mas usando também as outras duas colunas.
-- Os ✕ ficam no meio de cada nuvem, porque são a média dela.
+- Os X ficam no meio de cada nuvem, porque são a média dela.
 '''),
 md('''
-💬 **Para pensar:** dê um nome a cada grupo. Que ação a distribuidora poderia tomar para cada um? (ex.: tarifa por horário, campanha de eficiência no verão…)
+**Para pensar:** dê um nome a cada grupo. Que ação a distribuidora poderia tomar para cada um? (ex.: tarifa por horário, campanha de eficiência no verão…)
 '''),
 md('''
 ### 4.3 E se não padronizássemos?
-🔮 **Antes de rodar:** lembre do cálculo do quadro (A, B e C). O que você espera que aconteça com os grupos?
+**Antes de rodar:** lembre do cálculo do quadro (A, B e C). O que você espera que aconteça com os grupos?
 
 Mesmo K = 4, mesmo `random_state`, mas com os dados **crus** (`df` sem a coluna `grupo`).
 `pd.crosstab` cruza os dois agrupamentos: cada célula conta quantos clientes caíram no grupo da linha (padronizado) **e** no da coluna (cru).
@@ -1425,7 +1425,7 @@ nota('''
 - Na média por grupo cru, cada grupo é uma **faixa de consumo** (152, 484, 639 e 803 kWh): o K-Means virou uma régua de kWh e ignorou os hábitos.
 '''),
 md('''
-👀 **Como ler:** os mesmos clientes, nas mesmas posições, pintados por dois agrupamentos. À esquerda, com padronização; à direita, sem.
+**Como ler:** os mesmos clientes, nas mesmas posições, pintados por dois agrupamentos. À esquerda, com padronização; à direita, sem.
 Procure as **fronteiras**: elas seguem as nuvens ou cortam o gráfico em faixas?
 (As cores de um painel não correspondem às do outro, porque os números dos grupos são etiquetas. Compare **quem ficou junto**, não a cor.)
 '''),
@@ -1458,7 +1458,7 @@ nota('''
 '''),
 md('''
 ### 5.2 PCA: as 4 colunas num gráfico só
-🧠 **Ideia:** os gráficos acima mostram só 2 das 4 colunas. A PCA procura as direções de **maior variação** nos dados padronizados
+**Ideia:** os gráficos acima mostram só 2 das 4 colunas. A PCA procura as direções de **maior variação** nos dados padronizados
 e resume cada cliente em 2 números (PC1 e PC2), cada um uma **mistura** das 4 colunas. Assim dá para desenhar tudo de uma vez.
 '''),
 code('''
@@ -1554,11 +1554,11 @@ md('''
 ### Como cada etapa está organizada
 | | |
 |---|---|
-| 🎯 **Objetivo** | o que queremos descobrir nesta etapa |
-| 🧠 **Ideia** | o conceito por trás, em poucas linhas |
-| 🔮 **Antes de rodar** | um palpite seu: o que você espera ver? |
-| 👀 **Como ler** | o que significa cada parte da saída ou do gráfico |
-| 💬 **Para pensar** | uma pergunta para conferir se a ideia ficou |
+| **Objetivo** | o que queremos descobrir nesta etapa |
+| **Ideia** | o conceito por trás, em poucas linhas |
+| **Antes de rodar** | um palpite seu: o que você espera ver? |
+| **Como ler** | o que significa cada parte da saída ou do gráfico |
+| **Para pensar** | uma pergunta para conferir se a ideia ficou |
 
 ### Os conceitos de hoje, em uma tela
 | Conceito | Em uma frase |
@@ -1601,12 +1601,12 @@ nota('''
 '''),
 md('''
 ## 1 · Logits → softmax → probabilidades
-🎯 **Objetivo:** transformar as notas em probabilidades.
+**Objetivo:** transformar as notas em probabilidades.
 
-🧠 **Ideia:** o softmax faz duas coisas: (1) passa cada logit pela **exponencial**, $e^{z}$, que deixa tudo positivo e aumenta a distância entre os maiores; (2) **divide pela soma**, para o total dar 1.
+**Ideia:** o softmax faz duas coisas: (1) passa cada logit pela **exponencial**, $e^{z}$, que deixa tudo positivo e aumenta a distância entre os maiores; (2) **divide pela soma**, para o total dar 1.
 É o mesmo softmax que fecha a CNN do módulo 05, quando ela dá a probabilidade de cada classe.
 
-🔮 **Antes de rodar:** `azul` tem logit 3,0 e `nublado` 2,4. Você acha que a probabilidade de `azul` vai ser só um pouco maior, ou bem maior?
+**Antes de rodar:** `azul` tem logit 3,0 e `nublado` 2,4. Você acha que a probabilidade de `azul` vai ser só um pouco maior, ou bem maior?
 '''),
 quadro('''
 **Softmax com só três tokens** (logits 3,0 · 2,4 · 1,6):
@@ -1647,7 +1647,7 @@ nota('''
 - A ordem é a mesma dos logits: o softmax não troca ninguém de lugar, só mede a “certeza”.
 '''),
 md('''
-👀 **Como ler:** cada barra é a chance de aquele token ser o próximo. É o gráfico de barras do slide, agora calculado por você.
+**Como ler:** cada barra é a chance de aquele token ser o próximo. É o gráfico de barras do slide, agora calculado por você.
 '''),
 code('''
 plt.barh(tokens[::-1], probs[::-1], color='tab:purple')
@@ -1655,7 +1655,7 @@ plt.xlabel('probabilidade'); plt.title(f'“{contexto} …”')
 plt.xlim(0, 1); plt.show()
 '''),
 md('''
-💬 **Para pensar:** por que não usar os logits direto, dividindo cada um pela soma (3,0 / 8,9…)? Pense num logit negativo.
+**Para pensar:** por que não usar os logits direto, dividindo cada um pela soma (3,0 / 8,9…)? Pense num logit negativo.
 '''),
 nota('''
 **Resposta esperada:** logits podem ser negativos (ou a soma pode dar zero), e aí a divisão daria “probabilidade negativa”, que não existe.
@@ -1663,14 +1663,14 @@ A exponencial garante que tudo fique positivo e ainda **premia** os maiores logi
 '''),
 md('''
 ## 2 · Temperatura
-🎯 **Objetivo:** ver como a temperatura muda a distribuição **sem mudar o modelo**.
+**Objetivo:** ver como a temperatura muda a distribuição **sem mudar o modelo**.
 
-🧠 **Ideia:** antes do softmax, dividimos todos os logits por T.
+**Ideia:** antes do softmax, dividimos todos os logits por T.
 - **T < 1** (ex.: 0,2): os logits ficam mais afastados → o favorito “engole” quase tudo. Respostas **previsíveis**.
 - **T = 1**: a distribuição original do modelo.
 - **T > 1** (ex.: 2): os logits ficam mais próximos → a probabilidade se **espalha** entre os candidatos. Respostas mais **variadas**.
 
-🔮 **Antes de rodar:** com T = 0,2, qual será a probabilidade de `azul`? E com T = 2?
+**Antes de rodar:** com T = 0,2, qual será a probabilidade de `azul`? E com T = 2?
 '''),
 code('''
 def softmax_T(z, T=1.0):
@@ -1695,14 +1695,14 @@ nota('''
 - Em todas as colunas a **ordem** é a mesma: a temperatura muda a concentração, não o ranking. E nenhum peso do modelo foi alterado.
 '''),
 md('''
-👀 **Como ler:** cada grupo de barras é um token; cada cor, uma temperatura. Compare a altura de `azul` entre as cores, e depois a de `cinza`.
+**Como ler:** cada grupo de barras é um token; cada cor, uma temperatura. Compare a altura de `azul` entre as cores, e depois a de `cinza`.
 '''),
 code('''
 tabela.plot.bar(rot=0, figsize=(9, 3.5), colormap='viridis')
 plt.ylabel('probabilidade'); plt.title('Mesmos logits, temperaturas diferentes'); plt.show()
 '''),
 md('''
-💬 **Para pensar:** temperatura baixa deixa a resposta mais **previsível**. Isso a torna mais **verdadeira**?
+**Para pensar:** temperatura baixa deixa a resposta mais **previsível**. Isso a torna mais **verdadeira**?
 '''),
 nota('''
 **Resposta esperada:** não. A temperatura só escolhe com mais ou menos ousadia **entre as opções que o modelo já pontuou**.
@@ -1711,12 +1711,12 @@ Para reduzir alucinações: dar fontes (RAG), pedir citações verificáveis, us
 '''),
 md('''
 ## 3 · Amostrar com semente fixa
-🎯 **Objetivo:** sortear tokens como um LLM faz, e entender por que a resposta muda de uma vez para outra.
+**Objetivo:** sortear tokens como um LLM faz, e entender por que a resposta muda de uma vez para outra.
 
-🧠 **Ideia:** `rng.choice(tokens, p=probs)` sorteia um token, e cada um tem a chance indicada em `probs`.
+**Ideia:** `rng.choice(tokens, p=probs)` sorteia um token, e cada um tem a chance indicada em `probs`.
 A **semente** (`seed`) fixa a sequência de sorteios: mesma semente → mesmos sorteios. É o mesmo papel do `random_state` do dia 1.
 
-👀 **Como ler:** cada linha mostra 10 sorteios do próximo token para “O céu hoje está …”, numa temperatura.
+**Como ler:** cada linha mostra 10 sorteios do próximo token para “O céu hoje está …”, numa temperatura.
 '''),
 code('''
 rng = np.random.default_rng(42)
@@ -1733,7 +1733,7 @@ nota('''
 '''),
 md('''
 ### 3.1 O sorteio respeita as probabilidades?
-🔮 **Antes de rodar:** se sortearmos **1 000** vezes com T = 1, em quantas sairá `azul`?
+**Antes de rodar:** se sortearmos **1 000** vezes com T = 1, em quantas sairá `azul`?
 '''),
 code('''
 rng = np.random.default_rng(0)
@@ -1751,11 +1751,11 @@ nota('''
 '''),
 md('''
 ### 3.2 O laço autorregressivo
-🧠 **Ideia:** um LLM repete o sorteio token por token: o token escolhido entra no contexto e muda as notas do próximo passo.
+**Ideia:** um LLM repete o sorteio token por token: o token escolhido entra no contexto e muda as notas do próximo passo.
 A tabela `proximos` faz o papel do modelo: para cada última palavra, diz os candidatos e os logits (também ilustrativos).
 Um modelo de verdade olha **o contexto inteiro** (atenção), não só a última palavra; aqui simplificamos para caber numa célula.
 
-👀 **Como ler:** cada linha é uma frase gerada a partir de “O céu hoje está”, com uma semente diferente.
+**Como ler:** cada linha é uma frase gerada a partir de “O céu hoje está”, com uma semente diferente.
 '''),
 code('''
 proximos = {
@@ -1804,7 +1804,7 @@ nota('''
 - Isso responde à pergunta do lab: a resposta varia porque **cada token é sorteado**. Com temperatura baixa ou semente fixa, a resposta fica reproduzível.
 '''),
 md('''
-💬 **Para pensar:** por que a mesma pergunta, feita duas vezes ao mesmo chatbot, pode gerar respostas diferentes? O que o serviço poderia fazer para a resposta ser sempre a mesma?
+**Para pensar:** por que a mesma pergunta, feita duas vezes ao mesmo chatbot, pode gerar respostas diferentes? O que o serviço poderia fazer para a resposta ser sempre a mesma?
 '''),
 nota('''
 **Resposta esperada:** porque a resposta é gerada por **amostragem**, token por token: cada passo é um sorteio, e um token diferente no começo muda todo o resto (o contexto muda).
@@ -1815,7 +1815,7 @@ md('''
 O **DistilGPT2** é uma versão pequena (≈ 82 milhões de parâmetros) do GPT-2, treinada em inglês. As células abaixo baixam o modelo (≈ 350 MB).
 **Se o download falhar ou demorar, pule:** nada do que veio antes depende disto.
 
-🧠 **Ideia:** é exatamente o que você fez, só que com logits **de verdade**: o modelo dá uma nota para cada um dos 50 257 tokens do vocabulário.
+**Ideia:** é exatamente o que você fez, só que com logits **de verdade**: o modelo dá uma nota para cada um dos 50 257 tokens do vocabulário.
 '''),
 code('''
 try:
@@ -1832,7 +1832,7 @@ except Exception as erro:
 '''),
 md('''
 ### Como o modelo corta o texto em tokens
-👀 **Como ler:** cada item é um token; o `Ġ` marca um espaço antes da palavra. Compare a frase em inglês com a em português:
+**Como ler:** cada item é um token; o `Ġ` marca um espaço antes da palavra. Compare a frase em inglês com a em português:
 o GPT-2 foi treinado quase só em inglês, então corta o português em **muito mais** pedaços.
 '''),
 code('''
@@ -1848,7 +1848,7 @@ nota('''
 '''),
 md('''
 ### Os logits reais do próximo token
-🔮 **Antes de rodar:** quais palavras você espera depois de “The sky today is”?
+**Antes de rodar:** quais palavras você espera depois de “The sky today is”?
 '''),
 code('''
 if TEM_GPT:
@@ -1982,9 +1982,9 @@ nota('''
 '''),
 md('''
 ## 1 · Explorar  ·  00–08 min
-🎯 **Objetivo:** conhecer alvo e features antes de escolher qualquer modelo.
+**Objetivo:** conhecer alvo e features antes de escolher qualquer modelo.
 
-🔮 **Antes de rodar:** as 3 cultivares devem ter o mesmo número de vinhos? E as 13 colunas, estão na mesma régua?
+**Antes de rodar:** as 3 cultivares devem ter o mesmo número de vinhos? E as 13 colunas, estão na mesma régua?
 '''),
 code('''
 # TODO: quantos vinhos de cada cultivar?
@@ -2004,7 +2004,7 @@ nota('''
 - Para a árvore e a floresta a escala não importa: elas fazem perguntas do tipo “prolina ≤ 755?”, uma coluna de cada vez.
 '''),
 md('''
-👀 **Como ler:** cada ponto é um vinho, pintado pela cultivar real. Se as cores formam regiões separadas, essas duas medidas já ajudam a distinguir as cultivares.
+**Como ler:** cada ponto é um vinho, pintado pela cultivar real. Se as cores formam regiões separadas, essas duas medidas já ajudam a distinguir as cultivares.
 Troque as colunas para procurar um par melhor (os nomes estão em `X.columns`).
 '''),
 code('''
@@ -2023,9 +2023,9 @@ nota('''
 '''),
 md('''
 ## 2 · Separar e montar dois pipelines  ·  08–18 min
-🎯 **Objetivo:** guardar um teste que o modelo **nunca** viu e montar dois candidatos em que o pré-processamento faz parte do modelo.
+**Objetivo:** guardar um teste que o modelo **nunca** viu e montar dois candidatos em que o pré-processamento faz parte do modelo.
 
-🧠 **Ideia:** dentro de um `Pipeline`, o `StandardScaler` aprende a média e o desvio **só com os dados do `fit`**.
+**Ideia:** dentro de um `Pipeline`, o `StandardScaler` aprende a média e o desvio **só com os dados do `fit`**.
 Na validação cruzada, isso significa: em cada fold, só com a parte de treino daquele fold. É assim que o pipeline impede o vazamento.
 '''),
 code('''
@@ -2041,7 +2041,7 @@ nota('''
 quadro('''
 **Onde mora o vazamento:**
 
-| ❌ Errado | ✅ Certo |
+| Errado | Certo |
 |---|---|
 | `X_pad = StandardScaler().fit_transform(X)` e depois `train_test_split(X_pad, …)` | `train_test_split(X, …)` e o `StandardScaler` dentro do `Pipeline` |
 | o scaler viu a média e o desvio dos 45 vinhos do teste | o scaler só vê o treino (e, na validação cruzada, só o treino de cada fold) |
@@ -2064,11 +2064,11 @@ pipes
 '''),
 md('''
 ## 3 · Comparar com validação cruzada  ·  18–30 min
-🎯 **Objetivo:** escolher o modelo **sem tocar no teste**.
+**Objetivo:** escolher o modelo **sem tocar no teste**.
 
-🧠 **Ideia:** a validação cruzada divide o **treino** em 5 partes, treina em 4 e mede na 5ª, cinco vezes. A média diz quão bem o modelo generaliza; o desvio, quão estável ele é.
+**Ideia:** a validação cruzada divide o **treino** em 5 partes, treina em 4 e mede na 5ª, cinco vezes. A média diz quão bem o modelo generaliza; o desvio, quão estável ele é.
 
-🔮 **Antes de rodar:** quem vai melhor, KNN ou floresta? E um KNN **sem** padronização?
+**Antes de rodar:** quem vai melhor, KNN ou floresta? E um KNN **sem** padronização?
 '''),
 code('''
 candidatos = dict(pipes)
@@ -2114,7 +2114,7 @@ nota('''
 - Com K = 15, o KNN empata com a floresta (0,977 × 0,970). Qualquer um dos dois é uma escolha defensável; o que **não** vale é decidir olhando o teste.
 '''),
 md('''
-💬 **Decisão do grupo:** qual modelo vocês escolhem, e por quê? Escrevam **antes** de rodar a etapa 4.
+**Decisão do grupo:** qual modelo vocês escolhem, e por quê? Escrevam **antes** de rodar a etapa 4.
 
 *Nossa escolha:* …
 '''),
@@ -2124,9 +2124,9 @@ O KNN com K = 15 (0,977) é igualmente válido. Vale elogiar o grupo que justifi
 '''),
 md('''
 ## 4 · Avaliar no teste e preparar a apresentação  ·  30–40 min
-🎯 **Objetivo:** medir o escolhido em dados novos, **uma única vez**.
+**Objetivo:** medir o escolhido em dados novos, **uma única vez**.
 
-👀 **Como ler a matriz de confusão:** linhas = cultivar real, colunas = cultivar prevista. A diagonal são os acertos; fora dela, cada número é um tipo de erro.
+**Como ler a matriz de confusão:** linhas = cultivar real, colunas = cultivar prevista. A diagonal são os acertos; fora dela, cada número é um tipo de erro.
 '''),
 code('''
 # TODO: o modelo escolhido pelo grupo (ex.: pipes['Random Forest']), treinado no treino inteiro
@@ -2147,7 +2147,7 @@ md('''
 ### 4.1 Um erro interessante
 Se o modelo errou, olhe **qual** vinho e com quanta certeza. Se não errou nada, olhe os vinhos em que ele teve **menos certeza**: são os candidatos ao próximo erro.
 
-👀 **Como ler:** `certeza` é a maior probabilidade que o modelo deu; as colunas de cada cultivar mostram como ele dividiu a aposta.
+**Como ler:** `certeza` é a maior probabilidade que o modelo deu; as colunas de cada cultivar mostram como ele dividiu a aposta.
 '''),
 code('''
 proba = escolhido.predict_proba(X_te)
