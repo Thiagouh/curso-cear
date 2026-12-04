@@ -15,7 +15,7 @@
 <body>
 <div id="stage">
 <!-- D2COVER -->
-<section class="s" data-b="0" data-notes="CAPA · DIA 2 (2 min). Boas-vindas ao segundo dia. Ontem a máquina aprendeu com respostas (rótulos). Hoje: aprender sem rótulos, enxergar imagens e chegar aos LLMs — e ver como tudo de ontem reaparece dentro deles.">
+<section class="s" data-b="0" data-notes="CAPA · DIA 2 (2 min). Boas-vindas ao segundo dia. Na semana passada, a máquina aprendeu com respostas (rótulos). Hoje: aprender sem rótulos, enxergar imagens e chegar aos LLMs — e ver como tudo da semana passada reaparece dentro deles.">
   <div style="position:absolute;left:96px;top:150px;width:860px">
     <div class="lbl vi" style="letter-spacing:.3em">Machine Learning na Prática · Dia 2 de 2</div>
     <h1 style="font-size:96px;line-height:1.02;margin:26px 0 30px">Dos grupos às imagens e à linguagem</h1>
@@ -27,8 +27,8 @@
 </section>
 
 <!-- RECAP -->
-<section class="s" data-b="1" data-notes="ONTEM (5 min). Relembre o fluxo do dia 1 e faça as três perguntas, uma de cada vez, antes de revelar a resposta (avance). Respostas: (1) para não vazar informação do teste para o treino; (2) não — olhe o recall da classe que importa; (3) fica sensível a ruído: overfitting.">
-  <h2>Ontem, em uma linha</h2>
+<section class="s" data-b="1" data-notes="SEMANA PASSADA (5 min). Relembre o fluxo do dia 1 e faça as três perguntas, uma de cada vez, antes de revelar a resposta (avance). Respostas: (1) para não vazar informação do teste para o treino; (2) não — olhe o recall da classe que importa; (3) fica sensível a ruído: overfitting.">
+  <h2>A semana passada, em uma linha</h2>
   <div id="recapChain" class="row" style="justify-content:space-between;margin:10px 0 50px"></div>
   <div class="grid3">
     <div class="card" style="border-top:4px solid var(--cy)"><div class="lbl cy" style="font-size:14px">Pergunta 1</div><b style="font-size:25px;display:block;margin:12px 0 16px">Por que o scaler é ajustado só no treino?</b><div class="f mu" data-f="1" style="font-size:21px">Para não vazar a média e o desvio do teste.</div></div>
@@ -45,7 +45,7 @@
 </section>
 
 <!-- M04 -->
-<section class="s sec" data-b="5" data-q="Dá para encontrar grupos sem ninguém dizer quais são?" data-items="K-Means passo a passo;Cotovelo e silhouette;Quando o K-Means falha;DBSCAN e hierárquico;PCA: reduzir dimensões;lab:Lab 03" data-notes="CAPA DO MÓDULO 04 (1 min). Mudamos de tipo de aprendizado: agora não há rótulos. O K-Means descobre grupos pela distância — a mesma ideia de distância do KNN de ontem."></section>
+<section class="s sec" data-b="5" data-q="Dá para encontrar grupos sem ninguém dizer quais são?" data-items="K-Means passo a passo;Cotovelo e silhouette;Quando o K-Means falha;DBSCAN e hierárquico;PCA: reduzir dimensões;lab:Lab 03" data-notes="CAPA DO MÓDULO 04 (1 min). Mudamos de tipo de aprendizado: agora não há rótulos. O K-Means descobre grupos pela distância — a mesma ideia de distância do KNN da semana passada."></section>
 
 <!-- 20 -->
 <section class="s" data-b="5" data-id="km" data-notes="SLIDE 20 (5 min). Use “Passo” para alternar: (1) cada ponto vai ao centroide mais próximo, (2) cada centroide vira a média do seu grupo. Repita até estabilizar. Sorteie de novo para mostrar que a inicialização importa. O cluster não recebe significado automaticamente: a interpretação vem depois.">
@@ -56,7 +56,7 @@
       <div class="card col" style="gap:12px">
         <div class="row" style="gap:10px;flex-wrap:wrap"><button class="b" id="kmInit">Sortear centroides</button><button class="b" id="kmStep">Passo ▸</button><button class="b" id="kmRun">▶ Rodar</button></div>
         <div class="row" style="gap:10px;align-items:center;font-size:19px">K = <button class="b" data-k="2">2</button><button class="b on" data-k="3">3</button><button class="b" data-k="4">4</button><button class="b" data-k="5">5</button></div></div>
-      <div class="card"><div class="lbl mu" style="font-size:14px">Agora</div><div id="kmPhase" style="font-size:28px;font-weight:700;margin-top:8px;min-height:80px"></div><div class="mono mu" id="kmIt" style="font-size:19px"></div></div>
+      <div class="card"><div class="lbl mu" style="font-size:14px">Agora</div><div id="kmPhase" style="font-size:28px;font-weight:700;margin-top:8px;min-height:80px"></div><div class="mono mu" id="kmIt" style="font-size:19px"></div><div id="kmWhy" style="font-size:18px;line-height:1.45;margin-top:12px;color:var(--tx)"></div></div>
       <div class="col" style="gap:6px;font-size:21px"><div><b class="gr">1</b> escolher K e sortear centroides</div><div><b class="gr">2</b> cada ponto vai ao centroide mais próximo</div><div><b class="gr">3</b> centroide vira a média do grupo</div><div><b class="gr">4</b> repetir até estabilizar</div></div>
       <div class="note">O significado de cada grupo é interpretação humana</div>
     </div>
@@ -67,8 +67,8 @@
 <section class="s" data-b="5" data-id="elbow" data-notes="SLIDE 21 (5 min). Calculado ao vivo nos mesmos dados do slide anterior. A inércia sempre cai quando K cresce (com K = n ela é zero), então o cotovelo é uma heurística, não uma prova. Silhouette (−1 a 1) compara coesão e separação. Escala, formato e densidade dos grupos influenciam os dois.">
   <h2>Quantos grupos realmente existem?</h2>
   <div class="row" style="gap:32px">
-    <div class="card" style="flex:1"><div class="lbl gr">Inércia × K</div><svg id="elbowSvg" viewBox="0 0 620 420" style="width:100%;height:420px;margin-top:10px"></svg><div class="note" style="font-size:19px">Cotovelo: heurística, não prova</div></div>
-    <div class="card f" data-f="1" style="flex:1"><div class="lbl cy">Silhouette × K</div><svg id="silSvg" viewBox="0 0 620 420" style="width:100%;height:420px;margin-top:10px"></svg><div class="note" style="font-size:19px">Mais alto = grupos coesos e separados</div></div>
+    <div class="card" style="flex:1"><div class="lbl gr">Inércia × K</div><svg id="elbowSvg" viewBox="0 0 620 420" style="width:100%;height:340px;margin-top:10px"></svg><div id="elbowTxt" style="font-size:18px;line-height:1.45;margin-top:12px;color:var(--tx)"></div></div>
+    <div class="card f" data-f="1" style="flex:1"><div class="lbl cy">Silhouette × K</div><svg id="silSvg" viewBox="0 0 620 420" style="width:100%;height:340px;margin-top:10px"></svg><div id="silTxt" style="font-size:18px;line-height:1.45;margin-top:12px;color:var(--tx)"></div></div>
   </div>
 </section>
 
@@ -77,9 +77,10 @@
   <h2>Quando o K-Means falha</h2>
   <div class="row" id="kfSet" style="gap:10px;margin-bottom:18px"><button class="b on" data-d="blobs">Bolhas</button><button class="b" data-d="moons">Luas</button><button class="b" data-d="rings">Anéis</button><button class="b" data-d="dens">Densidades diferentes</button></div>
   <div class="row" style="gap:28px">
-    <div class="card" style="flex:1;padding:18px 22px"><div class="lbl gr" style="font-size:14px">K-Means · K = <span id="kfK"></span></div><svg id="kfKm" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
-    <div class="card" style="flex:1;padding:18px 22px"><div class="lbl cy" style="font-size:14px">DBSCAN · por densidade</div><svg id="kfDb" viewBox="0 0 640 440" style="width:100%;height:440px"></svg></div>
+    <div class="card" style="flex:1;padding:18px 22px"><div class="lbl gr" style="font-size:14px">K-Means · K = <span id="kfK"></span></div><svg id="kfKm" viewBox="0 0 640 440" style="width:100%;height:360px"></svg></div>
+    <div class="card" style="flex:1;padding:18px 22px"><div class="lbl cy" style="font-size:14px">DBSCAN · por densidade</div><svg id="kfDb" viewBox="0 0 640 440" style="width:100%;height:360px"></svg></div>
   </div>
+  <div class="card" id="kfWhy" style="margin-top:18px;padding:16px 24px;font-size:19px;line-height:1.45"></div>
 </section>
 
 <!-- DENDRO -->
@@ -88,7 +89,7 @@
   <div class="row" style="gap:36px">
     <svg id="dgPts" viewBox="0 0 540 520" style="width:540px;height:520px"></svg>
     <div class="col" style="flex:1;gap:14px"><svg id="dgTree" viewBox="0 0 830 440" style="width:100%;height:440px"></svg>
-      <div class="row" style="gap:16px;align-items:center"><span class="lbl mu" style="font-size:14px">Altura do corte</span><input id="dgCut" type="range" min="0.02" max="1" step="0.01" value="0.45" style="width:360px"><span class="big gr" id="dgK" style="font-size:34px"></span></div></div>
+      <div class="row" style="gap:16px;align-items:center"><span class="lbl mu" style="font-size:14px">Altura do corte</span><input id="dgCut" type="range" min="0.02" max="1" step="0.01" value="0.45" style="width:360px"><span class="big gr" id="dgK" style="font-size:34px"></span></div><div id="dgWhy" style="font-size:18px;line-height:1.45;margin-top:12px;color:var(--tx)"></div></div>
   </div>
 </section>
 
@@ -100,9 +101,30 @@
     <div class="col" style="flex:1;gap:18px">
       <div class="card"><div class="lbl mu" style="font-size:14px">Ângulo do eixo</div><div class="row" style="align-items:center;gap:16px;margin-top:10px"><input id="pcaA" type="range" min="0" max="179" step="1" value="120" style="width:300px"><span class="mono big" id="pcaAv" style="font-size:30px"></span></div><button class="b" id="pcaGo" style="margin-top:14px">Encontrar PC1</button></div>
       <div class="card"><div class="lbl mu" style="font-size:14px">Variância preservada</div><div class="big gr" id="pcaV" style="font-size:72px;margin-top:6px"></div><div style="height:18px;border-radius:9px;background:var(--ln);margin-top:12px"><div id="pcaBar" style="height:100%;border-radius:9px;background:var(--gr);width:0"></div></div></div>
+      <div class="card" id="pcaWhy" style="font-size:18px;line-height:1.45;padding:18px 22px"></div>
       <div class="col" style="gap:8px;font-size:21px"><div><b class="gr">PC1</b> <span class="mu">direção de maior variância</span></div><div><b class="gr">PC2</b> <span class="mu">a próxima, perpendicular à PC1</span></div><div><b class="gr">Uso</b> <span class="mu">visualizar, comprimir, acelerar modelos</span></div></div>
     </div>
   </div>
+</section>
+
+<!-- CMD KDADOS -->
+<section class="s" data-b="5" data-cmd="kdados" data-notes="NO NOTEBOOK · DADOS E ESCALA (4 min). Comece pelo que falta: sem rótulo, não há train_test_split nem acurácia. head: 4 hábitos de consumo, nenhum alvo. describe: aponte a linha std (consumo 237 kWh × fim de semana 9,7 pontos) e pergunte qual coluna mandaria numa distância. StandardScaler: alterne antes, depois e média e desvio; o cliente 1 (85 % à noite) vira +1,44. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
+  <h2>Os dados do Lab 03 e a régua comum</h2>
+</section>
+
+<!-- CMD KFIT -->
+<section class="s" data-b="5" data-cmd="kfit" data-notes="NO NOTEBOOK · K-MEANS (7 min). kmeans_passo_a_passo: com a semente 1, avance as rodadas e leia a inércia caindo (314 → 128 → 58 → 51); depois troque para a semente 7 e mostre o mínimo local (144). n_clusters: mova o K de 2 a 8 e leia os tamanhos; o K-Means sempre devolve K grupos, mesmo sem estrutura. fit_predict: os números são etiquetas, não ordem. cluster_centers_: leia só o que foge de 0 (grupo 2: consumo +1,23, noite −1,37, fim de semana −1,47). inertia_ e n_init: com uma tentativa só e random_state=0, o algoritmo trava em 260,7 (mínimo local); com n_init=10 fica a melhor, 149,9. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
+  <h2>K-Means por dentro e por fora</h2>
+</section>
+
+<!-- CMD KESC -->
+<section class="s" data-b="5" data-cmd="kesc" data-notes="NO NOTEBOOK · QUANTOS GRUPOS? (6 min). A tabela é o cotovelo e a silhouette em números, os mesmos do slide de cotovelo, agora com os dados do lab; plt.subplots desenha a mesma tabela: peça à turma para apontar a dobra e o pico antes de você. Mova o destaque: até K = 4 a inércia cai pela metade a cada grupo; depois, 9 %. Silhouette máxima em 4 (0,616). Na calculadora de silhouette, faça a = b para mostrar a fronteira (s = 0). DBSCAN (extra): eps 0,3 deixa 180 clientes como ruído; 0,8 acha os 4 grupos sem ninguém dizer K; 1,0 funde tudo em 2. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
+  <h2>Quantos grupos existem?</h2>
+</section>
+
+<!-- CMD KPERF -->
+<section class="s" data-b="5" data-cmd="kperf" data-notes="NO NOTEBOOK · INTERPRETAR (6 min). inverse_transform: alterne padronizado e kWh e %; ninguém decide tarifa com desvios. groupby: os mesmos números (o centroide é a média do grupo); ligue com nome e peça à turma uma ação para cada perfil. plt.scatter: os grupos sobre as nuvens que a turma viu na etapa 1; em padronizado × cru, aponte as faixas verticais do lado cru. crosstab: padronizado × cru mostra básico e solar fundidos e o comércio cortado em três; perfil real × grupo mostra 298 de 300. PCA (extra): 57 % + 29 % da variação em 2 números. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
+  <h2>Dar nome aos grupos</h2>
 </section>
 
 <!-- 22 LAB03 -->
@@ -112,7 +134,7 @@
 <section class="s" data-b="5" data-pause="10" data-next="A seguir: visão computacional" data-nochrome="1" data-notes="PAUSA (10 min). Clique em Iniciar."></section>
 
 <!-- M05 -->
-<section class="s sec" data-b="6" data-q="Como uma máquina enxerga?" data-items="Do neurônio à rede;Imagem = tabela de números;Convolução e CNNs;Data augmentation;Transfer learning;Tarefas de visão" data-notes="CAPA DO MÓDULO 05 (1 min). Para enxergar, precisamos de redes neurais. Começamos pelo neurônio (a nossa reta de ontem com uma ativação) e chegamos às redes convolucionais e ao transfer learning."></section>
+<section class="s sec" data-b="6" data-q="Como uma máquina enxerga?" data-items="Do neurônio à rede;Imagem = tabela de números;Convolução e CNNs;Data augmentation;Transfer learning;Tarefas de visão" data-notes="CAPA DO MÓDULO 05 (1 min). Para enxergar, precisamos de redes neurais. Começamos pelo neurônio (a nossa reta da semana passada com uma ativação) e chegamos às redes convolucionais e ao transfer learning."></section>
 
 <!-- 23 -->
 <section class="s" data-b="6" data-id="neuron" data-notes="SLIDE 23 (5 min). Base para visão e linguagem. Avance: a reta vira um neurônio (várias entradas, soma ponderada, ativação). Depois troque a ativação no gráfico da direita: é a MESMA rede de 12 neurônios com pesos fixos. Com ativação linear, ela inteira vira uma reta; com ReLU ou sigmoide, curvas. É a não linearidade que dá poder às camadas. Evite dizer que redes são “apenas regressões agrupadas”.">
@@ -354,16 +376,42 @@
 <section class="s lab" data-b="7" data-lab="05|Brinque com o próximo token|05_llms.ipynb|10|vi" data-steps="passo 1|Logits → softmax → probabilidades;passo 2|Mudar a temperatura e comparar as distribuições;passo 3|Amostrar tokens com semente fixa;extra|DistilGPT2 real: opcional, não depende do download" data-q="Por que a mesma pergunta pode gerar respostas diferentes?" data-notes="SLIDE 30 — LAB 05 (10 min). Abra 05_llms.ipynb. Logits, softmax e temperatura funcionam localmente. O DistilGPT2 é opcional e não deve comprometer a aula se o download falhar."></section>
 
 <!-- M07 -->
-<section class="s sec" data-b="8" data-q="Agora é com vocês." data-items="Explorar o Wine Dataset;Pipelines sem vazamento;Comparar com validação cruzada;Avaliar no teste e justificar;Apresentar para a turma;lab:Desafio 04" data-notes="CAPA DO DESAFIO (1 min). Hora de juntar tudo dos dois dias: dados, pipeline, comparação de modelos, avaliação honesta no teste — e explicar a escolha para a turma."></section>
+<section class="s sec" data-b="8" data-q="Agora é com vocês." data-items="Explorar o Wine Dataset;Pipelines sem vazamento;Comparar com validação cruzada;Avaliar no teste uma única vez;Interpretar o que o modelo aprendeu;lab:Desafio 04" data-notes="CAPA DO DESAFIO (1 min). Hora de juntar tudo dos dois dias: dados, pipeline, comparação de modelos, avaliação honesta no teste e a interpretação do que o modelo aprendeu."></section>
+
+<!-- O DESAFIO -->
+<section class="s" data-b="8" data-notes="O DESAFIO (5 min). Apresente o problema antes de abrir o notebook. São 178 vinhos da mesma região da Itália, com 13 medidas de laboratório cada, feitos com 3 cultivares (variedades de uva). A tarefa é prever a cultivar de um vinho novo só pela química: classificação com 3 classes, como o Iris do Lab 02. Avance pelos três blocos: construir (dois pipelines comparados pela validação cruzada no treino), avaliar (o escolhido no teste, uma única vez) e interpretar (que medidas separam as cultivares e onde o modelo erra ou hesita). Não há apresentação: a entrega é o notebook preenchido, com as respostas escritas da etapa 4. Feche com as três regras: são elas que você vai cobrar durante o desafio.">
+  <h2>O desafio: de que uva é este vinho?</h2>
+  <div class="row" style="gap:22px;align-items:stretch">
+    <div class="card" style="flex:1.15;border-left:6px solid var(--ye)">
+      <div class="lbl ye" style="font-size:14px">O problema</div>
+      <div style="font-size:26px;margin-top:12px;line-height:1.45">Um laboratório analisou <b class="ye">178 vinhos</b> da mesma região da Itália. Cada um tem <b class="ye">13 medidas químicas</b> e vem de uma de <b class="ye">3 cultivares</b> (variedades de uva).</div>
+      <div style="font-size:26px;margin-top:18px;line-height:1.45"><b>Missão:</b> prever a cultivar de um vinho novo só pela química.</div>
+      <div class="mu" style="font-size:19px;margin-top:18px">classificação com 3 classes, como o Iris do Lab 02 · Wine Dataset do scikit-learn</div>
+    </div>
+    <div class="card mono" style="flex:1;font-size:17px;line-height:1.7">
+      <div class="lbl mu" style="font-size:13px;font-family:Inter">3 dos 178 vinhos</div>
+      <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1.1fr;gap:4px 12px;margin-top:10px">
+        <b class="mu">álcool</b><b class="mu">flavon.</b><b class="mu">cor</b><b class="mu">prolina</b><b class="ye">cultivar</b>
+        <span>14,2</span><span>3,06</span><span>5,6</span><span>1065</span><b class="ye">0</b>
+        <span>12,3</span><span>2,03</span><span>3,4</span><span>510</span><b class="ye">1</b>
+        <span>13,3</span><span>0,76</span><span>8,4</span><span>650</span><b class="ye">2</b>
+      </div>
+      <div class="mu" style="font-size:16px;margin-top:12px;font-family:Inter">+ 9 colunas · escalas bem diferentes (a prolina passa de 1 000)</div>
+    </div>
+  </div>
+  <div class="row" style="gap:22px;align-items:stretch;margin-top:22px">
+    <div class="card f" data-f="1" style="flex:1;border-top:4px solid var(--ye)"><div class="mono big ye" style="font-size:40px">1</div><b style="font-size:26px;display:block;margin:8px 0 6px">Construir</b><div class="mu" style="font-size:19px">dois pipelines; comparar pela validação cruzada no treino e escolher um</div></div>
+    <div class="card f" data-f="2" style="flex:1;border-top:4px solid var(--ye)"><div class="mono big ye" style="font-size:40px">2</div><b style="font-size:26px;display:block;margin:8px 0 6px">Avaliar</b><div class="mu" style="font-size:19px">o escolhido no teste, uma única vez: acurácia e matriz de confusão</div></div>
+    <div class="card f" data-f="3" style="flex:1;border-top:4px solid var(--ye)"><div class="mono big ye" style="font-size:40px">3</div><b style="font-size:26px;display:block;margin:8px 0 6px">Interpretar</b><div class="mu" style="font-size:19px">que medidas separam as cultivares? onde o modelo erra ou hesita, e por quê?</div></div>
+  </div>
+  <div class="f mu" data-f="4" style="margin-top:22px;font-size:21px"><b class="ye">Regras:</b> pré-processamento dentro do pipeline · teste só no fim · toda escolha justificada pela validação cruzada · a entrega é o notebook com as respostas escritas</div>
+</section>
 
 <!-- 31 -->
-<section class="s lab" data-b="8" data-lab="04|Sua missão: construir um modelo|04_desafio_final.ipynb|40|ye" data-steps="00–08|Explorar features, target e classes (Wine Dataset);08–18|Separar treino/teste e montar dois pipelines sem vazamento;18–30|Comparar os modelos com validação cruzada no treino;30–40|Avaliar o escolhido no teste e preparar 2 minutos de apresentação" data-q="O pré-processamento está no pipeline? O teste foi usado para escolher hiperparâmetros?" data-notes="SLIDE 31 — DESAFIO FINAL (40 min). Abra 04_desafio_final.ipynb (Wine Dataset). NÃO revele o gabarito. Dicas pontuais: “O pré-processamento está dentro do pipeline?”, “O teste foi usado para escolher hiperparâmetros?”. Se houver atraso, não sacrifique este desafio."></section>
-
-<!-- TIMER -->
-<section class="s" data-b="8" data-pause="2" data-label="Apresentação" data-next="modelo escolhido · métrica no teste · um erro interessante · próximo passo" data-nochrome="1" data-notes="APRESENTAÇÃO DOS GRUPOS (12 min). Cada grupo tem 2 minutos: qual modelo escolheu, a métrica no teste, um erro interessante do modelo e o que faria com mais tempo. Reinicie o cronômetro para cada grupo."></section>
+<section class="s lab" data-b="8" data-lab="04|Sua missão: construir um modelo|04_desafio_final.ipynb|45|ye" data-steps="00–08|Explorar features, target e classes (Wine Dataset);08–18|Separar treino/teste e montar dois pipelines sem vazamento;18–30|Comparar os modelos com validação cruzada no treino;30–45|Avaliar o escolhido no teste e interpretar o que ele aprendeu e onde erra" data-q="O pré-processamento está no pipeline? O teste foi usado para escolher hiperparâmetros?" data-notes="SLIDE 31 — DESAFIO FINAL (45 min). Abra 04_desafio_final.ipynb (Wine Dataset). NÃO revele o gabarito. A entrega é o notebook preenchido, com as respostas escritas da etapa 4 (interpretação), sem apresentação. Dicas pontuais: “O pré-processamento está dentro do pipeline?”, “O teste foi usado para escolher hiperparâmetros?”. Se houver atraso, não sacrifique este desafio."></section>
 
 <!-- 32 -->
-<section class="s" data-b="8" data-notes="SLIDE 32 (10 min). Discuta: (1) Que padrão seu modelo aprendeu? (2) Onde errou e por quê? (3) O que essa lógica tem em comum com os LLMs? Reforce: dados → previsão → erro → ajuste → avaliação → generalização. Convide a turma a continuar experimentando os notebooks.">
+<section class="s" data-b="8" data-notes="SLIDE 32 (12 min). Peça a alguns grupos que leiam a interpretação escrita no notebook (sem apresentação formal) e discuta: (1) Que padrão seu modelo aprendeu? (2) Onde errou e por quê? (3) O que essa lógica tem em comum com os LLMs? Reforce: dados → previsão → erro → ajuste → avaliação → generalização. Convide a turma a continuar experimentando os notebooks.">
   <h1 style="font-size:76px;line-height:1.08;margin-top:40px"><span class="mu">Não é magia.</span><br>É aprendizagem medida</h1>
   <div id="chain" class="row" style="gap:0;margin-top:70px;justify-content:space-between"></div>
   <div class="grid3 f" data-f="7" style="margin-top:60px">
@@ -387,6 +435,7 @@
 <div id="help">← → navegar · M mapa · N notas · F tela cheia</div>
 <div id="nav"><a id="bHome" href="index.html" aria-label="Início">⌂</a><button id="bPrev" aria-label="Anterior">←</button><button id="bMap">Mapa</button><button id="bNotes">Notas</button><button id="bFull">Tela cheia</button><button id="bNext" aria-label="Próximo">→</button></div>
 <script>window.DECK={day:2}</script>
+<script src="assets/comandos.js"></script>
 <script src="assets/deck.js"></script>
 </body>
 </html>
