@@ -5,7 +5,6 @@ Fundamentos e aprendizado supervisionado
 
 ANTES DE COMEÇAR
   - Abrir dia1.html no navegador (F = tela cheia, N = notas, M = mapa de slides).
-  - Deixar no Colab: 00_dados_e_datasets, 01_regressao_linear e 02_classificacao.
   - Testar projetor e os slides interativos (sliders e botões) antes de começar.
 
 
@@ -17,7 +16,7 @@ INTRODUÇÃO
      Fala: “Quando alguém usa uma IA para escrever um texto ou reconhecer uma imagem, vê só
      o resultado. Mas como a máquina chegou até ali?” Explique o formato: dois dias de 4
      horas. Hoje: dados, regressão e classificação. Amanhã: agrupamento, visão computacional
-     e LLMs. Avise que a turma vai programar no Colab.
+     e LLMs. As demonstrações acontecem diretamente nos slides.
 
 [02] Quem vai conduzir o curso
      Fala: Cada um se apresenta em uma frase: nome, curso e o que pesquisa na Unidade
@@ -30,8 +29,7 @@ INTRODUÇÃO
      parâmetros, perda, avaliação e inferência.
 
 [04] O caminho de hoje
-     Fala: Mostre o roteiro do dia: três módulos, cada um abre com uma capa própria e
-     termina num notebook. A cor e a barrinha no canto superior esquerdo indicam sempre o
+     Fala: Mostre o roteiro do dia: três módulos, cada um abre com uma capa própria e inclui demonstrações interativas. A cor e a barrinha no canto superior esquerdo indicam sempre o
      módulo atual. Clique num módulo para pular direto para ele. A tecla M abre o mapa com
      todos os slides.
 
@@ -41,7 +39,7 @@ INTRODUÇÃO
      algoritmo aprende os parâmetros. Treinamento = aprender com exemplos; inferência =
      prever em dados novos.
 
-[06] Onde um LLM se encaixa na IA?
+[06] IA, ML e Deep Learning: onde fica cada um?
      Fala: IA é o campo amplo; ML é uma abordagem dentro dele; Deep Learning usa redes
      neurais profundas; LLMs atuais são Deep Learning aplicado à linguagem. IA generativa
      não é sinônimo de LLM: há modelos de imagem, áudio e vídeo.
@@ -63,7 +61,6 @@ MÓDULO 01 · DADOS & DATASETS
        3. Olhar antes de modelar
        4. Categorias viram números
        5. Treino × teste sem vazamento
-       6. Lab 00
      Pergunta-guia: O que um modelo realmente recebe para aprender?
      Fala: Agora começamos a falar de dados. Todo modelo, da regressão ao LLM, depende de
      como os dados são coletados, limpos e divididos. Neste módulo ainda não há modelo: só
@@ -90,7 +87,7 @@ MÓDULO 01 · DADOS & DATASETS
      valores diferentes para o computador. Último passo: a tabela limpa. Registre cada
      decisão de limpeza.
 
-[12] Encontrar os problemas com pandas  [no notebook]
+[12] Encontrar os problemas com pandas  [demonstração]
      Comandos:
        1. import pandas as pd — a primeira célula
        2. pd.read_csv() · head() — ler e espiar a tabela
@@ -102,17 +99,17 @@ MÓDULO 01 · DADOS & DATASETS
      learn. Depois, os mesmos 8 alunos do slide anterior, agora como o pandas mostra:
      head(n) muda o n ao vivo; info() denuncia os faltantes pelo Non-Null; describe() mostra
      o máximo de 80 h; isna() e depois .sum() mostra o encadeamento; value_counts revela 4
-     grafias de manhã. As dicas trazem os números reais do notebook. Use → para passar de
+     grafias de manhã. As dicas trazem os números reais do exemplo. Use → para passar de
      comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no
      código.
 
-[13] Limpar com pandas, passo a passo  [no notebook]
+[13] Limpar com pandas, passo a passo  [demonstração]
      Comandos:
        1. df.drop_duplicates() — remover linhas repetidas
        2. .str.strip().str.lower() — padronizar texto
        3. df.loc[cond, col] = np.nan — apagar valores impossíveis
        4. df.dropna(subset=[…]) — tirar quem não tem alvo
-     Fala: As operações são cumulativas, na ordem do Lab 00. Destaque: (1) sem “df = …” o
+     Fala: As operações são cumulativas, na ordem do exemplo de dados. Destaque: (1) sem “df = …” o
      resultado não fica salvo, e o índice não é renumerado; (2) monte a cadeia
      .str.strip().str.lower() botão por botão; (3) no df.loc, arraste o limite para 6 e
      mostre que horas normais viram NaN; (4) no dropna, compare com e sem subset. Use → para
@@ -123,16 +120,16 @@ MÓDULO 01 · DADOS & DATASETS
      Fala: Antes de modelar, olhe os dados. O histograma mostra as horas de estudo de 200
      alunos (sintéticos); o boxplot resume quartis e marca pontos extremos. Clique em
      “Adicionar outliers”: a média se desloca, a mediana quase não muda — por isso a mediana
-     é boa para preencher faltantes (é o que o Lab 01 vai fazer). À direita, horas × nota: a
+     é boa para preencher faltantes (é o que o exemplo de regressão vai fazer). À direita, horas × nota: a
      correlação r mede relação linear (de −1 a 1). Correlação não é causalidade.
 
-[15] Olhar no código  [no notebook]
+[15] Olhar no código  [demonstração]
      Comandos:
        1. df.hist(bins=…) — histogramas
        2. plt.scatter(x, y, alpha=…) — dispersão
        3. sns.heatmap(df.corr(…)) — mapa de correlação
      Fala: Três comandos, um gráfico cada: bins do histograma ao vivo; alpha do scatter; a
-     matriz de correlação real do Lab 00 (horas × nota = 0,62; faltas = −0,31). Use → para
+     matriz de correlação real do exemplo de dados (horas × nota = 0,62; faltas = −0,31). Use → para
      passar de comando em comando (ou clique na lista); os controles mudam o parâmetro
      destacado no código.
 
@@ -147,44 +144,32 @@ MÓDULO 01 · DADOS & DATASETS
      Fala: Dois jeitos de “colar” na prova. (1) Usar o teste para preparar os dados: se a
      mediana, a média ou qualquer outra conta usa treino e teste juntos, o teste já
      influenciou o modelo antes da prova. Certo: separar primeiro, aprender o preparo só com
-     o treino e só aplicá-lo no teste. No Lab 01, o Pipeline do scikit-learn garante essa
+     o treino e só aplicá-lo no teste. No exemplo de regressão, o Pipeline do scikit-learn garante essa
      ordem sozinho. (2) Uma feature que só existe depois da resposta: a coluna situacao
      (aprovado/reprovado) é calculada a partir da nota. “O teste é uma prova inédita, não
      uma cola para o estudo.”
 
-[18] Separar features, alvo, treino e teste  [no notebook]
+[18] Separar features, alvo, treino e teste  [demonstração]
      Comandos:
        1. df.drop(columns=[…]) — features × alvo
        2. pd.get_dummies(X, columns=[…]) — categorias viram 0/1
        3. train_test_split() — separar treino e teste
        4. df.to_csv(…, index=False) — salvar os dados limpos
-     Fala: Etapa 4 do Lab 00. drop: a coluna situacao sai junto com o alvo (vazamento).
+     Fala: Etapa 4 do exemplo de dados. drop: a coluna situacao sai junto com o alvo (vazamento).
      get_dummies: as categorias viram colunas 0/1; 6 colunas entram e 9 saem (são as 5
      primeiras linhas reais). train_test_split: mude test_size e random_state (None sorteia
      diferente a cada clique). to_csv com e sem index. Use → para passar de comando em
      comando (ou clique na lista); os controles mudam o parâmetro destacado no código.
 
-[19] Lab 00 · Arrume a casa antes de modelar
-     Notebook: 00_dados_e_datasets.ipynb
-     Passos:
-       1. Inspecionar: tipos, describe(), faltantes e categorias
-       2. Limpar: duplicados, categorias, outliers e alvo faltante
-       3. Olhar: histogramas, dispersão e correlação
-       4. Separar: features × alvo, one-hot e treino/teste
-     Para discutir: Qual decisão de limpeza muda os dados que o modelo vai receber?
-     Fala: Abra notebooks/00_dados_e_datasets.ipynb (versão do aluno). O dataset é gerado
-     dentro do notebook (não depende de download) e reproduz os problemas do slide “dados
-     bagunçados”. O gabarito está em 00_dados_e_datasets_gabarito.ipynb — não mostre antes.
-
-[20] Pausa
-     Na tela: Deixe o Notebook 01 aberto
+[19] Pausa
+     Na tela: A seguir: regressão linear
      Fala: Clique em Iniciar.
 
 --------------------------------------------------------------------------------------------
 MÓDULO 02 · REGRESSÃO LINEAR
 --------------------------------------------------------------------------------------------
 
-[21] Capa do módulo 02 · Regressão Linear
+[20] Capa do módulo 02 · Regressão Linear
      Tópicos:
        1. ŷ = w·x + b
        2. Resíduos e MSE
@@ -192,36 +177,33 @@ MÓDULO 02 · REGRESSÃO LINEAR
        4. Regressão múltipla
        5. Overfitting e regularização
        6. Métricas e validação cruzada
-       7. Lab 01
      Pergunta-guia: Como uma reta aprende com os próprios erros?
      Fala: Primeiro modelo do curso: a regressão linear. A ideia de perda + descida do
      gradiente vai reaparecer nas redes neurais e nos LLMs amanhã.
 
-[22] A primeira previsão pode ser uma reta
+[21] A primeira previsão pode ser uma reta
      Fala: ŷ = wx + b. w = inclinação, b = intercepto, x = entrada. Mova os controles.
      Exemplo: x = 6, w = 5, b = 20 → ŷ = 50 (exemplo matemático, não uma escala real de
      nota). O modelo precisa descobrir w e b a partir dos dados.
 
-[23] Como uma reta sabe que está errada?
+[22] Como uma reta sabe que está errada?
      Fala: A distância vertical entre ponto real e previsão é o resíduo. MSE = média dos
      quadrados: os quadrados no gráfico são literalmente cada erro ao quadrado. Pergunte:
      “Se eu deslocar a reta, o erro melhora ou piora?” — e mova os controles. Depois clique
      em “Ajuste ótimo” (mínimos quadrados).
 
-[24] As ferramentas do Lab 01  [no notebook]
-     Comandos:
-       1. numpy · pandas · plt — as mesmas do Lab 00
-       2. model_selection — + cross_val_score
-       3. pipeline · impute — preparo + modelo
-       4. preprocessing — escala e potências
-       5. linear_model — os modelos
-       6. metrics — MAE, MSE e R²
-     Fala: Depois da reta e do erro, as ferramentas para calculá-los. Mostre só o que é novo
-     em relação ao Lab 00: cross_val_score, Pipeline com SimpleImputer e StandardScaler,
-     PolynomialFeatures, LinearRegression/Ridge e as métricas. Use → para passar de comando
-     em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.
+[23] Acertar tudo no treino é sempre bom sinal?
+     Fala: Com várias features (ou potências de x), o modelo fica mais flexível. Arraste a
+     complexidade (grau do polinômio). Pontos brancos = treino; anéis âmbar = validação. Com
+     grau alto, o erro de treino vai a quase zero e o de validação explode. “Qual curva
+     vocês escolheriam?” A decisão precisa de dados de validação, não do olho.
 
-[25] NumPy: a reta e o erro em uma linha  [no notebook]
+[24] Um modelo erra. Quanto, e em qual unidade?
+     Fala: MAE: erro absoluto médio, na unidade original. MSE: penaliza mais os desvios
+     grandes (unidade ao quadrado). R²: compara com prever sempre a média; 1 é perfeito, 0 é
+     igual à média, pode ser negativo fora do treino. Nunca interprete uma métrica sozinha.
+
+[25] NumPy: a reta e o erro em uma linha  [demonstração]
      Comandos:
        1. os.path.exists() · to_numpy() — carregar e separar
        2. x_tr[:10] — um array
@@ -230,9 +212,9 @@ MÓDULO 02 · REGRESSÃO LINEAR
        5. (erro ** 2).mean() — a MSE em uma linha
        6. x.reshape(-1, 1) — de fileira para coluna
        7. for alpha in […]: plt.plot(…) — comparar taxas de aprendizado
-     Fala: Os 10 primeiros alunos do treino do Lab 01. Mova w e b nos itens 2 a 4: o array
+     Fala: Os 10 primeiros alunos do treino do exemplo de regressão. Mova w e b nos itens 2 a 4: o array
      ŷ, os resíduos e a MSE mudam juntos. Desafie a turma a achar o menor MSE (a dica mostra
-     o mínimo). Termine no reshape(-1, 1), que aparece em todo o Lab 01. Use → para passar
+     o mínimo). Termine no reshape(-1, 1), que aparece em todo o exemplo de regressão. Use → para passar
      de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no
      código.
 
@@ -242,12 +224,12 @@ MÓDULO 02 · REGRESSÃO LINEAR
      e grande demais (diverge). Cada passo aqui é uma atualização; uma época é uma passada
      por todos os dados de treino.
 
-[27] A descida do gradiente, linha por linha  [no notebook]
-     Fala: É a função do Lab 01, executada como o Python faz. Clique “Próxima linha” algumas
+[27] A descida do gradiente, linha por linha  [demonstração]
+     Fala: É a função do exemplo de regressão, executada como o Python faz. Clique “Próxima linha” algumas
      vezes na primeira época: w e b começam em 0, y_hat e erro viram arrays, dw e db são os
      gradientes, e w e b dão um passo contra eles. Depois use “Próxima época” e “100
      épocas”. Troque alpha: 0,001 lento; 0,02 desce bem; 0,023 oscila; 0,03 diverge — os
-     mesmos valores do item 4 do notebook.
+     mesmos valores do item 4 do exemplo.
 
 [28] Mais de uma feature, um peso para cada
      Fala: Com várias features, cada uma ganha seu peso: ŷ = w₁·horas + w₂·faltas + b. Mova
@@ -256,26 +238,7 @@ MÓDULO 02 · REGRESSÃO LINEAR
      modelo é um plano, com 100 um hiperplano. Coeficientes ilustrativos — e coeficiente não
      prova causa.
 
-[29] Acertar tudo no treino é sempre bom sinal?
-     Fala: Com várias features (ou potências de x), o modelo fica mais flexível. Arraste a
-     complexidade (grau do polinômio). Pontos brancos = treino; anéis âmbar = validação. Com
-     grau alto, o erro de treino vai a quase zero e o de validação explode. “Qual curva
-     vocês escolheriam?” A decisão precisa de dados de validação, não do olho.
-
-[30] Regularização: freando um modelo complexo
-     Fala: Mesmos dados do slide de overfitting, agora com um polinômio de grau 11 fixo. A
-     regularização L2 (Ridge) soma à perda uma penalidade λ·Σw²: pesos grandes custam caro.
-     Arraste λ: perto de zero a curva decora o treino; com λ moderado ela suaviza e o erro
-     de validação cai; com λ enorme vira quase uma reta (underfitting). As barras mostram os
-     coeficientes encolhendo. Lasso (L1) pode zerar coeficientes e serve também para
-     selecionar features.
-
-[31] Um modelo erra. Quanto, e em qual unidade?
-     Fala: MAE: erro absoluto médio, na unidade original. MSE: penaliza mais os desvios
-     grandes (unidade ao quadrado). R²: compara com prever sempre a média; 1 é perfeito, 0 é
-     igual à média, pode ser negativo fora do treino. Nunca interprete uma métrica sozinha.
-
-[32] Scikit-learn: criar, treinar, prever, medir  [no notebook]
+[29] Scikit-learn: criar, treinar, prever, medir  [demonstração]
      Comandos:
        1. LinearRegression() — criar o modelo
        2. reg.fit(X, y) — treinar
@@ -285,18 +248,18 @@ MÓDULO 02 · REGRESSÃO LINEAR
        6. mean_absolute_error(y, ŷ) — métricas no teste
      Fala: O roteiro criar → fit → predict vale para todos os modelos do curso. coef_ e
      intercept_ reais (0,381 e 1,772) batem com a descida do gradiente. Arraste as horas no
-     predict. Métricas: valores reais do teste do Lab 01; a ordem é sempre (real, previsto).
+     predict. Métricas: valores reais do teste do exemplo de regressão; a ordem é sempre (real, previsto).
      Use → para passar de comando em comando (ou clique na lista); os controles mudam o
      parâmetro destacado no código.
 
-[33] Uma divisão pode dar sorte. Cinco, nem tanto
+[30] Uma divisão pode dar sorte. Cinco, nem tanto
      Fala: Um único corte de validação pode dar sorte ou azar. Na validação cruzada k-fold
      (aqui k = 5), o treino é dividido em 5 partes e cada parte vira validação uma vez.
      Avance para ver as 5 rodadas. O resultado é a média e o desvio das 5 notas — mais
      confiável para comparar modelos e escolher hiperparâmetros. O teste continua guardado
      até o fim. Notas ilustrativas; no código, é o cross_val_score dos próximos slides.
 
-[34] Pipeline, validação cruzada e Ridge  [no notebook]
+[31] Pipeline, validação cruzada e polinômios  [demonstração]
      Comandos:
        1. Pipeline([…]) — preencher → padronizar → treinar
        2. cross_val_score(…, cv=5) — validação cruzada
@@ -305,47 +268,34 @@ MÓDULO 02 · REGRESSÃO LINEAR
        5. named_steps['regressao'].coef_ — os pesos de cada feature
      Fala: Pipeline: alterne fit × predict. No fit, cada etapa aprende só com o treino (a
      mediana, a média e o desvio, os pesos); no predict, o teste só é transformado. É aqui
-     que os faltantes deixados no Lab 00 são preenchidos — a ordem certa do slide “o teste
+     que os faltantes deixados no exemplo de dados são preenchidos — a ordem certa do slide “o teste
      não pode contar o futuro”. cross_val_score: troque cv=3/5/10 e alterne o sinal —
      explique o neg_ (o scikit-learn sempre maximiza). PolynomialFeatures com x = 2 mostra
      as potências. Ridge: alpha é o λ do slide de regularização, não a taxa de aprendizado.
      Coeficientes reais da regressão múltipla via named_steps. Use → para passar de comando
      em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.
 
-[35] Lab 01 · Faça a reta aprender
-     Notebook: 01_regressao_linear.ipynb
-     Passos:
-       1. Carregar os dados limpos do Lab 00 e visualizar horas × nota
-       2. Descida do gradiente com NumPy, acompanhar a MSE e comparar com LinearRegression
-       3. Prever alunos novos, MAE, MSE e R² no teste e regressão múltipla
-       4. Mudar a taxa de aprendizado: convergência e divergência
-     Para discutir: O modelo aprende com o número de épocas, ou com a atualização guiada
-     pelo erro?
-     Fala: Abra 01_regressao_linear.ipynb (versão do aluno). Não mostre o gabarito antes da
-     atividade.
-
-[36] Pausa
-     Na tela: Deixe o Notebook 02 aberto
+[32] Pausa
+     Na tela: A seguir: classificação
      Fala: Clique em Iniciar.
 
 --------------------------------------------------------------------------------------------
 MÓDULO 03 · KNN, ÁRVORES & RANDOM FOREST
 --------------------------------------------------------------------------------------------
 
-[37] Capa do módulo 03 · KNN, Árvores & Random Forest
+[33] Capa do módulo 03 · KNN, Árvores & Random Forest
      Tópicos:
        1. KNN e escala
        2. Árvore: a melhor pergunta
        3. Random Forest: o voto
        4. Os três lado a lado
        5. Matriz de confusão
-       6. Lab 02
      Pergunta-guia: Como decidir a classe de algo que nunca vimos?
      Fala: Classificação: como cada modelo decide. O KNN vota com os vizinhos, a árvore faz
      perguntas e a floresta junta várias árvores. Depois, os três no código e como medir se
      a classificação está boa de verdade.
 
-[38] Em qual playlist entra esta música?
+[34] Em qual playlist entra esta música?
      Fala: Um app de música descreve cada faixa por números, como a energia (de 0 a 1) e o
      andamento (BPM, batidas por minuto). Cada ponto é uma música que já está numa playlist:
      ● Relaxar ou ▲ Festa. A ★ é uma música nova: em qual playlist ela entra? O KNN olha as
@@ -355,7 +305,7 @@ MÓDULO 03 · KNN, ÁRVORES & RANDOM FOREST
      exemplos e compara. Gancho: o que é “parecido” quando uma medida vai de 0 a 1 e a outra
      de 60 a 180? É o próximo slide.
 
-[39] Qual música é mais parecida com a nova?
+[35] Qual música é mais parecida com a nova?
      Fala: A mesma música nova do slide anterior: energia 0,30 (calma) e 120 BPM. Compare
      com duas músicas da biblioteca: A, de festa (energia 0,90, 122 BPM), e B, calma
      (energia 0,35, 100 BPM). Quatro passos com a seta. (1) Unidades originais: pela
@@ -364,16 +314,16 @@ MÓDULO 03 · KNN, ÁRVORES & RANDOM FOREST
      calma para a festa! (2) Cada coluna tem sua régua: média e desvio do treino (energia: μ
      = 0,5, σ = 0,25; BPM: μ = 110, σ = 25). (3) z = (x − μ)/σ célula por célula: o gráfico
      se transforma. (4) Distância de novo, em z: até A ≈ 2,40, até B ≈ 0,82 — B é a mais
-     parecida. Feche: é por isso que no Lab 02 o KNN vai num Pipeline com StandardScaler.
+     parecida. Feche: é por isso que no exemplo de classificação o KNN vai num Pipeline com StandardScaler.
      Árvores não ligam para escala.
 
-[40] Que pergunta separa melhor estas flores?
+[36] Que pergunta separa melhor estas flores?
      Fala: Avance: cada divisão procura grupos mais homogêneos; o Gini (calculado ao vivo
      nos pontos do gráfico) cai a cada pergunta. 0 = nó puro, todo de uma espécie. Árvore
      profunda demais decora o treino (overfitting). No próximo slide, a turma escolhe a
      pergunta. Dados sintéticos no estilo Iris; regras didáticas.
 
-[41] Como a árvore escolhe a pergunta?
+[37] Como a árvore escolhe a pergunta?
      Fala: Agora a turma faz o trabalho da árvore. Escolha a medida e arraste o corte: à
      direita, quantas flores de cada espécie caem de cada lado e o Gini de cada grupo. O
      Gini ponderado (a média dos dois lados, pesada pelo tamanho) é a nota do corte: quanto
@@ -382,14 +332,14 @@ MÓDULO 03 · KNN, ÁRVORES & RANDOM FOREST
      o algoritmo faz — testa todos os cortes de todas as medidas, fica com o menor e repete
      a busca dentro de cada lado.
 
-[42] E se várias árvores votassem juntas?
+[38] E se várias árvores votassem juntas?
      Fala: Uma árvore sozinha muda muito se os dados mudam um pouco. A Random Forest treina
      muitas árvores, cada uma com uma amostra sorteada das linhas (com repetição) e um
      sorteio de features em cada pergunta; depois, todas votam. Avance para ver a votação. A
      combinação tende a reduzir a variância, mas não garante acerto. Troca: perde-se
      interpretabilidade.
 
-[43] Mesmos dados, três jeitos de decidir
+[39] Mesmos dados, três jeitos de decidir
      Fala: Mesmas flores, três jeitos de decidir. O fundo mostra a espécie que o modelo
      daria para cada ponto do plano. KNN: a fronteira segue os vizinhos, em curvas. Árvore:
      só cortes retos (perguntas sim/não), em degraus. Floresta: a soma de muitos degraus.
@@ -400,9 +350,9 @@ MÓDULO 03 · KNN, ÁRVORES & RANDOM FOREST
      amostra sorteada. Mais árvores votando = decisão mais estável. Feche com o quadro: não
      existe o melhor modelo, existe o melhor para o problema — e quem decide é a validação.
 
-[44] As peças e os dados do Lab 02  [no notebook]
+[40] As peças e os dados do Iris  [demonstração]
      Comandos:
-       1. from sklearn… import … — as peças do Lab 02
+       1. from sklearn… import … — as peças do exemplo de classificação
        2. load_iris(as_frame=True) — carregar o dataset
        3. y.value_counts() — as classes
        4. plt.scatter(…, c=y) — pétalas por espécie
@@ -413,40 +363,40 @@ MÓDULO 03 · KNN, ÁRVORES & RANDOM FOREST
      passar de comando em comando (ou clique na lista); os controles mudam o parâmetro
      destacado no código.
 
-[45] Três classificadores, a mesma interface  [no notebook]
+[41] Três classificadores, a mesma interface  [demonstração]
      Comandos:
        1. modelos = {…} · .items() — avaliar os três de uma vez
        2. KNeighborsClassifier(n_neighbors=…) — KNN
        3. DecisionTreeClassifier(max_depth=…) — árvore
        4. RandomForestClassifier(n_estimators=…) — floresta
-     Fala: Todas as acurácias são reais do Lab 02. O dicionário de modelos mostra a
+     Fala: Todas as acurácias são reais do exemplo de classificação. O dicionário de modelos mostra a
      interface comum: um único for avalia os três. KNN: K = 1 dá 100% no treino, mas a
      validação não melhora; K = 61 despenca. Árvore: max_depth=None decora. Floresta: mais
      árvores, voto mais estável (as barrinhas de desvio encolhem). Use → para passar de
      comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no
      código.
 
-[46] Ajustar, desenhar e prever  [no notebook]
+[42] Ajustar, desenhar e prever  [demonstração]
      Comandos:
        1. .fit(…).score(…) — treino × validação
        2. plot_tree(arvore, …) — desenhar a árvore
        3. .predict() · .predict_proba() — classificar uma flor nova
        4. .feature_importances_ — o que a floresta olhou
-     Fala: Etapas 3 e 5 do Lab 02, com valores reais. treino_vs_cv: alterne KNN e árvore e
+     Fala: Etapas 3 e 5 do exemplo de classificação, com valores reais. treino_vs_cv: alterne KNN e árvore e
      leia a coluna diferença. plot_tree com profundidade 2: compare com o slide da melhor
      pergunta. Uma flor nova: predict × predict_proba (na floresta, a fração de árvores que
      votou em cada espécie). feature_importances_: as pétalas fazem quase todo o trabalho.
      Use → para passar de comando em comando (ou clique na lista); os controles mudam o
      parâmetro destacado no código. O cartão à esquerda descreve o comando por escrito.
 
-[47] 95% de acurácia pode ser péssimo
+[43] 95% de acurácia pode ser péssimo
      Fala: Matriz ilustrativa: 95 negativos corretos, 5 positivos perdidos, nenhum positivo
      previsto. Acurácia 95%, mas recall positivo = 0. Precisão positiva é indefinida (0/0).
      A classe minoritária pode importar mais que o percentual total. Precision: dos que
      previ positivos, quantos eram? Recall: dos positivos reais, quantos achei? F1: média
      harmônica.
 
-[48] Avaliar no teste  [no notebook]
+[44] Avaliar no teste  [demonstração]
      Comandos:
        1. ConfusionMatrixDisplay — matriz de confusão
        2. classification_report() — métricas por classe
@@ -454,18 +404,7 @@ MÓDULO 03 · KNN, ÁRVORES & RANDOM FOREST
      virginicas confundidas com versicolor, por isso o recall de virginica é 0,77. Use →
      para passar de comando em comando (ou clique na lista).
 
-[49] Lab 02 · Mesmos dados. Três algoritmos
-     Notebook: 02_classificacao.ipynb
-     Passos:
-       1. Explorar o Iris e separar treino/teste com estratificação
-       2. KNN × Árvore × Random Forest com validação cruzada no treino
-       3. Variar K e profundidade e desenhar a árvore
-       4. Avaliar o escolhido no teste: matriz de confusão e métricas
-     Para discutir: O modelo que foi melhor no treino deve necessariamente ser o escolhido?
-     Fala: Abra 02_classificacao.ipynb. Não mostre o gabarito antes. Para quem terminar:
-     classificar uma flor nova e ver as importâncias da floresta (desafios 5.1 e 5.2).
-
-[50] Hoje a máquina aprendeu com respostas. Amanhã, sem elas.
+[45] Hoje a máquina aprendeu com respostas. Amanhã, sem elas.
      Fala: Recapitule em uma frase cada módulo e pergunte o que ficou mais claro e o que
      ficou confuso. Amanhã: aprender sem rótulos, visão computacional e LLMs. Peça que
      salvem os notebooks no Drive.

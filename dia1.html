@@ -15,12 +15,12 @@
 <body>
 <div id="stage">
 <!-- D1COVER -->
-<section class="s" data-b="0" data-notes="CAPA · DIA 1 (3 min). “Quando alguém usa uma IA para escrever um texto ou reconhecer uma imagem, vê só o resultado. Mas como a máquina chegou até ali?” Explique o formato: dois dias de 4 horas. Hoje: dados, regressão e classificação. Amanhã: agrupamento, visão computacional e LLMs. Avise que a turma vai programar no Colab.">
+<section class="s" data-b="0" data-notes="CAPA · DIA 1 (3 min). “Quando alguém usa uma IA para escrever um texto ou reconhecer uma imagem, vê só o resultado. Mas como a máquina chegou até ali?” Explique o formato: dois dias de 4 horas. Hoje: dados, regressão e classificação. Amanhã: agrupamento, visão computacional e LLMs. Avise que as demonstrações serão feitas diretamente nos slides.">
   <div style="position:absolute;left:96px;top:150px;width:860px">
     <div class="lbl cy" style="letter-spacing:.3em">Machine Learning na Prática · Dia 1 de 2</div>
     <h1 style="font-size:96px;line-height:1.02;margin:26px 0 30px">Da primeira reta ao próximo token</h1>
     <div class="mu" style="font-size:32px;font-style:italic">Hoje: dados, regressão e classificação</div>
-    <div class="row" style="gap:14px;margin-top:56px"><span class="pill cy">Dia 1 de 2</span><span class="pill cy" id="coverDur">4 horas</span><span class="pill cy">Google Colab</span><span class="pill cy">3 notebooks</span></div>
+    <div class="row" style="gap:14px;margin-top:56px"><span class="pill cy">Dia 1 de 2</span><span class="pill cy" id="coverDur">4 horas</span><span class="pill cy">Demonstrações interativas</span></div>
     <div id="coverMods" style="display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:34px;font-size:18px;color:var(--mu)"></div>
   </div>
   <svg id="cover" viewBox="0 0 700 700" style="position:absolute;right:40px;top:110px;width:700px;height:700px"></svg>
@@ -56,7 +56,7 @@
 </section>
 
 <!-- AGENDA1 -->
-<section class="s" data-b="1" data-id="agenda" data-notes="AGENDA (3 min). Mostre o roteiro do dia: três módulos, cada um abre com uma capa própria e termina num notebook. A cor e a barrinha no canto superior esquerdo indicam sempre o módulo atual. Clique num módulo para pular direto para ele. A tecla M abre o mapa com todos os slides.">
+<section class="s" data-b="1" data-id="agenda" data-notes="AGENDA (3 min). Mostre o roteiro do dia: três módulos, cada um abre com uma capa própria e inclui demonstrações interativas. A cor e a barrinha no canto superior esquerdo indicam sempre o módulo atual. Clique num módulo para pular direto para ele. A tecla M abre o mapa com todos os slides.">
   <h2>O caminho de hoje</h2>
   <div class="mu" style="font-size:25px;margin-top:-18px" id="agSub"></div>
   <svg id="agSvg" viewBox="0 0 1408 600" style="width:1408px;height:600px;margin-top:10px"></svg>
@@ -143,7 +143,7 @@
 </section>
 
 <!-- M01 -->
-<section class="s sec" data-b="2" data-q="O que um modelo realmente recebe para aprender?" data-items="Features e target;Dados bagunçados;Olhar antes de modelar;Categorias viram números;Treino × teste sem vazamento;lab:Lab 00" data-notes="CAPA DO MÓDULO 01 (1 min). Agora começamos a falar de dados. Todo modelo, da regressão ao LLM, depende de como os dados são coletados, limpos e divididos. Neste módulo ainda não há modelo: só pandas e bom senso."></section>
+<section class="s sec" data-b="2" data-q="O que um modelo realmente recebe para aprender?" data-items="Features e target;Dados bagunçados;Olhar antes de modelar;Categorias viram números;Treino × teste sem vazamento" data-notes="CAPA DO MÓDULO 01 (1 min). Agora começamos a falar de dados. Todo modelo, da regressão ao LLM, depende de como os dados são coletados, limpos e divididos. Neste módulo ainda não há modelo: só pandas e bom senso."></section>
 
 <!-- DATASETS -->
 <section class="s" data-b="2" data-notes="DATASETS (3 min). Apresente os conjuntos de dados que aparecem ao longo do curso. Cada linha é um exemplo; cada coluna, uma feature. Destaque que imagens e textos também viram tabelas de números (módulos 05 e 06). Iris e Wine são datasets clássicos do Scikit-learn; os sintéticos foram gerados para a aula; MNIST aparece como exemplo nos slides de visão.">
@@ -191,17 +191,17 @@
 </section>
 
 <!-- CMD INSP -->
-<section class="s" data-b="2" data-cmd="insp" data-notes="NO NOTEBOOK · INSPECIONAR (5 min). Primeiro a célula de imports: os três apelidos de sempre e uma peça do scikit-learn. Depois, os mesmos 8 alunos do slide anterior, agora como o pandas mostra: head(n) muda o n ao vivo; info() denuncia os faltantes pelo Non-Null; describe() mostra o máximo de 80 h; isna() e depois .sum() mostra o encadeamento; value_counts revela 4 grafias de manhã. As dicas trazem os números reais do notebook. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
+<section class="s" data-b="2" data-cmd="insp" data-notes="DEMONSTRAÇÃO · INSPECIONAR (5 min). Primeiro a célula de imports: os três apelidos de sempre e uma peça do scikit-learn. Depois, os mesmos 8 alunos do slide anterior, agora como o pandas mostra: head(n) muda o n ao vivo; info() denuncia os faltantes pelo Non-Null; describe() mostra o máximo de 80 h; isna() e depois .sum() mostra o encadeamento; value_counts revela 4 grafias de manhã. As dicas trazem os números reais do exemplo. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
   <h2>Encontrar os problemas com pandas</h2>
 </section>
 
 <!-- CMD LIMP -->
-<section class="s" data-b="2" data-cmd="limp" data-notes="NO NOTEBOOK · LIMPAR (5 min). As operações são cumulativas, na ordem do Lab 00. Destaque: (1) sem “df = …” o resultado não fica salvo, e o índice não é renumerado; (2) monte a cadeia .str.strip().str.lower() botão por botão; (3) no df.loc, arraste o limite para 6 e mostre que horas normais viram NaN; (4) no dropna, compare com e sem subset. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
+<section class="s" data-b="2" data-cmd="limp" data-notes="DEMONSTRAÇÃO · LIMPAR (5 min). As operações são cumulativas, na ordem do exemplo de dados. Destaque: (1) sem “df = …” o resultado não fica salvo, e o índice não é renumerado; (2) monte a cadeia .str.strip().str.lower() botão por botão; (3) no df.loc, arraste o limite para 6 e mostre que horas normais viram NaN; (4) no dropna, compare com e sem subset. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
   <h2>Limpar com pandas, passo a passo</h2>
 </section>
 
 <!-- EDA -->
-<section class="s" data-b="2" data-id="eda" data-notes="EDA (5 min). Antes de modelar, olhe os dados. O histograma mostra as horas de estudo de 200 alunos (sintéticos); o boxplot resume quartis e marca pontos extremos. Clique em “Adicionar outliers”: a média se desloca, a mediana quase não muda — por isso a mediana é boa para preencher faltantes (é o que o Lab 01 vai fazer). À direita, horas × nota: a correlação r mede relação linear (de −1 a 1). Correlação não é causalidade.">
+<section class="s" data-b="2" data-id="eda" data-notes="EDA (5 min). Antes de modelar, olhe os dados. O histograma mostra as horas de estudo de 200 alunos (sintéticos); o boxplot resume quartis e marca pontos extremos. Clique em “Adicionar outliers”: a média se desloca, a mediana quase não muda — por isso a mediana é boa para preencher faltantes (é o que o exemplo de regressão vai fazer). À direita, horas × nota: a correlação r mede relação linear (de −1 a 1). Correlação não é causalidade.">
   <h2>Olhe os dados antes de modelar</h2>
   <div class="row" style="gap:32px">
     <div class="card" style="width:780px;padding:22px 24px"><div class="row" style="justify-content:space-between;align-items:center"><div class="lbl cy" style="font-size:14px">Horas de estudo por semana · 200 alunos</div><button class="b" id="edaOut">Adicionar outliers</button></div><svg id="edaHist" viewBox="0 0 720 450" style="width:100%;height:450px;margin-top:8px"></svg></div>
@@ -214,7 +214,7 @@
 </section>
 
 <!-- CMD EXPL -->
-<section class="s" data-b="2" data-cmd="expl" data-notes="NO NOTEBOOK · OLHAR (3 min). Três comandos, um gráfico cada: bins do histograma ao vivo; alpha do scatter; a matriz de correlação real do Lab 00 (horas × nota = 0,62; faltas = −0,31). Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
+<section class="s" data-b="2" data-cmd="expl" data-notes="DEMONSTRAÇÃO · OLHAR (3 min). Três comandos, um gráfico cada: bins do histograma ao vivo; alpha do scatter; a matriz de correlação real do exemplo de dados (horas × nota = 0,62; faltas = −0,31). Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
   <h2>Olhar no código</h2>
 </section>
 
@@ -226,7 +226,7 @@
 </section>
 
 <!-- 07 -->
-<section class="s" data-b="2" data-notes="VAZAMENTO (5 min). Dois jeitos de “colar” na prova. (1) Usar o teste para preparar os dados: se a mediana, a média ou qualquer outra conta usa treino e teste juntos, o teste já influenciou o modelo antes da prova. Certo: separar primeiro, aprender o preparo só com o treino e só aplicá-lo no teste. No Lab 01, ajustar o Pipeline do scikit-learn somente no treino evita o vazamento de dados no pré-processamento: o teste usa as estatísticas aprendidas no treino. Na validação cruzada, o Pipeline reaprende o preparo somente na parte de treino de cada fold. Ele não corrige features que revelam o alvo. (2) Uma feature que só existe depois da resposta: a coluna situacao (aprovado/reprovado) é calculada a partir da nota. “O teste é uma prova inédita, não uma cola para o estudo.”">
+<section class="s" data-b="2" data-notes="VAZAMENTO (5 min). Dois jeitos de “colar” na prova. (1) Usar o teste para preparar os dados: se a mediana, a média ou qualquer outra conta usa treino e teste juntos, o teste já influenciou o modelo antes da prova. Certo: separar primeiro, aprender o preparo só com o treino e só aplicá-lo no teste. No exemplo de regressão, ajustar o Pipeline do scikit-learn somente no treino evita o vazamento de dados no pré-processamento: o teste usa as estatísticas aprendidas no treino. Na validação cruzada, o Pipeline reaprende o preparo somente na parte de treino de cada fold. Ele não corrige features que revelam o alvo. (2) Uma feature que só existe depois da resposta: a coluna situacao (aprovado/reprovado) é calculada a partir da nota. “O teste é uma prova inédita, não uma cola para o estudo.”">
   <h2>O teste não pode contar o futuro</h2>
   <svg viewBox="0 0 1408 540" style="width:1408px;height:540px">
     <g class="f" data-f="1">
@@ -247,18 +247,16 @@
 </section>
 
 <!-- CMD PREP -->
-<section class="s" data-b="2" data-cmd="prep" data-notes="NO NOTEBOOK · SEPARAR (4 min). Etapa 4 do Lab 00. drop: a coluna situacao sai junto com o alvo (vazamento). get_dummies: as categorias viram colunas 0/1; 6 colunas entram e 9 saem (são as 5 primeiras linhas reais). train_test_split: mude test_size e random_state (None sorteia diferente a cada clique). to_csv com e sem index. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
+<section class="s" data-b="2" data-cmd="prep" data-notes="DEMONSTRAÇÃO · SEPARAR (4 min). Etapa 4 do exemplo de dados. drop: a coluna situacao sai junto com o alvo (vazamento). get_dummies: as categorias viram colunas 0/1; 6 colunas entram e 9 saem (são as 5 primeiras linhas reais). train_test_split: mude test_size e random_state (None sorteia diferente a cada clique). to_csv com e sem index. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
   <h2>Separar features, alvo, treino e teste</h2>
 </section>
 
 <!-- LAB00 -->
-<section class="s lab" data-b="2" data-lab="00|Arrume a casa antes de modelar|00_dados_e_datasets.ipynb|20|cy" data-steps="00–05|Inspecionar: tipos, describe(), faltantes e categorias;05–12|Limpar: duplicados, categorias, outliers e alvo faltante;12–16|Olhar: histogramas, dispersão e correlação;16–20|Separar: features × alvo, one-hot e treino/teste" data-q="Qual decisão de limpeza muda os dados que o modelo vai receber?" data-notes="LAB 00 (20 min). Abra notebooks/00_dados_e_datasets.ipynb (versão do aluno). O dataset é gerado dentro do notebook (não depende de download) e reproduz os problemas do slide “dados bagunçados”. O gabarito está em 00_dados_e_datasets_gabarito.ipynb — não mostre antes."></section>
-
 <!-- PAUSE1 -->
-<section class="s" data-b="2" data-pause="10" data-next="Deixe o Notebook 01 aberto" data-nochrome="1" data-notes="PAUSA (10 min). Clique em Iniciar."></section>
+<section class="s" data-b="2" data-pause="10" data-next="A seguir: regressão linear" data-nochrome="1" data-notes="PAUSA (10 min). Clique em Iniciar."></section>
 
 <!-- M02 -->
-<section class="s sec" data-b="3" data-q="Como uma reta aprende com os próprios erros?" data-items="ŷ = w·x + b;Resíduos e perda (MSE);Overfitting;Métricas: MAE, MSE e R²;Descida do gradiente;Regressão múltipla;Validação cruzada;lab:Lab 01" data-notes="CAPA DO MÓDULO 02 (1 min). Primeiro modelo do curso: a regressão linear. A ideia de perda + descida do gradiente vai reaparecer nas redes neurais e nos LLMs amanhã."></section>
+<section class="s sec" data-b="3" data-q="Como uma reta aprende com os próprios erros?" data-items="ŷ = w·x + b;Resíduos e perda (MSE);Overfitting;Métricas: MAE, MSE e R²;Descida do gradiente;Regressão múltipla;Validação cruzada" data-notes="CAPA DO MÓDULO 02 (1 min). Primeiro modelo do curso: a regressão linear. A ideia de perda + descida do gradiente vai reaparecer nas redes neurais e nos LLMs amanhã."></section>
 
 <!-- 09 -->
 <section class="s" data-b="3" data-id="line" data-notes="SLIDE 09 (4 min). ŷ = wx + b. w = inclinação, b = intercepto, x = entrada. Mova os controles. Exemplo: x = 6, w = 5, b = 20 → ŷ = 50 (exemplo matemático, não uma escala real de nota). O modelo precisa descobrir w e b a partir dos dados.">
@@ -331,12 +329,12 @@
 <!-- CMD LIB01 -->
 
 <!-- CMD NP -->
-<section class="s" data-b="3" data-cmd="np" data-notes="NO NOTEBOOK · NUMPY (5 min). Os 10 primeiros alunos do treino do Lab 01. Mova w e b nos itens 2 a 4: o array ŷ, os resíduos e a MSE mudam juntos. Desafie a turma a achar o menor MSE (a dica mostra o mínimo). Termine no reshape(-1, 1), que aparece em todo o Lab 01. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
+<section class="s" data-b="3" data-cmd="np" data-notes="DEMONSTRAÇÃO · NUMPY (5 min). Os 10 primeiros alunos do treino do exemplo de regressão. Mova w e b nos itens 2 a 4: o array ŷ, os resíduos e a MSE mudam juntos. Desafie a turma a achar o menor MSE (a dica mostra o mínimo). Termine no reshape(-1, 1), que aparece em todo o exemplo de regressão. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
   <h2>NumPy: a reta e o erro em uma linha</h2>
 </section>
 
 <!-- 11 -->
-<section class="s" data-b="3" data-id="gd" data-notes="SLIDE 11 (4 min). Gradiente = direção em que o erro mais cresce; a descida vai no sentido contrário: w ← w − α·∂L/∂w. Para dar para fazer a conta na mão, o exemplo usa UM aluno (6 h de estudo, nota 4,6) e só o peso w (b fixo em 0): L(w) = (4,6 − 6w)². Clique “1 passo” e faça a conta do quadro junto com a turma: com α = 0,01, de w = 0 vai para 0,55 e depois 0,71, chegando ao mínimo 0,77. As taxas são as MESMAS do Lab 01: 0,001 lenta, 0,01 boa, 0,023 oscila (o w pula de um lado para o outro, mas a perda cai) e 0,03 diverge. No notebook, com os 296 alunos, o limite é ≈ 0,024; aqui, com um aluno, é 1/6² ≈ 0,028. Cada passo aqui é uma atualização; uma época é uma passada por todos os dados de treino.">
+<section class="s" data-b="3" data-id="gd" data-notes="SLIDE 11 (4 min). Gradiente = direção em que o erro mais cresce; a descida vai no sentido contrário: w ← w − α·∂L/∂w. Para dar para fazer a conta na mão, o exemplo usa UM aluno (6 h de estudo, nota 4,6) e só o peso w (b fixo em 0): L(w) = (4,6 − 6w)². Clique “1 passo” e faça a conta do quadro junto com a turma: com α = 0,01, de w = 0 vai para 0,55 e depois 0,71, chegando ao mínimo 0,77. As taxas são as MESMAS do exemplo de regressão: 0,001 lenta, 0,01 boa, 0,023 oscila (o w pula de um lado para o outro, mas a perda cai) e 0,03 diverge. No exemplo completo, com os 296 alunos, o limite é ≈ 0,024; aqui, com um aluno, é 1/6² ≈ 0,028. Cada passo aqui é uma atualização; uma época é uma passada por todos os dados de treino.">
   <h2>Aprender é caminhar ladeira abaixo</h2>
   <div class="row" style="gap:44px">
     <svg id="gdPlot" viewBox="0 0 860 560" style="width:860px;height:560px"></svg>
@@ -346,7 +344,7 @@
         <div class="mu" style="font-size:15px">1 aluno: 6 h, nota 4,6 · b fixo em 0 · L(w) = (4,6 − 6w)²</div>
         <div id="gdCalc" style="font-size:19px;line-height:1.4;display:flex;flex-direction:column;gap:8px;min-height:150px"></div>
       </div>
-      <div class="card col" style="gap:12px;padding:16px 22px"><div class="lbl mu" style="font-size:14px">Taxa de aprendizado <span style="text-transform:none">α</span> · as mesmas do Lab 01</div>
+      <div class="card col" style="gap:12px;padding:16px 22px"><div class="lbl mu" style="font-size:14px">Taxa de aprendizado <span style="text-transform:none">α</span> · as mesmas do exemplo de regressão</div>
         <div class="row" id="gdA" style="gap:10px;flex-wrap:wrap"><button class="b" data-a="0.001">0,001</button><button class="b on" data-a="0.01">0,01</button><button class="b" data-a="0.023">0,023</button><button class="b" data-a="0.03">0,03</button></div>
         <div class="row" style="gap:10px"><button class="b" id="gdStep">1 passo</button><button class="b" id="gdGo">▶ Descer</button><button class="b" id="gdRst">Reiniciar</button></div></div>
       <div class="card row" style="justify-content:space-between;padding:14px 22px"><div><div class="lbl mu" style="font-size:14px">Passo</div><div class="big mono" id="gdK" style="font-size:40px">0</div></div><div><div class="lbl mu" style="font-size:14px">w</div><div class="big mono" id="gdW" style="font-size:40px">0</div></div><div><div class="lbl mu" style="font-size:14px">Perda L(w)</div><div class="big mono am" id="gdL" style="font-size:40px">—</div></div></div>
@@ -356,9 +354,9 @@
 </section>
 
 <!-- GDCODE -->
-<section class="s" data-b="3" data-id="gdc" data-notes="NO NOTEBOOK · DESCIDA DO GRADIENTE (6 min). É a função do Lab 01, executada como o Python faz. Clique “Próxima linha” algumas vezes na primeira época: w e b começam em 0, y_hat e erro viram arrays, dw e db são os gradientes, e w e b dão um passo contra eles. Depois use “Próxima época” e “100 épocas”. Troque alpha: 0,001 lento; 0,01 desce bem; 0,023 no limite; 0,03 diverge — os mesmos valores do slide da ladeira e do item 4 do notebook.">
+<section class="s" data-b="3" data-id="gdc" data-notes="DEMONSTRAÇÃO · DESCIDA DO GRADIENTE (6 min). É a função do exemplo de regressão, executada como o Python faz. Clique “Próxima linha” algumas vezes na primeira época: w e b começam em 0, y_hat e erro viram arrays, dw e db são os gradientes, e w e b dão um passo contra eles. Depois use “Próxima época” e “100 épocas”. Troque alpha: 0,001 lento; 0,01 desce bem; 0,023 no limite; 0,03 diverge — os mesmos valores do slide da ladeira e do experimento de taxa de aprendizado.">
   <h2>A descida do gradiente, linha por linha</h2>
-  <div class="nbk">▸ Lab 01 · etapa 2</div>
+  <div class="nbk">▸ Demonstração interativa</div>
   <div class="row" style="gap:30px;align-items:flex-start">
     <div class="col" style="width:740px;gap:14px">
       <div class="nbcell gdcode"><div class="in">[ ]:</div><pre class="code" id="gdcCode"></pre></div>
@@ -391,7 +389,7 @@
 </section>
 
 <!-- CMD SKL -->
-<section class="s" data-b="3" data-cmd="skl" data-notes="NO NOTEBOOK · SCIKIT-LEARN (5 min). O roteiro criar → fit → predict vale para todos os modelos do curso. coef_ e intercept_ reais (0,381 e 1,772) batem com a descida do gradiente. Arraste as horas no predict. Métricas: valores reais do teste do Lab 01; a ordem é sempre (real, previsto). Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
+<section class="s" data-b="3" data-cmd="skl" data-notes="DEMONSTRAÇÃO · SCIKIT-LEARN (5 min). O roteiro criar → fit → predict vale para todos os modelos do curso. coef_ e intercept_ reais (0,381 e 1,772) batem com a descida do gradiente. Arraste as horas no predict. Métricas: valores reais do teste do exemplo de regressão; a ordem é sempre (real, previsto). Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
   <h2>Scikit-learn: criar, treinar, prever, medir</h2>
 </section>
 
@@ -403,18 +401,16 @@
 </section>
 
 <!-- CMD CV -->
-<section class="s" data-b="3" data-cmd="cv" data-notes="NO NOTEBOOK · PIPELINE, VALIDAÇÃO E REGRESSÃO POLINOMIAL (5 min). Pipeline: alterne fit × predict. No fit, cada etapa aprende só com o treino (a mediana, a média e o desvio, os pesos); no predict, o teste só é transformado. Isso evita vazamento de dados no pré-processamento. Na validação cruzada, o Pipeline ajusta o preparo separadamente em cada fold, usando apenas sua parte de treino. É aqui que os faltantes deixados no Lab 00 são preenchidos — a ordem certa do slide “o teste não pode contar o futuro”. cross_val_score: troque cv=3/5/10 e alterne o sinal — explique o neg_ (o scikit-learn sempre maximiza). PolynomialFeatures com x = 2 mostra as potências. Coeficientes reais da regressão múltipla via named_steps. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
+<section class="s" data-b="3" data-cmd="cv" data-notes="DEMONSTRAÇÃO · PIPELINE, VALIDAÇÃO E REGRESSÃO POLINOMIAL (5 min). Pipeline: alterne fit × predict. No fit, cada etapa aprende só com o treino (a mediana, a média e o desvio, os pesos); no predict, o teste só é transformado. Isso evita vazamento de dados no pré-processamento. Na validação cruzada, o Pipeline ajusta o preparo separadamente em cada fold, usando apenas sua parte de treino. É aqui que os faltantes deixados no exemplo de dados são preenchidos — a ordem certa do slide “o teste não pode contar o futuro”. cross_val_score: troque cv=3/5/10 e alterne o sinal — explique o neg_ (o scikit-learn sempre maximiza). PolynomialFeatures com x = 2 mostra as potências. Coeficientes reais da regressão múltipla via named_steps. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
   <h2>Pipeline, validação cruzada e polinômios</h2>
 </section>
 
 <!-- 13 LAB01 -->
-<section class="s lab" data-b="3" data-lab="01|Faça a reta aprender|01_regressao_linear.ipynb|25|am" data-steps="00–05|Carregar os dados limpos do Lab 00 e visualizar horas × nota;05–15|Descida do gradiente com NumPy, acompanhar a MSE e comparar com LinearRegression;15–20|Prever alunos novos, MAE, MSE e R² no teste e regressão múltipla;20–25|Mudar a taxa de aprendizado: convergência e divergência" data-q="O modelo aprende com o número de épocas, ou com a atualização guiada pelo erro?" data-notes="SLIDE 13 — LAB 01 (25 min). Abra 01_regressao_linear.ipynb (versão do aluno). Não mostre o gabarito antes da atividade."></section>
-
 <!-- PAUSE2 -->
-<section class="s" data-b="3" data-pause="10" data-next="Deixe o Notebook 02 aberto" data-nochrome="1" data-notes="PAUSA (10 min). Clique em Iniciar."></section>
+<section class="s" data-b="3" data-pause="10" data-next="A seguir: classificação" data-nochrome="1" data-notes="PAUSA (10 min). Clique em Iniciar."></section>
 
 <!-- M03 -->
-<section class="s sec" data-b="4" data-q="Como decidir a classe de algo que nunca vimos?" data-items="KNN e escala;Árvore: a melhor pergunta;Random Forest: o voto;Os três lado a lado;Matriz de confusão;lab:Lab 02" data-notes="CAPA DO MÓDULO 03 (1 min). Classificação: como cada modelo decide. O KNN vota com os vizinhos, a árvore faz perguntas e a floresta junta várias árvores. Depois, os três no código e como medir se a classificação está boa de verdade."></section>
+<section class="s sec" data-b="4" data-q="Como decidir a classe de algo que nunca vimos?" data-items="KNN e escala;Árvore: a melhor pergunta;Random Forest: o voto;Os três lado a lado;Matriz de confusão" data-notes="CAPA DO MÓDULO 03 (1 min). Classificação: como cada modelo decide. O KNN vota com os vizinhos, a árvore faz perguntas e a floresta junta várias árvores. Depois, os três no código e como medir se a classificação está boa de verdade."></section>
 
 <!-- 14 -->
 <section class="s" data-b="4" data-id="knn" data-notes="KNN (4 min). Um app de música descreve cada faixa por números, como a energia (de 0 a 1) e o andamento (BPM, batidas por minuto). Cada ponto é uma música que já está numa playlist: ● Relaxar ou ▲ Festa. A ★ é uma música nova: em qual playlist ela entra? O KNN olha as K músicas mais parecidas e faz uma votação. Clique no gráfico para mover a ★; troque K. O fundo mostra a playlist que cada ponto do plano receberia. K pequeno é sensível a ruído (fronteira recortada); K grande suaviza. O KNN não ajusta pesos: ele guarda os exemplos e compara. Gancho: o que é “parecido” quando uma medida vai de 0 a 1 e a outra de 60 a 180? É o próximo slide.">
@@ -431,7 +427,7 @@
 </section>
 
 <!-- SCALE -->
-<section class="s" data-b="4" data-id="scale" data-notes="ESCALA (5 min). A mesma música nova do slide anterior: energia 0,30 (calma) e 120 BPM. Compare com duas músicas da biblioteca: A, de festa (energia 0,90, 122 BPM), e B, calma (energia 0,35, 100 BPM). Quatro passos com a seta. (1) Unidades originais: pela distância, A “ganha” (≈ 2,09 contra ≈ 20). O BPM, em dezenas, esmaga a energia, em décimos: a diferença enorme de energia (0,60) quase não conta. O KNN mandaria a música calma para a festa! (2) Cada coluna tem sua régua: média e desvio do treino (energia: μ = 0,5, σ = 0,25; BPM: μ = 110, σ = 25). (3) z = (x − μ)/σ célula por célula: o gráfico se transforma. (4) Distância de novo, em z: até A ≈ 2,40, até B ≈ 0,82 — B é a mais parecida. Feche: é por isso que no Lab 02 o KNN vai num Pipeline com StandardScaler. Árvores não ligam para escala.">
+<section class="s" data-b="4" data-id="scale" data-notes="ESCALA (5 min). A mesma música nova do slide anterior: energia 0,30 (calma) e 120 BPM. Compare com duas músicas da biblioteca: A, de festa (energia 0,90, 122 BPM), e B, calma (energia 0,35, 100 BPM). Quatro passos com a seta. (1) Unidades originais: pela distância, A “ganha” (≈ 2,09 contra ≈ 20). O BPM, em dezenas, esmaga a energia, em décimos: a diferença enorme de energia (0,60) quase não conta. O KNN mandaria a música calma para a festa! (2) Cada coluna tem sua régua: média e desvio do treino (energia: μ = 0,5, σ = 0,25; BPM: μ = 110, σ = 25). (3) z = (x − μ)/σ célula por célula: o gráfico se transforma. (4) Distância de novo, em z: até A ≈ 2,40, até B ≈ 0,82 — B é a mais parecida. Feche: é por isso que no exemplo de classificação o KNN vai num Pipeline com StandardScaler. Árvores não ligam para escala.">
   <h2>Qual música é mais parecida com a nova?</h2>
   <div class="row" style="gap:34px;align-items:flex-start">
     <div id="scPanel" class="col" style="width:770px;gap:14px"></div>
@@ -486,17 +482,17 @@
 </section>
 
 <!-- CMD IRIS -->
-<section class="s" data-b="4" data-cmd="iris" data-notes="NO NOTEBOOK · IRIS (4 min). A célula de imports: cada modelo mora num módulo do scikit-learn (neighbors, tree, ensemble). as_frame=True × arrays; classes 0/1/2 e target_names; o scatter das pétalas (dados reais); stratify=y × None com as contagens reais do split. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
-  <h2>As peças e os dados do Lab 02</h2>
+<section class="s" data-b="4" data-cmd="iris" data-notes="DEMONSTRAÇÃO · IRIS (4 min). A célula de imports: cada modelo mora num módulo do scikit-learn (neighbors, tree, ensemble). as_frame=True × arrays; classes 0/1/2 e target_names; o scatter das pétalas (dados reais); stratify=y × None com as contagens reais do split. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
+  <h2>As peças e os dados do Iris</h2>
 </section>
 
 <!-- CMD CLF -->
-<section class="s" data-b="4" data-cmd="clf" data-notes="NO NOTEBOOK · CLASSIFICADORES (5 min). Todas as acurácias são reais do Lab 02. O dicionário de modelos mostra a interface comum: um único for avalia os três. KNN: K = 1 dá 100% no treino, mas a validação não melhora; K = 61 despenca. Árvore: max_depth=None decora. Floresta: mais árvores, voto mais estável (as barrinhas de desvio encolhem). Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
+<section class="s" data-b="4" data-cmd="clf" data-notes="DEMONSTRAÇÃO · CLASSIFICADORES (5 min). Todas as acurácias são reais do exemplo de classificação. O dicionário de modelos mostra a interface comum: um único for avalia os três. KNN: K = 1 dá 100% no treino, mas a validação não melhora; K = 61 despenca. Árvore: max_depth=None decora. Floresta: mais árvores, voto mais estável (as barrinhas de desvio encolhem). Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código.">
   <h2>Três classificadores, a mesma interface</h2>
 </section>
 
 <!-- CMD CMP -->
-<section class="s" data-b="4" data-cmd="cmp" data-notes="NO NOTEBOOK · AJUSTAR, DESENHAR E PREVER (5 min). Etapas 3 e 5 do Lab 02, com valores reais. treino_vs_cv: alterne KNN e árvore e leia a coluna diferença. plot_tree com profundidade 2: compare com o slide da melhor pergunta. Uma flor nova: predict × predict_proba (na floresta, a fração de árvores que votou em cada espécie). feature_importances_: as pétalas fazem quase todo o trabalho. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. O cartão à esquerda descreve o comando por escrito.">
+<section class="s" data-b="4" data-cmd="cmp" data-notes="DEMONSTRAÇÃO · AJUSTAR, DESENHAR E PREVER (5 min). Etapas 3 e 5 do exemplo de classificação, com valores reais. treino_vs_cv: alterne KNN e árvore e leia a coluna diferença. plot_tree com profundidade 2: compare com o slide da melhor pergunta. Uma flor nova: predict × predict_proba (na floresta, a fração de árvores que votou em cada espécie). feature_importances_: as pétalas fazem quase todo o trabalho. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. O cartão à esquerda descreve o comando por escrito.">
   <h2>Ajustar, desenhar e prever</h2>
 </section>
 
@@ -521,15 +517,13 @@
 </section>
 
 <!-- CMD AVAL -->
-<section class="s" data-b="4" data-cmd="aval" data-notes="NO NOTEBOOK · AVALIAÇÃO (3 min). Matriz de confusão e classification_report reais do Random Forest no Iris: 3 virginicas confundidas com versicolor, por isso o recall de virginica é 0,77. Use → para passar de comando em comando (ou clique na lista).">
+<section class="s" data-b="4" data-cmd="aval" data-notes="DEMONSTRAÇÃO · AVALIAÇÃO (3 min). Matriz de confusão e classification_report reais do Random Forest no Iris: 3 virginicas confundidas com versicolor, por isso o recall de virginica é 0,77. Use → para passar de comando em comando (ou clique na lista).">
   <h2>Avaliar no teste</h2>
 </section>
 
 <!-- 18 LAB02 -->
-<section class="s lab" data-b="4" data-lab="02|Mesmos dados. Três algoritmos|02_classificacao.ipynb|20|pk" data-steps="00–04|Explorar o Iris e separar treino/teste com estratificação;04–10|KNN × Árvore × Random Forest com validação cruzada no treino;10–15|Variar K e profundidade e desenhar a árvore;15–20|Avaliar o escolhido no teste: matriz de confusão e métricas" data-q="O modelo que foi melhor no treino deve necessariamente ser o escolhido?" data-notes="LAB 02 (20 min). Abra 02_classificacao.ipynb. Não mostre o gabarito antes. Para quem terminar: classificar uma flor nova e ver as importâncias da floresta (desafios 5.1 e 5.2)."></section>
-
 <!-- D1END -->
-<section class="s" data-b="4" data-nochrome="1" data-notes="FIM DO DIA 1 (5 min). Recapitule em uma frase cada módulo e pergunte o que ficou mais claro e o que ficou confuso. Amanhã: aprender sem rótulos, visão computacional e LLMs. Peça que salvem os notebooks no Drive.">
+<section class="s" data-b="4" data-nochrome="1" data-notes="FIM DO DIA 1 (5 min). Recapitule em uma frase cada módulo e pergunte o que ficou mais claro e o que ficou confuso. Amanhã: aprender sem rótulos, visão computacional e LLMs. ">
   <div class="lbl cy" style="letter-spacing:.4em;margin-top:30px">Fim do dia 1</div>
   <h1 style="font-size:72px;line-height:1.06;margin:18px 0 44px">Hoje a máquina aprendeu <span class="mu">com respostas.</span><br>Amanhã, <span class="vi">sem elas.</span></h1>
   <div id="d1recap" class="grid3"></div>

@@ -5,13 +5,14 @@ que o aluno "não precisa entender") as funções/métodos chamados, os atributo
 de parâmetros. Cada nome precisa aparecer como código («…») ou como parâmetro descrito na seção de
 descrições (DOC) de assets/comandos.js — ou seja, explicado por escrito, não só citado num exemplo.
 
+Antes da auditoria, gere os gabaritos: python ferramentas/gerar_notebooks.py
 Uso: python ferramentas/auditar_comandos.py      (sai com código 1 se faltar algo)
 """
 import ast, json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NBS = ['00_dados_e_datasets', '01_regressao_linear', '02_classificacao', '03_clustering']
+NBS = ['01_dados_e_datasets', '02_regressao_linear', '03_classificacao', '04_clustering']
 IGNORAR = {'gerar_dados', 'limpar'}     # corpo das funções de geração de dados
 TRIVIAIS = {'print', 'len'}             # básicos demais para exigir explicação própria
 DO_ALUNO = {'descida_gradiente', 'treino_vs_cv', 'poli', 'kmeans_passo_a_passo'}   # funções escritas no próprio notebook

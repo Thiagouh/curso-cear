@@ -5,8 +5,8 @@ Sem rótulos, visão e linguagem
 
 ANTES DE COMEÇAR
   - Abrir dia2.html no navegador (F = tela cheia, N = notas, M = mapa de slides).
-  - Deixar no Colab: 03_clustering, 05_llms e 04_desafio_final.
-  - Combinar a formação dos grupos para o desafio final.
+  - Deixar no Colab: 04_clustering e 07_desafio_final.
+  - Visão computacional: demonstrações diretamente nos slides.
 
 
 --------------------------------------------------------------------------------------------
@@ -25,7 +25,7 @@ INTRODUÇÃO
      overfitting.
 
 [03] O caminho de hoje
-     Fala: Roteiro do dia 2: quatro módulos e o desafio final. Clique num módulo para pular;
+     Fala: Roteiro do dia 2: três módulos, prática de K-Means e desafio final. Clique num módulo para pular;
      tecla M abre o mapa de slides.
 
 --------------------------------------------------------------------------------------------
@@ -39,7 +39,7 @@ MÓDULO 04 · K-MEANS & CLUSTERING
        3. Quando o K-Means falha
        4. DBSCAN e hierárquico
        5. PCA: reduzir dimensões
-       6. Lab 03
+       6. Lab 04
      Pergunta-guia: Dá para encontrar grupos sem ninguém dizer quais são?
      Fala: Mudamos de tipo de aprendizado: agora não há rótulos. O K-Means descobre grupos
      pela distância — a mesma ideia de distância do KNN da semana passada.
@@ -78,7 +78,7 @@ MÓDULO 04 · K-MEANS & CLUSTERING
      permitem um gráfico 2D. Como o K-Means, a PCA é não supervisionada e precisa de dados
      padronizados.
 
-[10] Os dados do Lab 03 e a régua comum  [no notebook]
+[10] Os dados do Lab 04 e a régua comum  [no notebook]
      Comandos:
        1. from sklearn.cluster import KMeans — a célula de preparação
        2. pd.read_csv() · head() — 4 medidas, nenhum alvo
@@ -139,15 +139,15 @@ MÓDULO 04 · K-MEANS & CLUSTERING
      números. Use → para passar de comando em comando (ou clique na lista); os controles
      mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.
 
-[14] Lab 03 · Encontre perfis de consumo
-     Notebook: 03_clustering.ipynb
+[14] Lab 04 · Encontre perfis de consumo
+     Notebook: 04_clustering.ipynb
      Passos:
        1. Explorar os dados sintéticos de consumo e sua variação
        2. Padronizar e aplicar o K-Means
        3. Comparar K pelo cotovelo e pela silhouette
        4. Testar sem padronização e interpretar centroides e perfis
      Para discutir: O cluster é útil para uma decisão real, ou só visualmente convincente?
-     Fala: Abra 03_clustering.ipynb.
+     Fala: Abra 04_clustering.ipynb.
 
 [15] Pausa
      Na tela: A seguir: visão computacional
@@ -242,7 +242,7 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
        4. Treino em três estágios
        5. Alucinação e RAG
        6. Imagem vira token
-       7. Lab 05
+
      Pergunta-guia: Como tudo isso vira um modelo que conversa?
      Fala: Chegamos aos LLMs. Vamos ver que eles reaproveitam tudo o que vimos: dados, perda
      e gradiente, vizinhos, grupos e até a visão computacional.
@@ -322,45 +322,34 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
      em embeddings (busca semântica, RAG). K-Means: agrupar embeddings. Visão: imagens viram
      tokens. A escala muda; a lógica não.
 
-[38] Lab 05 · Brinque com o próximo token
-     Notebook: 05_llms.ipynb
-     Passos:
-       1. Logits → softmax → probabilidades
-       2. Mudar a temperatura e comparar as distribuições
-       3. Amostrar tokens com semente fixa
-       4. DistilGPT2 real: opcional, não depende do download
-     Para discutir: Por que a mesma pergunta pode gerar respostas diferentes?
-     Fala: Abra 05_llms.ipynb. Logits, softmax e temperatura funcionam localmente. O
-     DistilGPT2 é opcional e não deve comprometer a aula se o download falhar.
-
 --------------------------------------------------------------------------------------------
 MÓDULO 07 · DESAFIO FINAL
 --------------------------------------------------------------------------------------------
 
-[39] Capa do módulo 07 · Desafio Final
+[38] Capa do módulo 07 · Desafio Final
      Tópicos:
        1. Explorar o Wine Dataset
        2. Pipelines sem vazamento
        3. Comparar com validação cruzada
        4. Avaliar no teste uma única vez
        5. Interpretar o que o modelo aprendeu
-       6. Desafio 04
+       6. Desafio 07
      Pergunta-guia: Agora é com vocês.
      Fala: Hora de juntar tudo dos dois dias: dados, pipeline, comparação de modelos,
      avaliação honesta no teste e a interpretação do que o modelo aprendeu.
 
-[40] O desafio: de que uva é este vinho?
+[39] O desafio: de que uva é este vinho?
      Fala: Apresente o problema antes de abrir o notebook. São 178 vinhos da mesma região da
      Itália, com 13 medidas de laboratório cada, feitos com 3 cultivares (variedades de
      uva). A tarefa é prever a cultivar de um vinho novo só pela química: classificação com
-     3 classes, como o Iris do Lab 02. Avance pelos três blocos: construir (dois pipelines
+     3 classes, como o Iris do Lab 03. Avance pelos três blocos: construir (dois pipelines
      comparados pela validação cruzada no treino), avaliar (o escolhido no teste, uma única
      vez) e interpretar (que medidas separam as cultivares e onde o modelo erra ou hesita).
      Não há apresentação: a entrega é o notebook preenchido, com as respostas escritas da
      etapa 4. Feche com as três regras: são elas que você vai cobrar durante o desafio.
 
-[41] Desafio 04 · Sua missão: construir um modelo
-     Notebook: 04_desafio_final.ipynb
+[40] Desafio 07 · Sua missão: construir um modelo
+     Notebook: 07_desafio_final.ipynb
      Passos:
        1. Explorar features, target e classes (Wine Dataset)
        2. Separar treino/teste e montar dois pipelines sem vazamento
@@ -368,15 +357,11 @@ MÓDULO 07 · DESAFIO FINAL
        4. Avaliar o escolhido no teste e interpretar o que ele aprendeu e onde erra
      Para discutir: O pré-processamento está no pipeline? O teste foi usado para escolher
      hiperparâmetros?
-     Fala: Abra 04_desafio_final.ipynb (Wine Dataset). NÃO revele o gabarito. A entrega é o
+     Fala: Abra 07_desafio_final.ipynb (Wine Dataset). NÃO revele o gabarito. A entrega é o
      notebook preenchido, com as respostas escritas da etapa 4 (interpretação), sem
      apresentação. Dicas pontuais: “O pré-processamento está dentro do pipeline?”, “O teste
      foi usado para escolher hiperparâmetros?”. Se houver atraso, não sacrifique este
      desafio.
 
-[42] Não é magia. É aprendizagem medida
-     Fala: Peça a alguns grupos que leiam a interpretação escrita no notebook (sem
-     apresentação formal) e discuta: (1) Que padrão seu modelo aprendeu? (2) Onde errou e
-     por quê? (3) O que essa lógica tem em comum com os LLMs? Reforce: dados → previsão →
-     erro → ajuste → avaliação → generalização. Convide a turma a continuar experimentando
-     os notebooks.
+[41] Não é magia. É aprendizagem medida
+     Fala: Retome filtros, logits, probabilidades e avaliação em dados novos.

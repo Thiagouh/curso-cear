@@ -20,7 +20,7 @@
     <div class="lbl vi" style="letter-spacing:.3em">Machine Learning na Prática · Dia 2 de 2</div>
     <h1 style="font-size:96px;line-height:1.02;margin:26px 0 30px">Dos grupos às imagens e à linguagem</h1>
     <div class="mu" style="font-size:32px;font-style:italic">Hoje: agrupamento, visão computacional e LLMs</div>
-    <div class="row" style="gap:14px;margin-top:56px"><span class="pill vi">Dia 2 de 2</span><span class="pill vi" id="coverDur">4 horas</span><span class="pill vi">Google Colab</span><span class="pill vi">3 notebooks</span></div>
+    <div class="row" style="gap:14px;margin-top:56px"><span class="pill vi">Dia 2 de 2</span><span class="pill vi" id="coverDur">4 horas</span><span class="pill vi">Google Colab</span><span class="pill vi">2 notebooks</span></div>
     <div id="coverMods" style="display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:34px;font-size:18px;color:var(--mu)"></div>
   </div>
   <svg id="cover" viewBox="0 0 700 700" style="position:absolute;right:40px;top:110px;width:700px;height:700px"></svg>
@@ -38,14 +38,14 @@
 </section>
 
 <!-- AGENDA2 -->
-<section class="s" data-b="1" data-id="agenda" data-notes="AGENDA (2 min). Roteiro do dia 2: quatro módulos e o desafio final. Clique num módulo para pular; tecla M abre o mapa de slides.">
+<section class="s" data-b="1" data-id="agenda" data-notes="AGENDA (2 min). Roteiro do dia 2: três módulos, prática de K-Means e desafio final. Clique num módulo para pular; tecla M abre o mapa de slides.">
   <h2>O caminho de hoje</h2>
   <div class="mu" style="font-size:25px;margin-top:-18px" id="agSub"></div>
   <svg id="agSvg" viewBox="0 0 1408 600" style="width:1408px;height:600px;margin-top:10px"></svg>
 </section>
 
 <!-- M04 -->
-<section class="s sec" data-b="5" data-q="Dá para encontrar grupos sem ninguém dizer quais são?" data-items="K-Means passo a passo;Cotovelo e silhouette;Quando o K-Means falha;DBSCAN e hierárquico;PCA: reduzir dimensões;lab:Lab 03" data-notes="CAPA DO MÓDULO 04 (1 min). Mudamos de tipo de aprendizado: agora não há rótulos. O K-Means descobre grupos pela distância — a mesma ideia de distância do KNN da semana passada."></section>
+<section class="s sec" data-b="5" data-q="Dá para encontrar grupos sem ninguém dizer quais são?" data-items="K-Means passo a passo;Cotovelo e silhouette;Quando o K-Means falha;DBSCAN e hierárquico;PCA: reduzir dimensões;lab:Lab 04" data-notes="CAPA DO MÓDULO 04 (1 min). Mudamos de tipo de aprendizado: agora não há rótulos. O K-Means descobre grupos pela distância — a mesma ideia de distância do KNN da semana passada."></section>
 
 <!-- 20 -->
 <section class="s" data-b="5" data-id="km" data-notes="SLIDE 20 (5 min). Use “Passo” para alternar: (1) cada ponto vai ao centroide mais próximo, (2) cada centroide vira a média do seu grupo. Repita até estabilizar. Sorteie de novo para mostrar que a inicialização importa. O cluster não recebe significado automaticamente: a interpretação vem depois.">
@@ -109,7 +109,7 @@
 
 <!-- CMD KDADOS -->
 <section class="s" data-b="5" data-cmd="kdados" data-notes="NO NOTEBOOK · DADOS E ESCALA (4 min). Comece pelo que falta: sem rótulo, não há train_test_split nem acurácia. head: 4 hábitos de consumo, nenhum alvo. describe: aponte a linha std (consumo 237 kWh × fim de semana 9,7 pontos) e pergunte qual coluna mandaria numa distância. StandardScaler: alterne antes, depois e média e desvio; o cliente 1 (85 % à noite) vira +1,44. Use → para passar de comando em comando (ou clique na lista); os controles mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.">
-  <h2>Os dados do Lab 03 e a régua comum</h2>
+  <h2>Os dados do Lab 04 e a régua comum</h2>
 </section>
 
 <!-- CMD KFIT -->
@@ -128,7 +128,7 @@
 </section>
 
 <!-- 22 LAB03 -->
-<section class="s lab" data-b="5" data-lab="03|Encontre perfis de consumo|03_clustering.ipynb|20|gr" data-steps="00–05|Explorar os dados sintéticos de consumo e sua variação;05–10|Padronizar e aplicar o K-Means;10–15|Comparar K pelo cotovelo e pela silhouette;15–20|Testar sem padronização e interpretar centroides e perfis" data-q="O cluster é útil para uma decisão real, ou só visualmente convincente?" data-notes="SLIDE 22 — LAB 03 (20 min). Abra 03_clustering.ipynb."></section>
+<section class="s lab" data-b="5" data-lab="04|Encontre perfis de consumo|04_clustering.ipynb|20|gr" data-steps="00–05|Explorar os dados sintéticos de consumo e sua variação;05–10|Padronizar e aplicar o K-Means;10–15|Comparar K pelo cotovelo e pela silhouette;15–20|Testar sem padronização e interpretar centroides e perfis" data-q="O cluster é útil para uma decisão real, ou só visualmente convincente?" data-notes="SLIDE 22 — LAB 04 (20 min). Abra 04_clustering.ipynb."></section>
 
 <!-- PAUSE3 -->
 <section class="s" data-b="5" data-pause="10" data-next="A seguir: visão computacional" data-nochrome="1" data-notes="PAUSA (10 min). Clique em Iniciar."></section>
@@ -249,7 +249,7 @@
 <section class="s" data-b="6" data-pause="10" data-next="A seguir: modelos de linguagem" data-nochrome="1" data-notes="PAUSA (10 min). Clique em Iniciar."></section>
 
 <!-- M06 -->
-<section class="s sec" data-b="7" data-q="Como tudo isso vira um modelo que conversa?" data-items="Próximo token e tokens;Embeddings e atenção;Temperatura;Treino em três estágios;Alucinação e RAG;Imagem vira token;lab:Lab 05" data-notes="CAPA DO MÓDULO 06 (1 min). Chegamos aos LLMs. Vamos ver que eles reaproveitam tudo o que vimos: dados, perda e gradiente, vizinhos, grupos e até a visão computacional."></section>
+<section class="s sec" data-b="7" data-q="Como tudo isso vira um modelo que conversa?" data-items="Próximo token e tokens;Embeddings e atenção;Temperatura;Treino em três estágios;Alucinação e RAG;Imagem vira token" data-notes="CAPA DO MÓDULO 06 (1 min). Chegamos aos LLMs. Vamos ver que eles reaproveitam tudo o que vimos: dados, perda e gradiente, vizinhos, grupos e até a visão computacional."></section>
 
 <!-- 25 -->
 <section class="s" data-b="7" data-notes="SLIDE 25 (4 min). Projete “O céu hoje está ___” e peça palpites ANTES de avançar. Probabilidades ilustrativas. No pré-treinamento, LLMs autorregressivos aprendem a prever o próximo token em grandes quantidades de texto — aprendizado autossupervisionado. O pós-treinamento (instruções, preferências) é outro estágio.">
@@ -372,21 +372,18 @@
   <div class="f big" data-f="6" style="font-size:38px;margin-top:30px"><span class="mu">A escala muda.</span> A lógica é a mesma.</div>
 </section>
 
-<!-- 30 LAB05 -->
-<section class="s lab" data-b="7" data-lab="05|Brinque com o próximo token|05_llms.ipynb|10|vi" data-steps="passo 1|Logits → softmax → probabilidades;passo 2|Mudar a temperatura e comparar as distribuições;passo 3|Amostrar tokens com semente fixa;extra|DistilGPT2 real: opcional, não depende do download" data-q="Por que a mesma pergunta pode gerar respostas diferentes?" data-notes="SLIDE 30 — LAB 05 (10 min). Abra 05_llms.ipynb. Logits, softmax e temperatura funcionam localmente. O DistilGPT2 é opcional e não deve comprometer a aula se o download falhar."></section>
-
 <!-- M07 -->
-<section class="s sec" data-b="8" data-q="Agora é com vocês." data-items="Explorar o Wine Dataset;Pipelines sem vazamento;Comparar com validação cruzada;Avaliar no teste uma única vez;Interpretar o que o modelo aprendeu;lab:Desafio 04" data-notes="CAPA DO DESAFIO (1 min). Hora de juntar tudo dos dois dias: dados, pipeline, comparação de modelos, avaliação honesta no teste e a interpretação do que o modelo aprendeu."></section>
+<section class="s sec" data-b="8" data-q="Agora é com vocês." data-items="Explorar o Wine Dataset;Pipelines sem vazamento;Comparar com validação cruzada;Avaliar no teste uma única vez;Interpretar o que o modelo aprendeu;lab:Desafio 07" data-notes="CAPA DO DESAFIO (1 min). Hora de juntar tudo dos dois dias: dados, pipeline, comparação de modelos, avaliação honesta no teste e a interpretação do que o modelo aprendeu."></section>
 
 <!-- O DESAFIO -->
-<section class="s" data-b="8" data-notes="O DESAFIO (5 min). Apresente o problema antes de abrir o notebook. São 178 vinhos da mesma região da Itália, com 13 medidas de laboratório cada, feitos com 3 cultivares (variedades de uva). A tarefa é prever a cultivar de um vinho novo só pela química: classificação com 3 classes, como o Iris do Lab 02. Avance pelos três blocos: construir (dois pipelines comparados pela validação cruzada no treino), avaliar (o escolhido no teste, uma única vez) e interpretar (que medidas separam as cultivares e onde o modelo erra ou hesita). Não há apresentação: a entrega é o notebook preenchido, com as respostas escritas da etapa 4. Feche com as três regras: são elas que você vai cobrar durante o desafio.">
+<section class="s" data-b="8" data-notes="O DESAFIO (5 min). Apresente o problema antes de abrir o notebook. São 178 vinhos da mesma região da Itália, com 13 medidas de laboratório cada, feitos com 3 cultivares (variedades de uva). A tarefa é prever a cultivar de um vinho novo só pela química: classificação com 3 classes, como o Iris do Lab 03. Avance pelos três blocos: construir (dois pipelines comparados pela validação cruzada no treino), avaliar (o escolhido no teste, uma única vez) e interpretar (que medidas separam as cultivares e onde o modelo erra ou hesita). Não há apresentação: a entrega é o notebook preenchido, com as respostas escritas da etapa 4. Feche com as três regras: são elas que você vai cobrar durante o desafio.">
   <h2>O desafio: de que uva é este vinho?</h2>
   <div class="row" style="gap:22px;align-items:stretch">
     <div class="card" style="flex:1.15;border-left:6px solid var(--ye)">
       <div class="lbl ye" style="font-size:14px">O problema</div>
       <div style="font-size:26px;margin-top:12px;line-height:1.45">Um laboratório analisou <b class="ye">178 vinhos</b> da mesma região da Itália. Cada um tem <b class="ye">13 medidas químicas</b> e vem de uma de <b class="ye">3 cultivares</b> (variedades de uva).</div>
       <div style="font-size:26px;margin-top:18px;line-height:1.45"><b>Missão:</b> prever a cultivar de um vinho novo só pela química.</div>
-      <div class="mu" style="font-size:19px;margin-top:18px">classificação com 3 classes, como o Iris do Lab 02 · Wine Dataset do scikit-learn</div>
+      <div class="mu" style="font-size:19px;margin-top:18px">classificação com 3 classes, como o Iris do Lab 03 · Wine Dataset do scikit-learn</div>
     </div>
     <div class="card mono" style="flex:1;font-size:17px;line-height:1.7">
       <div class="lbl mu" style="font-size:13px;font-family:Inter">3 dos 178 vinhos</div>
@@ -408,16 +405,16 @@
 </section>
 
 <!-- 31 -->
-<section class="s lab" data-b="8" data-lab="04|Sua missão: construir um modelo|04_desafio_final.ipynb|45|ye" data-steps="00–08|Explorar features, target e classes (Wine Dataset);08–18|Separar treino/teste e montar dois pipelines sem vazamento;18–30|Comparar os modelos com validação cruzada no treino;30–45|Avaliar o escolhido no teste e interpretar o que ele aprendeu e onde erra" data-q="O pré-processamento está no pipeline? O teste foi usado para escolher hiperparâmetros?" data-notes="SLIDE 31 — DESAFIO FINAL (45 min). Abra 04_desafio_final.ipynb (Wine Dataset). NÃO revele o gabarito. A entrega é o notebook preenchido, com as respostas escritas da etapa 4 (interpretação), sem apresentação. Dicas pontuais: “O pré-processamento está dentro do pipeline?”, “O teste foi usado para escolher hiperparâmetros?”. Se houver atraso, não sacrifique este desafio."></section>
+<section class="s lab" data-b="8" data-lab="07|Sua missão: construir um modelo|07_desafio_final.ipynb|45|ye" data-steps="00–08|Explorar features, target e classes (Wine Dataset);08–18|Separar treino/teste e montar dois pipelines sem vazamento;18–30|Comparar os modelos com validação cruzada no treino;30–45|Avaliar o escolhido no teste e interpretar o que ele aprendeu e onde erra" data-q="O pré-processamento está no pipeline? O teste foi usado para escolher hiperparâmetros?" data-notes="SLIDE 31 — DESAFIO FINAL (45 min). Abra 07_desafio_final.ipynb (Wine Dataset). NÃO revele o gabarito. Vitor conduz a atividade. A entrega é o notebook preenchido, com as respostas escritas da etapa 4 (interpretação), sem apresentação. Dicas pontuais: “O pré-processamento está dentro do pipeline?”, “O teste foi usado para escolher hiperparâmetros?”. Se houver atraso, não sacrifique este desafio."></section>
 
 <!-- 32 -->
-<section class="s" data-b="8" data-notes="SLIDE 32 (12 min). Peça a alguns grupos que leiam a interpretação escrita no notebook (sem apresentação formal) e discuta: (1) Que padrão seu modelo aprendeu? (2) Onde errou e por quê? (3) O que essa lógica tem em comum com os LLMs? Reforce: dados → previsão → erro → ajuste → avaliação → generalização. Convide a turma a continuar experimentando os notebooks.">
+<section class="s" data-b="8" data-notes="ENCERRAMENTO (12 min). Vitor discute os resultados do desafio: o padrão aprendido, os erros e a generalização em dados novos. Retome também filtros, logits e probabilidades.">
   <h1 style="font-size:76px;line-height:1.08;margin-top:40px"><span class="mu">Não é magia.</span><br>É aprendizagem medida</h1>
   <div id="chain" class="row" style="gap:0;margin-top:70px;justify-content:space-between"></div>
   <div class="grid3 f" data-f="7" style="margin-top:60px">
-    <div class="card"><span class="mono mu">01</span> <b style="font-size:26px">Que padrão seu modelo aprendeu?</b></div>
-    <div class="card"><span class="mono mu">02</span> <b style="font-size:26px">Onde errou, e por quê?</b></div>
-    <div class="card"><span class="mono mu">03</span> <b style="font-size:26px">O que isso tem em comum com os LLMs?</b></div></div>
+    <div class="card"><span class="mono mu">01</span> <b style="font-size:26px">O que uma CNN aprende nos filtros?</b></div>
+    <div class="card"><span class="mono mu">02</span> <b style="font-size:26px">Por que avaliar com dados novos?</b></div>
+    <div class="card"><span class="mono mu">03</span> <b style="font-size:26px">Como os logits viram tokens?</b></div></div>
   <div class="f mu" data-f="8" style="margin-top:34px;font-size:21px"><b class="cy">Para continuar:</b> documentação do scikit-learn · Kaggle Learn · curso de NLP da Hugging Face · os notebooks do curso</div>
 </section>
 <svg width="0" height="0" style="position:absolute"><defs>

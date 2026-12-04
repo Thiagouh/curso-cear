@@ -50,7 +50,7 @@ const modMin={},modLabs={},firstOf={};
 const isBreak=s=>s.dataset.pause&&!s.dataset.label;
 let breakMin=0;
 slides.forEach((s,i)=>{const b=+s.dataset.b;if(isBreak(s))breakMin+=+s.dataset.pause;else modMin[b]=(modMin[b]||0)+minsOf(s);if(!(b in firstOf))firstOf[b]=i;
-  if(s.dataset.lab){const num=s.dataset.lab.split('|')[0];(modLabs[b]=modLabs[b]||[]).push((num==='04'?'Desafio ':'Lab ')+num)}});
+  if(s.dataset.lab){const num=s.dataset.lab.split('|')[0];(modLabs[b]=modLabs[b]||[]).push((num==='07'?'Desafio ':'Lab ')+num)}});
 slides.forEach((s,i)=>{
   const b=+s.dataset.b;s.style.setProperty('--acc',COL[(BLK[b]||[0,0,'cy'])[2]]);
   if(b&&!s.classList.contains('sec')){const B=BLK[b];const d=document.createElement('div');d.className='blk '+B[2];
@@ -63,7 +63,7 @@ slides.forEach((s,i)=>{
   const n=document.createElement('div');n.className='num';n.textContent=String(i+1).padStart(2,'0');s.append(n);
   if(s.dataset.lab){const [num,name,file,mins,c]=s.dataset.lab.split('|');const col=COL[c];
     const steps=s.dataset.steps.split(';').map(x=>x.split('|'));
-    s.insertAdjacentHTML('beforeend',`<div class="side" style="background:${col}"><div class="lbl" style="letter-spacing:.4em">${num==='04'?'Desafio':'Lab'}</div><div class="n">${num}</div><h3>${name}</h3><div class="file" style="color:${col}">${file}</div><div class="t">Google Colab</div></div>
+    s.insertAdjacentHTML('beforeend',`<div class="side" style="background:${col}"><div class="lbl" style="letter-spacing:.4em">${num==='07'?'Desafio':'Lab'}</div><div class="n">${num}</div><h3>${name}</h3><div class="file" style="color:${col}">${file}</div><div class="t">Google Colab</div></div>
     <div class="steps" style="color:${col}"><div class="rail" style="background:${col}"></div>${steps.map((st,k)=>`<div class="st f" data-f="${k+1}"><span class="o"></span><b>${String(k+1).padStart(2,'0')}</b><span style="color:var(--tx)">${st[1]}</span></div>`).join('')}</div>
     <div class="q f" data-f="${steps.length+1}" style="border-color:${col}"><div class="lbl" style="color:${col}">Para discutir</div><p>${s.dataset.q}</p></div>`)}
 });
@@ -94,7 +94,7 @@ function full(){try{document.fullscreenElement?document.exitFullscreen():documen
 $('#bNext').onclick=next;$('#bPrev').onclick=prev;$('#bNotes').onclick=()=>$('#notes').classList.toggle('on');$('#bFull').onclick=full;
 /* ---------- overview map ---------- */
 const ov=document.createElement('div');ov.id='ov';document.body.append(ov);
-const titleOf=s=>s.classList.contains('sec')?'Capa do módulo':s.dataset.lab?(s.dataset.lab.split('|')[0]==='04'?'Desafio: ':'Lab: ')+s.dataset.lab.split('|')[1]:s.dataset.pause?(s.dataset.label||'Pausa'):(($('h2',s)||$('h1',s)||{}).textContent||'').replace(/\s+/g,' ').trim();
+const titleOf=s=>s.classList.contains('sec')?'Capa do módulo':s.dataset.lab?(s.dataset.lab.split('|')[0]==='07'?'Desafio: ':'Lab: ')+s.dataset.lab.split('|')[1]:s.dataset.pause?(s.dataset.label||'Pausa'):(($('h2',s)||$('h1',s)||{}).textContent||'').replace(/\s+/g,' ').trim();
 function buildOv(){let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px"><b style="font:700 28px 'Space Grotesk'">Mapa da aula</b><span style="color:#8A94B8">clique para ir · M ou Esc fecha</span></div><div class="g">`;
   for(let b=1;b<=8;b++){if(!(b in modMin))continue;const B=BLK[b],c=COL[B[2]];h+=`<div><h4 style="color:${c}">${B[0]} · ${B[3]}</h4>`;
     slides.forEach((s,i)=>{const sb=+s.dataset.b;if(sb!==b&&!(b===1&&sb===0))return;h+=`<button data-i="${i}" class="${i===cur?'cur':''}" style="--c:${c}"><span style="color:#5A6488;font-family:'JetBrains Mono'">${String(i+1).padStart(2,'0')}</span><span>${titleOf(s)}</span></button>`});h+='</div>'}
@@ -136,7 +136,7 @@ if($('#agSvg')){const seq=[];slides.forEach((s,i)=>{if(s.classList.contains('sec
  $('#agSub').textContent=`Dia ${DAY} de 2 · ${n} módulos · clique num módulo para ir até ele`}
 
 /* ---------- datasets ---------- */
-if($('#dsGrid')){const D=[['Regressão','am','Alunos (limpo)','392 alunos × 6 features','alvo: a nota final','Lab 01'],['Classificação','pk','Iris','150 flores × 4 medidas','alvo: espécie (3 classes)','Lab 02'],['Clustering','gr','Consumo (sintético)','clientes × hábitos de compra','sem alvo: descobrir grupos','Lab 03'],['Classificação','ye','Wine','178 vinhos × 13 medidas químicas','alvo: cultivar (3 classes)','Desafio 04'],['Visão','or','MNIST (exemplo)','70.000 imagens de 28 × 28 pixels','alvo: dígito de 0 a 9','Módulo 05'],['Linguagem','vi','Texto','frases → tokens','alvo: o próximo token','Lab 05']];
+if($('#dsGrid')){const D=[['Regressão','am','Alunos (limpo)','392 alunos × 6 features','alvo: a nota final','Módulo 02'],['Classificação','pk','Iris','150 flores × 4 medidas','alvo: espécie (3 classes)','Módulo 03'],['Clustering','gr','Consumo (sintético)','clientes × hábitos de compra','sem alvo: descobrir grupos','Lab 04'],['Visão','or','Digits','1.797 imagens de 8 × 8 pixels','alvo: dígito de 0 a 9','Módulo 05'],['Linguagem','vi','Texto','frases → tokens','alvo: o próximo token','Módulo 06'],['Classificação','ye','Wine','178 vinhos × 13 medidas químicas','alvo: cultivar (3 classes)','Desafio 07']];
  $('#dsGrid').innerHTML=D.map(([t,c,n,s,a,w])=>`<div class="card" style="border-top:4px solid var(--${c})"><div class="row" style="justify-content:space-between;align-items:center"><span class="lbl ${c}" style="font-size:14px">${t}</span><span class="pill ${c}" style="font-size:14px;padding:4px 12px">${w}</span></div><div class="big" style="font-size:38px;margin:18px 0 12px">${n}</div><div class="mono mu" style="font-size:19px">${s}</div><div style="font-size:21px;margin-top:12px">${a}</div></div>`).join('')}
 
 /* ---------- 06 table highlight ---------- */
@@ -516,7 +516,7 @@ const tbl=(head,rows)=>`<table class="dt"><tr>${head.map(h=>`<th>${h}</th>`).joi
 if($('#messyTbl')){
  const R=[[2,6,'noite','4,1'],[5,2,'manhã','7,3'],[8,null,'Manhã','8,9'],[3,4,'tarde','5,2'],[5,2,'manhã','7,3'],[80,1,'MANHÃ ','9,1'],[null,3,'manha','6,0'],[6,0,'tarde',null]];
  const C=[[2,6,'noite','4,1'],[5,2,'manhã','7,3'],[8,'~2,5','~manhã','8,9'],[3,4,'tarde','5,2'],['~8,0',1,'~manhã','9,1'],['~5,0',3,'~manhã','6,0']];
- const P=[['Valores faltantes','am','imputar (ex.: mediana) ou remover · sem o alvo, a linha sai do treino'],['Duplicados','rd','remover: a mesma linha conta duas vezes'],['Outliers','pk','investigar: 80 h por semana? provável erro de digitação (8,0)'],['Categorias inconsistentes','vi','padronizar: minúsculas, sem acento solto nem espaços'],['Tabela limpa','gr','8 linhas → 6 · cada decisão registrada no notebook']];
+ const P=[['Valores faltantes','am','imputar (ex.: mediana) ou remover · sem o alvo, a linha sai do treino'],['Duplicados','rd','remover: a mesma linha conta duas vezes'],['Outliers','pk','investigar: 80 h por semana? provável erro de digitação (8,0)'],['Categorias inconsistentes','vi','padronizar: minúsculas, sem acento solto nem espaços'],['Tabela limpa','gr','8 linhas → 6 · cada decisão registrada']];
  const H=['#','Horas','Faltas','Turno','Nota'];
  function draw(k){const td=(v,st)=>`<td style="${st||''}">${v===null?'NaN':v}</td>`;let rows;
   if(k<5)rows=R.map((r,i)=>{const dup=k>=2&&i===4,inc=!['manhã','noite','tarde'].includes(r[2]);
