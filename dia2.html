@@ -38,7 +38,7 @@
 </section>
 
 <!-- AGENDA2 -->
-<section class="s" data-b="1" data-id="agenda" data-notes="AGENDA (2 min). Roteiro do dia 2: três módulos e dois laboratórios: K-Means e LLMs. Clique num módulo para pular; tecla M abre o mapa de slides.">
+<section class="s" data-b="1" data-id="agenda" data-notes="AGENDA (2 min). Roteiro do dia 2: três módulos, prática de K-Means e desafio final. Clique num módulo para pular; tecla M abre o mapa de slides.">
   <h2>O caminho de hoje</h2>
   <div class="mu" style="font-size:25px;margin-top:-18px" id="agSub"></div>
   <svg id="agSvg" viewBox="0 0 1408 600" style="width:1408px;height:600px;margin-top:10px"></svg>
@@ -249,7 +249,7 @@
 <section class="s" data-b="6" data-pause="10" data-next="A seguir: modelos de linguagem" data-nochrome="1" data-notes="PAUSA (10 min). Clique em Iniciar."></section>
 
 <!-- M06 -->
-<section class="s sec" data-b="7" data-q="Como tudo isso vira um modelo que conversa?" data-items="Próximo token e tokens;Embeddings e atenção;Temperatura;Treino em três estágios;Alucinação e RAG;Imagem vira token;lab:Lab 06" data-notes="CAPA DO MÓDULO 06 (1 min). Chegamos aos LLMs. Vamos ver que eles reaproveitam tudo o que vimos: dados, perda e gradiente, vizinhos, grupos e até a visão computacional."></section>
+<section class="s sec" data-b="7" data-q="Como tudo isso vira um modelo que conversa?" data-items="Próximo token e tokens;Embeddings e atenção;Temperatura;Treino em três estágios;Alucinação e RAG;Imagem vira token" data-notes="CAPA DO MÓDULO 06 (1 min). Chegamos aos LLMs. Vamos ver que eles reaproveitam tudo o que vimos: dados, perda e gradiente, vizinhos, grupos e até a visão computacional."></section>
 
 <!-- 25 -->
 <section class="s" data-b="7" data-notes="SLIDE 25 (4 min). Projete “O céu hoje está ___” e peça palpites ANTES de avançar. Probabilidades ilustrativas. No pré-treinamento, LLMs autorregressivos aprendem a prever o próximo token em grandes quantidades de texto — aprendizado autossupervisionado. O pós-treinamento (instruções, preferências) é outro estágio.">
@@ -372,11 +372,43 @@
   <div class="f big" data-f="6" style="font-size:38px;margin-top:30px"><span class="mu">A escala muda.</span> A lógica é a mesma.</div>
 </section>
 
-<!-- 30 LAB05 -->
-<section class="s lab" data-b="7" data-lab="06|Brinque com o próximo token|06_llms.ipynb|25|vi" data-steps="passo 1|Logits → softmax → probabilidades;passo 2|Mudar a temperatura e comparar as distribuições;passo 3|Amostrar tokens e gerar uma frase;extra|DistilGPT2 real (opcional, requer download)" data-q="Por que a mesma pergunta pode gerar respostas diferentes?" data-notes="SLIDE 30 — LAB 06 (25 min). Abra 06_llms.ipynb. Logits, softmax e temperatura funcionam localmente. O DistilGPT2 é opcional e não deve comprometer a aula se o download falhar."></section>
+<!-- M07 -->
+<section class="s sec" data-b="8" data-q="Agora é com vocês." data-items="Explorar o Wine Dataset;Pipelines sem vazamento;Comparar com validação cruzada;Avaliar no teste uma única vez;Interpretar o que o modelo aprendeu;lab:Desafio 07" data-notes="CAPA DO DESAFIO (1 min). Hora de juntar tudo dos dois dias: dados, pipeline, comparação de modelos, avaliação honesta no teste e a interpretação do que o modelo aprendeu."></section>
+
+<!-- O DESAFIO -->
+<section class="s" data-b="8" data-notes="O DESAFIO (5 min). Apresente o problema antes de abrir o notebook. São 178 vinhos da mesma região da Itália, com 13 medidas de laboratório cada, feitos com 3 cultivares (variedades de uva). A tarefa é prever a cultivar de um vinho novo só pela química: classificação com 3 classes, como o Iris do Lab 03. Avance pelos três blocos: construir (dois pipelines comparados pela validação cruzada no treino), avaliar (o escolhido no teste, uma única vez) e interpretar (que medidas separam as cultivares e onde o modelo erra ou hesita). Não há apresentação: a entrega é o notebook preenchido, com as respostas escritas da etapa 4. Feche com as três regras: são elas que você vai cobrar durante o desafio.">
+  <h2>O desafio: de que uva é este vinho?</h2>
+  <div class="row" style="gap:22px;align-items:stretch">
+    <div class="card" style="flex:1.15;border-left:6px solid var(--ye)">
+      <div class="lbl ye" style="font-size:14px">O problema</div>
+      <div style="font-size:26px;margin-top:12px;line-height:1.45">Um laboratório analisou <b class="ye">178 vinhos</b> da mesma região da Itália. Cada um tem <b class="ye">13 medidas químicas</b> e vem de uma de <b class="ye">3 cultivares</b> (variedades de uva).</div>
+      <div style="font-size:26px;margin-top:18px;line-height:1.45"><b>Missão:</b> prever a cultivar de um vinho novo só pela química.</div>
+      <div class="mu" style="font-size:19px;margin-top:18px">classificação com 3 classes, como o Iris do Lab 03 · Wine Dataset do scikit-learn</div>
+    </div>
+    <div class="card mono" style="flex:1;font-size:17px;line-height:1.7">
+      <div class="lbl mu" style="font-size:13px;font-family:Inter">3 dos 178 vinhos</div>
+      <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1.1fr;gap:4px 12px;margin-top:10px">
+        <b class="mu">álcool</b><b class="mu">flavon.</b><b class="mu">cor</b><b class="mu">prolina</b><b class="ye">cultivar</b>
+        <span>14,2</span><span>3,06</span><span>5,6</span><span>1065</span><b class="ye">0</b>
+        <span>12,3</span><span>2,03</span><span>3,4</span><span>510</span><b class="ye">1</b>
+        <span>13,3</span><span>0,76</span><span>8,4</span><span>650</span><b class="ye">2</b>
+      </div>
+      <div class="mu" style="font-size:16px;margin-top:12px;font-family:Inter">+ 9 colunas · escalas bem diferentes (a prolina passa de 1 000)</div>
+    </div>
+  </div>
+  <div class="row" style="gap:22px;align-items:stretch;margin-top:22px">
+    <div class="card f" data-f="1" style="flex:1;border-top:4px solid var(--ye)"><div class="mono big ye" style="font-size:40px">1</div><b style="font-size:26px;display:block;margin:8px 0 6px">Construir</b><div class="mu" style="font-size:19px">dois pipelines; comparar pela validação cruzada no treino e escolher um</div></div>
+    <div class="card f" data-f="2" style="flex:1;border-top:4px solid var(--ye)"><div class="mono big ye" style="font-size:40px">2</div><b style="font-size:26px;display:block;margin:8px 0 6px">Avaliar</b><div class="mu" style="font-size:19px">o escolhido no teste, uma única vez: acurácia e matriz de confusão</div></div>
+    <div class="card f" data-f="3" style="flex:1;border-top:4px solid var(--ye)"><div class="mono big ye" style="font-size:40px">3</div><b style="font-size:26px;display:block;margin:8px 0 6px">Interpretar</b><div class="mu" style="font-size:19px">que medidas separam as cultivares? onde o modelo erra ou hesita, e por quê?</div></div>
+  </div>
+  <div class="f mu" data-f="4" style="margin-top:22px;font-size:21px"><b class="ye">Regras:</b> pré-processamento dentro do pipeline · teste só no fim · toda escolha justificada pela validação cruzada · a entrega é o notebook com as respostas escritas</div>
+</section>
+
+<!-- 31 -->
+<section class="s lab" data-b="8" data-lab="07|Sua missão: construir um modelo|07_desafio_final.ipynb|45|ye" data-steps="00–08|Explorar features, target e classes (Wine Dataset);08–18|Separar treino/teste e montar dois pipelines sem vazamento;18–30|Comparar os modelos com validação cruzada no treino;30–45|Avaliar o escolhido no teste e interpretar o que ele aprendeu e onde erra" data-q="O pré-processamento está no pipeline? O teste foi usado para escolher hiperparâmetros?" data-notes="SLIDE 31 — DESAFIO FINAL (45 min). Abra 07_desafio_final.ipynb (Wine Dataset). NÃO revele o gabarito. Vitor conduz a atividade. A entrega é o notebook preenchido, com as respostas escritas da etapa 4 (interpretação), sem apresentação. Dicas pontuais: “O pré-processamento está dentro do pipeline?”, “O teste foi usado para escolher hiperparâmetros?”. Se houver atraso, não sacrifique este desafio."></section>
 
 <!-- 32 -->
-<section class="s" data-b="7" data-notes="ENCERRAMENTO (12 min). Retome filtros, logits, probabilidades e avaliação em dados novos.">
+<section class="s" data-b="8" data-notes="ENCERRAMENTO (12 min). Vitor discute os resultados do desafio: o padrão aprendido, os erros e a generalização em dados novos. Retome também filtros, logits e probabilidades.">
   <h1 style="font-size:76px;line-height:1.08;margin-top:40px"><span class="mu">Não é magia.</span><br>É aprendizagem medida</h1>
   <div id="chain" class="row" style="gap:0;margin-top:70px;justify-content:space-between"></div>
   <div class="grid3 f" data-f="7" style="margin-top:60px">
