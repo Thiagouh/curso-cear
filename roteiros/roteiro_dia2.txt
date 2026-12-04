@@ -5,8 +5,8 @@ Sem rótulos, visão e linguagem
 
 ANTES DE COMEÇAR
   - Abrir dia2.html no navegador (F = tela cheia, N = notas, M = mapa de slides).
-  - Deixar no Colab: 03_clustering, 05_llms e 04_desafio_final.
-  - Combinar a formação dos grupos para o desafio final.
+  - Deixar no Colab: 04_clustering, 05_visao_computacional e 06_llms.
+  - A atividade de visão não exige GPU; CNN e DistilGPT2 são extras opcionais.
 
 
 --------------------------------------------------------------------------------------------
@@ -25,7 +25,7 @@ INTRODUÇÃO
      overfitting.
 
 [03] O caminho de hoje
-     Fala: Roteiro do dia 2: quatro módulos e o desafio final. Clique num módulo para pular;
+     Fala: Roteiro do dia 2: três módulos com um laboratório cada. Clique num módulo para pular;
      tecla M abre o mapa de slides.
 
 --------------------------------------------------------------------------------------------
@@ -39,7 +39,7 @@ MÓDULO 04 · K-MEANS & CLUSTERING
        3. Quando o K-Means falha
        4. DBSCAN e hierárquico
        5. PCA: reduzir dimensões
-       6. Lab 03
+       6. Lab 04
      Pergunta-guia: Dá para encontrar grupos sem ninguém dizer quais são?
      Fala: Mudamos de tipo de aprendizado: agora não há rótulos. O K-Means descobre grupos
      pela distância — a mesma ideia de distância do KNN da semana passada.
@@ -78,7 +78,7 @@ MÓDULO 04 · K-MEANS & CLUSTERING
      permitem um gráfico 2D. Como o K-Means, a PCA é não supervisionada e precisa de dados
      padronizados.
 
-[10] Os dados do Lab 03 e a régua comum  [no notebook]
+[10] Os dados do Lab 04 e a régua comum  [no notebook]
      Comandos:
        1. from sklearn.cluster import KMeans — a célula de preparação
        2. pd.read_csv() · head() — 4 medidas, nenhum alvo
@@ -139,15 +139,15 @@ MÓDULO 04 · K-MEANS & CLUSTERING
      números. Use → para passar de comando em comando (ou clique na lista); os controles
      mudam o parâmetro destacado no código. A tecla D abre a descrição escrita do comando.
 
-[14] Lab 03 · Encontre perfis de consumo
-     Notebook: 03_clustering.ipynb
+[14] Lab 04 · Encontre perfis de consumo
+     Notebook: 04_clustering.ipynb
      Passos:
        1. Explorar os dados sintéticos de consumo e sua variação
        2. Padronizar e aplicar o K-Means
        3. Comparar K pelo cotovelo e pela silhouette
        4. Testar sem padronização e interpretar centroides e perfis
      Para discutir: O cluster é útil para uma decisão real, ou só visualmente convincente?
-     Fala: Abra 03_clustering.ipynb.
+     Fala: Abra 04_clustering.ipynb.
 
 [15] Pausa
      Na tela: A seguir: visão computacional
@@ -165,6 +165,7 @@ MÓDULO 05 · VISÃO COMPUTACIONAL
        4. Data augmentation
        5. Transfer learning
        6. Tarefas de visão
+       7. Lab 05
      Pergunta-guia: Como uma máquina enxerga?
      Fala: Para enxergar, precisamos de redes neurais. Começamos pelo neurônio (a nossa reta
      da semana passada com uma ativação) e chegamos às redes convolucionais e ao transfer
@@ -226,7 +227,17 @@ MÓDULO 05 · VISÃO COMPUTACIONAL
      simples, mas quebra com deslocamento, iluminação e fundo; K-Means agrupa cores para uma
      segmentação simples sem rótulos; e as CNNs aprendem as próprias features.
 
-[25] Pausa
+[25] Lab 05 · Como uma CNN enxerga?
+     Notebook: 05_visao_computacional.ipynb
+     Passos:
+       1. Pixels e shape da imagem.
+       2. Convolução: produto elemento a elemento e soma.
+       3. ReLU e max pooling.
+       4. Extra guiado: CNN pequena com treino pronto.
+     Fala: Digits vem com scikit-learn. Não precisa de GPU; se houver atraso,
+     pule o extra. Mostre os logits como ponte para o Lab 06.
+
+[26] Pausa
      Na tela: A seguir: modelos de linguagem
      Fala: Clique em Iniciar.
 
@@ -234,7 +245,7 @@ MÓDULO 05 · VISÃO COMPUTACIONAL
 MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
 --------------------------------------------------------------------------------------------
 
-[26] Capa do módulo 06 · Modelos de Linguagem (LLMs)
+[27] Capa do módulo 06 · Modelos de Linguagem (LLMs)
      Tópicos:
        1. Próximo token e tokens
        2. Embeddings e atenção
@@ -242,24 +253,24 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
        4. Treino em três estágios
        5. Alucinação e RAG
        6. Imagem vira token
-       7. Lab 05
+       7. Lab 06
      Pergunta-guia: Como tudo isso vira um modelo que conversa?
      Fala: Chegamos aos LLMs. Vamos ver que eles reaproveitam tudo o que vimos: dados, perda
      e gradiente, vizinhos, grupos e até a visão computacional.
 
-[27] Complete a frase
+[28] Complete a frase
      Fala: Projete “O céu hoje está ___” e peça palpites ANTES de avançar. Probabilidades
      ilustrativas. No pré-treinamento, LLMs autorregressivos aprendem a prever o próximo
      token em grandes quantidades de texto — aprendizado autossupervisionado. O pós-
      treinamento (instruções, preferências) é outro estágio.
 
-[28] Texto não entra como texto
+[29] Texto não entra como texto
      Fala: Digite qualquer frase no campo. Texto vira tokens, cada token vira um ID, cada ID
      é mapeado para um vetor (embedding), e a posição também entra. O “tokenizador” aqui é
      ilustrativo (corta palavras longas em pedaços); modelos reais usam BPE ou similares e
      cada um tokeniza de um jeito.
 
-[29] Palavras vizinhas: o KNN de volta
+[30] Palavras vizinhas: o KNN de volta
      Fala: Cada token vira um vetor: o embedding. Palavras usadas em contextos parecidos
      ficam próximas. Clique numa palavra: os 3 vizinhos mais próximos são exatamente o KNN
      do módulo 03 — é a base da busca semântica e do RAG. Clique em “Agrupar com K-Means”
@@ -268,25 +279,25 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
      próximo slide, que usa o contexto para decidir. Mapa 2D ilustrativo: embeddings reais
      têm centenas ou milhares de dimensões.
 
-[30] A palavra “ele” aponta para quem?
+[31] A palavra “ele” aponta para quem?
      Fala: Clique em qualquer palavra para ver para onde ela “olha”. Self-attention mistura
      informação do contexto. Q = consultas, K = chaves, V = valores. Em modelos
      autorregressivos, a máscara causal impede olhar tokens futuros (apagados). Pesos
      ilustrativos, não de um LLM real.
 
-[31] O Transformer transforma contexto em previsão
+[32] O Transformer transforma contexto em previsão
      Fala: Clique em “Gerar próximo token” várias vezes. Fluxo: tokens e posições →
      embeddings → N blocos Transformer → logits → softmax → escolha. O token escolhido volta
      ao contexto e o ciclo se repete (laço autorregressivo). Cada bloco tem atenção, MLP,
      conexões residuais e normalização. Probabilidades ilustrativas.
 
-[32] Uma pergunta. Muitas respostas possíveis
+[33] Uma pergunta. Muitas respostas possíveis
      Fala: Arraste a temperatura: ela divide os logits antes do softmax e muda a
      concentração da distribuição, sem retreinar. Baixa: previsível. Alta: probabilidade
      espalhada. Amostre algumas vezes em cada temperatura. Mais variedade NÃO é mais
      precisão factual: relacione a alucinações e verificação externa.
 
-[33] Como um LLM é treinado: três estágios
+[34] Como um LLM é treinado: três estágios
      Fala: Avance estágio por estágio. 1) Pré-treino: prever o próximo token em quantidades
      enormes de texto (autossupervisionado) — gera um modelo base, que só continua textos.
      2) Ajuste por instruções: exemplos de pergunta → boa resposta, aprendizado
@@ -294,89 +305,45 @@ MÓDULO 06 · MODELOS DE LINGUAGEM (LLMS)
      comparam respostas e o modelo é ajustado para preferir as melhores — aprendizado por
      reforço, o terceiro tipo do slide de abertura. Exemplo ilustrativo embaixo.
 
-[34] Plausível não é verdadeiro
+[35] Plausível não é verdadeiro
      Fala: O LLM é treinado para produzir texto plausível, não para checar fatos. Quando
      falta informação, ele completa com o que “soa certo”: datas, citações e referências
      inventadas. Avance para as causas e as mitigações. Temperatura baixa deixa a resposta
      mais previsível, mas não a torna verdadeira. Mitigações: RAG (dar fontes), pedir
      citações verificáveis, ferramentas (busca, código) e revisão humana.
 
-[35] RAG: o LLM consulta antes de responder
+[36] RAG: o LLM consulta antes de responder
      Fala: Retrieval-Augmented Generation: em vez de confiar só na memória do modelo,
      buscamos trechos relevantes numa base de documentos e os colocamos no prompt. Avance:
      (1) os documentos são quebrados em trechos e viram embeddings; (2) a pergunta também
      vira embedding; (3) buscamos os vizinhos mais próximos — o KNN do dia 1; (4) o LLM
      responde usando os trechos e cita a fonte. Documentos e resposta fictícios.
 
-[36] Imagem também vira token
+[37] Imagem também vira token
      Fala: Aqui os módulos 05 e 06 se encontram. Avance: a imagem é cortada em pedaços
      (patches); cada pedaço vira um vetor, como se fosse um token (ideia do Vision
      Transformer). Esses “tokens de imagem” entram na mesma sequência dos tokens de texto e
      o Transformer aplica atenção sobre tudo junto. A resposta sai pelo mesmo laço
      autorregressivo. Fluxo simplificado: cada modelo implementa de um jeito.
 
-[37] O que um LLM herdou de cada módulo
+[38] O que um LLM herdou de cada módulo
      Fala: Feche o arco: cada módulo do dia aparece dentro de um LLM. Dados: o pré-treino
      usa quantidades enormes de texto, e qualidade, viés e vazamento continuam importando.
      Regressão: perda + descida do gradiente, agora com bilhões de parâmetros. KNN: vizinhos
      em embeddings (busca semântica, RAG). K-Means: agrupar embeddings. Visão: imagens viram
      tokens. A escala muda; a lógica não.
 
-[38] Lab 05 · Brinque com o próximo token
-     Notebook: 05_llms.ipynb
+[39] Lab 06 · Brinque com o próximo token
+     Notebook: 06_llms.ipynb
      Passos:
        1. Logits → softmax → probabilidades
        2. Mudar a temperatura e comparar as distribuições
-       3. Amostrar tokens com semente fixa
-       4. DistilGPT2 real: opcional, não depende do download
+       3. Amostrar tokens e gerar uma frase
+       4. DistilGPT2 real: extra opcional, requer download
      Para discutir: Por que a mesma pergunta pode gerar respostas diferentes?
-     Fala: Abra 05_llms.ipynb. Logits, softmax e temperatura funcionam localmente. O
+     Fala: Abra 06_llms.ipynb. Logits, softmax e temperatura funcionam localmente. O
      DistilGPT2 é opcional e não deve comprometer a aula se o download falhar.
 
---------------------------------------------------------------------------------------------
-MÓDULO 07 · DESAFIO FINAL
---------------------------------------------------------------------------------------------
 
-[39] Capa do módulo 07 · Desafio Final
-     Tópicos:
-       1. Explorar o Wine Dataset
-       2. Pipelines sem vazamento
-       3. Comparar com validação cruzada
-       4. Avaliar no teste uma única vez
-       5. Interpretar o que o modelo aprendeu
-       6. Desafio 04
-     Pergunta-guia: Agora é com vocês.
-     Fala: Hora de juntar tudo dos dois dias: dados, pipeline, comparação de modelos,
-     avaliação honesta no teste e a interpretação do que o modelo aprendeu.
-
-[40] O desafio: de que uva é este vinho?
-     Fala: Apresente o problema antes de abrir o notebook. São 178 vinhos da mesma região da
-     Itália, com 13 medidas de laboratório cada, feitos com 3 cultivares (variedades de
-     uva). A tarefa é prever a cultivar de um vinho novo só pela química: classificação com
-     3 classes, como o Iris do Lab 02. Avance pelos três blocos: construir (dois pipelines
-     comparados pela validação cruzada no treino), avaliar (o escolhido no teste, uma única
-     vez) e interpretar (que medidas separam as cultivares e onde o modelo erra ou hesita).
-     Não há apresentação: a entrega é o notebook preenchido, com as respostas escritas da
-     etapa 4. Feche com as três regras: são elas que você vai cobrar durante o desafio.
-
-[41] Desafio 04 · Sua missão: construir um modelo
-     Notebook: 04_desafio_final.ipynb
-     Passos:
-       1. Explorar features, target e classes (Wine Dataset)
-       2. Separar treino/teste e montar dois pipelines sem vazamento
-       3. Comparar os modelos com validação cruzada no treino
-       4. Avaliar o escolhido no teste e interpretar o que ele aprendeu e onde erra
-     Para discutir: O pré-processamento está no pipeline? O teste foi usado para escolher
-     hiperparâmetros?
-     Fala: Abra 04_desafio_final.ipynb (Wine Dataset). NÃO revele o gabarito. A entrega é o
-     notebook preenchido, com as respostas escritas da etapa 4 (interpretação), sem
-     apresentação. Dicas pontuais: “O pré-processamento está dentro do pipeline?”, “O teste
-     foi usado para escolher hiperparâmetros?”. Se houver atraso, não sacrifique este
-     desafio.
-
-[42] Não é magia. É aprendizagem medida
-     Fala: Peça a alguns grupos que leiam a interpretação escrita no notebook (sem
-     apresentação formal) e discuta: (1) Que padrão seu modelo aprendeu? (2) Onde errou e
-     por quê? (3) O que essa lógica tem em comum com os LLMs? Reforce: dados → previsão →
-     erro → ajuste → avaliação → generalização. Convide a turma a continuar experimentando
-     os notebooks.
+[40] Não é magia. É aprendizagem medida
+     Fala: Retome filtros, logits, probabilidades e avaliação em dados novos.

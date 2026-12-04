@@ -25,7 +25,7 @@ EXTRACT = r"""() => {
     const d = s.dataset, b = +d.b, o = { n: i + 1, b, head: b > 1 ? heads[b] : 'INTRODUÇÃO', notes: d.notes || '' };
     if (s.classList.contains('sec')) { o.kind = 'sec'; o.items = d.items.split(';').map(t => t.replace(/^lab:/, '')); o.q = d.q;
       o.title = txt(s.querySelector('.secL h1')); o.num = txt(s.querySelector('.secn')) }
-    else if (d.lab) { const [num, name, file] = d.lab.split('|'); o.kind = 'lab'; o.title = (num === '04' ? 'Desafio ' : 'Lab ') + num + ' · ' + name;
+    else if (d.lab) { const [num, name, file] = d.lab.split('|'); o.kind = 'lab'; o.title = 'Lab ' + num + ' · ' + name;
       o.file = file; o.steps = d.steps.split(';').map(x => x.split('|')[1]); o.q = d.q }
     else if (d.pause) { o.kind = 'pause'; o.title = d.label || 'Pausa'; o.next = d.next || '' }
     else { o.kind = d.cmd || d.id === 'gdc' ? 'cmd' : 'slide'; o.title = txt(s.querySelector('h2') || s.querySelector('h1'));
